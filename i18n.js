@@ -46,7 +46,7 @@ const CCRAFT_I18N = {
         hero_badge: 'منصة سكربتات Roblox العربية',
         delta_key: 'عمل مفتاح هاك دلتا',
         delta_ar_new: 'جديد',
-        delta_ar_title: 'دلتا عربي — من دون مفتاح',
+        delta_ar_title: 'هاك cCraft space — من دون مفتاح',
         delta_ar_sub: 'أسرع · من دون مفتاح · عربي — حمّله الآن',
         scroll_hint: 'اكتشف المزيد',
 
@@ -151,7 +151,7 @@ const CCRAFT_I18N = {
         hero_badge: 'The Arabic Roblox Scripts Platform',
         delta_key: 'Get a Delta Hack Key',
         delta_ar_new: 'New',
-        delta_ar_title: 'Delta Arabic — No Key',
+        delta_ar_title: 'cCraft space Hack — No Key',
         delta_ar_sub: 'Faster · No key · Arabic — download now',
         scroll_hint: 'Discover More',
 

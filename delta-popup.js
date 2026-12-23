@@ -1,4 +1,4 @@
-/* نافذة إعلان «دلتا عربي بدون مفتاح»: تظهر أول ما الزائر يدخل الرئيسية، وبعد ما تتقفل نافذة الديسكورد تظهر بعدها */
+/* نافذة إعلان «هاك cCraft space بدون مفتاح»: تظهر أول ما الزائر يدخل الرئيسية، وبعد ما تتقفل نافذة الديسكورد تظهر بعدها */
 (function () {
     'use strict';
     var VERSION = 'v1';                     // غيّره (v2...) لو عايز الإعلان يظهر تاني للكل
@@ -22,14 +22,14 @@
     var TXT = {
         ar: {
             badge: 'إصدار جديد',
-            title: 'تم إصدار دلتا عربي و من دون مفتاح!',
+            title: 'تم إصدار هاك cCraft space و من دون مفتاح!',
             feat: 'المميزات',
             items: [['fa-gauge-high', 'أسرع'], ['fa-key', 'من دون مفتاح'], ['fa-language', 'عربي']],
             note: 'ملاحظة: جميع الهواتف غير مدعومة. إذا التطبيق ما يشتغل، أرسل المشكلة في', dc: 'ديسكورد', go: 'حمّل الآن', later: 'لاحقًا', dir: 'rtl'
         },
         en: {
             badge: 'New release',
-            title: 'Delta Arabic is out — no key needed!',
+            title: 'cCraft space Hack is out — no key needed!',
             feat: 'Highlights',
             items: [['fa-gauge-high', 'Faster'], ['fa-key', 'No key'], ['fa-language', 'Arabic']],
             note: 'Note: not all phones are supported. If the app does not work, report the problem on', dc: 'Discord', go: 'Download now', later: 'Later', dir: 'ltr'
@@ -71,7 +71,7 @@
         var box = el('div', 'dlp-box');
         box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'dlpTitle');
         box.dir = T.dir;
-        var ic = el('div', 'dlp-ic'); var img = document.createElement('img'); img.src = 'delta-icon-96.webp'; img.alt = ''; img.width = 84; img.height = 84; ic.appendChild(img);
+        var ic = el('div', 'dlp-ic'); var img = document.createElement('img'); img.src = 'favicon-192.png'; img.alt = ''; img.width = 84; img.height = 84; ic.appendChild(img);
         var badge = el('span', 'dlp-badge', T.badge);
         var h = el('h2', 'dlp-title', T.title); h.id = 'dlpTitle';
         var f = el('p', 'dlp-feat', T.feat);
