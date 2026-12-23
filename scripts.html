@@ -1878,12 +1878,18 @@ function selectSuggestion(i) {
     renderScripts(input.value.toLowerCase());
 }
 
+// ⏱️ debounce: ما نعيدش رسم الكروت مع كل حرف
+let searchTimer = null;
 document.getElementById('searchScripts').addEventListener('input', e => {
-    const q = e.target.value.toLowerCase().trim();
-    updateURL(q);
-    if (!q) { filteredIds = null; closeAiBanner(); hideSuggestions(); renderScripts(''); return; }
-    renderScripts(q);
-    renderSuggestions(q);
+    clearTimeout(searchTimer);
+    const input = e.target;
+    searchTimer = setTimeout(() => {
+        const q = input.value.toLowerCase().trim();
+        updateURL(q);
+        if (!q) { filteredIds = null; closeAiBanner(); hideSuggestions(); renderScripts(''); return; }
+        renderScripts(q);
+        renderSuggestions(q);
+    }, 200);
 });
 
 document.getElementById('searchScripts').addEventListener('keydown', e => {

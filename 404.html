@@ -101,5 +101,17 @@
     </div>
   </div>
 
+<script type="module">
+// روابط /script/<slug> القديمة تتحول لصفحة السكربت
+const m = location.pathname.match(/^\/script\/([^/]+)\/?$/);
+if (location.pathname === '/browse') location.replace('/scripts.html');
+else if (m) {
+  try {
+    const { supabase } = await import('/supabase-config.js');
+    const { data } = await supabase.from('scripts').select('id').eq('slug', decodeURIComponent(m[1])).maybeSingle();
+    if (data) location.replace('/script.html?id=' + encodeURIComponent(data.id));
+  } catch (e) { /* تفضل صفحة 404 */ }
+}
+</script>
 </body>
 </html>
