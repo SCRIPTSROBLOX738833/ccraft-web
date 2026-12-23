@@ -946,7 +946,8 @@
     const ageHours = (Date.now() - new Date(createdAt).getTime()) / 3600000;
     if (ageHours < MIN_ACCOUNT_AGE_HOURS_WARN) {
         notice.classList.add('show');
-        notice.textContent = '⏳ حسابك اتعمل من شوية — بعض السكربتات ممكن تتحط في مراجعة الأدمن الأول قبل ما تظهر للكل، وده إجراء عادي لحماية الموقع من الحسابات المزيفة.';
+        const minsLeft = Math.max(1, Math.ceil((MIN_ACCOUNT_AGE_HOURS_WARN - ageHours) * 60));
+        notice.textContent = '⏳ حسابك عمره أقل من ساعة، عشان كده أي سكربت هتنشره دلوقتي هيروح للمراجعة ومش هيظهر للناس غير بعد موافقة الإدارة. السبب: حماية الموقع من الحسابات المزيفة والأكواد الضارة. باقي حوالي ' + minsLeft + ' دقيقة على الساعة.';
     } else {
         notice.classList.remove('show');
     }
@@ -1676,7 +1677,9 @@
                 dbUser.points = pr.points;
             }
         } catch (e) { /* مش مهم */ }
-        showPubToast(gained > 0 ? `تم نشر السكربت — حصلت على +${gained} نقطة` : 'تم نشر السكربت');
+        if (needsReview && !isAutoVerified) {
+            alert('✅ السكربت اتحفظ، بس تحت المراجعة.\nالسبب: حسابك عمره أقل من ساعة.\nهيظهر للناس بعد موافقة الإدارة.');
+        } else showPubToast(gained > 0 ? `تم نشر السكربت — حصلت على +${gained} نقطة` : 'تم نشر السكربت');
 
         document.getElementById('publishForm').reset();
         removeImageSilently();
