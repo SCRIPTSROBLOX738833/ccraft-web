@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+<script src="i18n.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نتائج البحث</title>
+  <link rel="stylesheet" href="styles.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+<header>
+  <button onclick="location.href='scripts.html'">العودة للصفحة الرئيسية</button>
+</header>
+
+<main>
+  <h1>نتائج البحث</h1>
+  <div id="searchResults"></div>
+</main>
+
+<script type="module">
+  import { supabase } from "./supabase-config.js";
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function getSearchQuery() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('query') ? params.get('query').toLowerCase().trim() : '';
+  }
+
+  async function loadSearchResults() {
+    const results = document.getElementById('searchResults');
+    results.innerHTML = '';
+    const query = getSearchQuery();
+    const { data: scripts, error } = await supabase
+      .from('scripts').select('id,title,category,code').order('created_at', { ascending: false }).limit(2000);
+
+    if (error || !scripts || !scripts.length) {
+      results.innerHTML = '<p>لا توجد سكربتات حتى الآن.</p>';
+      return;
+    }
+    let anyMatch = false;
+    scripts.forEach(s => {
+      const title = (s.title || '').toLowerCase();
+      const category = (s.category || '').toLowerCase();
+      if (title.includes(query) || category.includes(query)) {
+        const div = document.createElement('div');
+        div.className = 'script-card';
+        div.innerHTML = `
+          <h3>${esc(s.title)}</h3>
+          <pre id="code-${esc(s.id)}">${esc(s.code)}</pre>
+          <p>Category: ${esc(s.category)}</p>
+          <button data-copy="${esc(s.id)}">نسخ السكربت</button>
+        `;
+        results.appendChild(div);
+        anyMatch = true;
+      }
+    });
+    if (!anyMatch) results.innerHTML = '<p style="color:red">لا توجد سكربتات مطابقة.</p>';
+  }
+
+  function copyScript(id) {
+    const codeEl = document.getElementById(`code-${id}`);
+    if (!codeEl) return alert("خطأ في السكربت");
+    navigator.clipboard.writeText(codeEl.innerText)
+      .then(() => alert("تم نسخ السكربت!"))
+      .catch(() => alert("حدث خطأ أثناء النسخ"));
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]');
+    if (b) copyScript(b.dataset.copy);
+  });
+  window.addEventListener('DOMContentLoaded', loadSearchResults);
+</script>
+</body>
+</html>

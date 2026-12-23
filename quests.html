@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | المهام اليومية</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | المهام اليومية">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/quests">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/quests">
+<meta name="description" content="أكمل المهام اليومية في CCRAFT SPACE واكسب نقاط وحافظ على سلسلة أيامك المتتالية.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+.qs-page { max-width: 720px; margin: 0 auto; padding: 0 18px 80px; }
+
+/* ---------- الهيرو ---------- */
+.qs-hero { text-align: center; padding: 36px 0 20px; }
+.qs-hero h1 {
+    font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 900; margin-bottom: 8px;
+    background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: inline-flex; align-items: center; gap: 12px;
+}
+.qs-hero h1 i { -webkit-text-fill-color: initial; color: var(--primary); font-size: 0.85em; }
+.qs-hero p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; max-width: 480px; margin: 0 auto; }
+
+/* ---------- شريط الحالة (النقاط + العد التنازلي) ---------- */
+.qs-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 4px 0 20px; }
+.qs-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 50px;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    font-size: 0.82rem; font-weight: 800; color: var(--text-main);
+}
+.qs-chip i { font-size: 0.95rem; }
+.qs-chip.coins i { color: #fbbf24; }
+.qs-chip.timer i { color: var(--secondary); }
+.qs-chip .num { font-variant-numeric: tabular-nums; }
+
+/* ---------- كارت عام ---------- */
+.qs-card {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: 22px; padding: 24px 22px; margin-bottom: 16px;
+    position: relative; overflow: hidden; animation: fadeIn 0.4s ease both;
+}
+.qs-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-gradient); }
+
+/* ---------- السلسلة ---------- */
+.streak-card { text-align: center; }
+.streak-card::before { background: linear-gradient(90deg, #fb923c, #fbbf24); }
+.streak-flame {
+    width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fb923c;
+    background: radial-gradient(circle, rgba(251,146,60,0.22), rgba(251,146,60,0.04));
+    border: 1px solid rgba(251,146,60,0.35);
+}
+.streak-flame.active { box-shadow: 0 0 26px rgba(251,146,60,0.35); animation: flamePulse 2.4s ease-in-out infinite; }
+.streak-flame.idle { color: var(--text-muted); border-color: var(--border-color); background: rgba(255,255,255,0.03); }
+@keyframes flamePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.streak-num { font-size: 3rem; font-weight: 900; line-height: 1; color: var(--text-main); }
+.streak-label { color: var(--text-muted); font-size: 0.82rem; font-weight: 700; margin-top: 4px; }
+.streak-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; line-height: 1.7; }
+.streak-note b { color: #fbbf24; }
+
+.ms-track { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0 0; position: relative; }
+.ms-line { position: absolute; top: 20px; right: 16.667%; left: 16.667%; height: 3px; background: var(--border-color); border-radius: 3px; }
+.ms-fill { height: 100%; width: 0; background: linear-gradient(90deg, #fb923c, #fbbf24); border-radius: 3px; transition: width 0.6s ease; }
+.ms-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ms-dot {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--bg-surface); border: 2px solid var(--border-color); color: var(--text-muted); font-size: 1rem; transition: var(--transition);
+}
+.ms-node.reached .ms-dot { background: rgba(251,146,60,0.14); border-color: #fb923c; color: #fb923c; }
+.ms-node .ms-days { font-size: 0.74rem; font-weight: 800; color: var(--text-main); }
+.ms-node .ms-rw { font-size: 0.68rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
+.ms-node .ms-rw i { color: #fbbf24; font-size: 0.62rem; }
+
+/* ---------- المهام ---------- */
+.q-card { display: flex; align-items: center; gap: 14px; padding: 18px 18px; }
+.q-card::before { display: none; }
+.q-icon {
+    width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+    background: var(--q-dim); color: var(--q-color); border: 1px solid var(--q-border);
+}
+.q-cyan   { --q-color: #a855f7; --q-dim: rgba(168,85,247,0.10);   --q-border: rgba(168,85,247,0.28); }
+.q-pink   { --q-color: #f472b6; --q-dim: rgba(244,114,182,0.10); --q-border: rgba(244,114,182,0.28); }
+.q-violet { --q-color: #a78bfa; --q-dim: rgba(167,139,250,0.12); --q-border: rgba(167,139,250,0.30); }
+.q-gold   { --q-color: #fbbf24; --q-dim: rgba(251,191,36,0.10);  --q-border: rgba(251,191,36,0.30); }
+
+.q-body { flex: 1; min-width: 0; }
+.q-title { font-size: 0.98rem; font-weight: 900; color: var(--text-main); }
+.q-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.q-prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.q-bar { flex: 1; height: 7px; border-radius: 7px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.q-bar > span { display: block; height: 100%; width: 0; border-radius: 7px; background: var(--q-color); transition: width 0.6s ease; }
+.q-count { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 30px; text-align: left; }
+
+.q-side { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+.q-reward { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 900; color: #fbbf24; }
+.q-reward i { font-size: 0.75rem; }
+
+.q-btn {
+    border: none; border-radius: 12px; padding: 9px 14px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; margin: 0; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;
+}
+.q-btn.go { background: var(--q-dim); color: var(--q-color); border: 1px solid var(--q-border); }
+.q-btn.go:hover { background: var(--q-color); color: #0a0a0f; transform: none; filter: none; }
+.q-btn.claim { background: var(--accent-gradient); color: #fff; box-shadow: 0 6px 16px rgba(139,92,246,0.35); }
+.q-btn.claim:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+.q-btn.claim:disabled { opacity: 0.6; cursor: default; transform: none; }
+.q-btn.done { background: rgba(74,222,128,0.12); color: var(--success); border: 1px solid rgba(74,222,128,0.3); cursor: default; }
+.q-card.is-done { border-color: rgba(74,222,128,0.22); }
+.q-card.is-ready { border-color: var(--q-border); box-shadow: 0 0 0 1px var(--q-border), 0 10px 30px rgba(0,0,0,0.25); }
+
+/* ---------- بونص إكمال الكل ---------- */
+.bonus-card::before { display: block; background: linear-gradient(90deg, #fbbf24, #fb923c); }
+.bonus-steps { display: flex; gap: 6px; margin-top: 10px; }
+.bonus-steps span { flex: 1; height: 7px; border-radius: 7px; background: rgba(255,255,255,0.06); transition: background 0.4s; }
+.bonus-steps span.on { background: #fbbf24; }
+
+/* ---------- الشارات ---------- */
+.badges-card h3 { font-size: 0.95rem; font-weight: 900; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.badges-card h3 i { color: var(--primary); }
+.badge-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.badge-item {
+    flex: 1; min-width: 140px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); opacity: 0.55;
+}
+.badge-item i { font-size: 1.2rem; color: var(--text-muted); width: 26px; text-align: center; }
+.badge-item .bn { font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+.badge-item .bd { font-size: 0.68rem; color: var(--text-muted); }
+.badge-item.earned { opacity: 1; border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.07); }
+.badge-item.earned i { color: #fbbf24; }
+
+/* ---------- حالات عامة ---------- */
+.qs-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+.qs-state i.big { font-size: 2.4rem; color: var(--primary); display: block; margin-bottom: 14px; }
+.qs-state h3 { color: var(--text-main); font-size: 1.1rem; font-weight: 900; margin-bottom: 8px; }
+.qs-state p { font-size: 0.86rem; line-height: 1.7; margin-bottom: 18px; }
+.qs-login-btn {
+    background: var(--accent-gradient); color: #fff; border: none; border-radius: 14px; padding: 12px 28px;
+    font-size: 0.92rem; font-weight: 800; cursor: pointer; font-family: 'Tajawal', sans-serif; margin: 0;
+    display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 22px rgba(139,92,246,0.35);
+}
+
+.qs-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+    background: var(--bg-card); border: 1px solid var(--border-hover); color: var(--text-main);
+    padding: 12px 20px; border-radius: 14px; font-size: 0.85rem; font-weight: 800; z-index: 9999;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 40px rgba(0,0,0,0.5);
+    transition: opacity 0.3s ease, transform 0.3s ease; max-width: calc(100vw - 32px);
+}
+.qs-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.qs-toast i { color: var(--primary); }
+.qs-toast.ok i { color: var(--success); }
+.qs-toast.err i { color: var(--danger); }
+
+@media (max-width: 480px) {
+    .qs-card { padding: 20px 16px; }
+    .q-card { flex-wrap: wrap; }
+    .q-side { flex-direction: row; width: 100%; justify-content: space-between; }
+    .streak-num { font-size: 2.5rem; }
+    .ms-node { width: 60px; }
+}
+</style>
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button onclick="location.href='profile.html'"><i class="fa-solid fa-user"></i> بروفايلي</button>
+    <button class="nav-button" onclick="location.href='index.html'"><i class="fa-solid fa-house"></i> الصفحة الرئيسية</button>
+</header>
+
+<div id="banGuardMsg" style="display:none;text-align:center;padding:12px;color:var(--danger);font-weight:800;"></div>
+
+<main class="qs-page">
+    <section class="qs-hero">
+        <h1><i class="fa-solid fa-list-check"></i> المهام اليومية</h1>
+        <p>كمّل مهام النهارده، اكسب نقاط، وحافظ على سلسلة أيامك المتتالية عشان تفتح شارات ومكافآت أكبر.</p>
+    </section>
+
+    <div id="qsRoot">
+        <div class="qs-state"><i class="fa-solid fa-spinner fa-spin big"></i><p>جاري التحميل...</p></div>
+    </div>
+</main>
+
+<div class="qs-toast" id="qsToast"><i class="fa-solid fa-circle-info"></i><span id="qsToastText"></span></div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+import { guardAgainstBanned } from "./auth-guard.js";
+
+guardAgainstBanned();
+
+const $ = id => document.getElementById(id);
+const root = $('qsRoot');
+
+const QUEST_UI = {
+    view:    { icon: 'fa-eye',           cls: 'q-cyan',   title: 'استكشف السكربتات', desc: 'افتح 3 سكربتات مختلفة',  href: 'scripts.html', cta: 'تصفح السكربتات', ctaIcon: 'fa-compass' },
+    like:    { icon: 'fa-heart',         cls: 'q-pink',   title: 'أعجبني',            desc: 'اعمل لايك على سكربت',     href: 'scripts.html', cta: 'اختار سكربت',    ctaIcon: 'fa-thumbs-up' },
+    comment: { icon: 'fa-comment-dots',  cls: 'q-violet', title: 'شارك رأيك',         desc: 'اكتب تعليق على أي سكربت', href: 'scripts.html', cta: 'اكتب تعليق',     ctaIcon: 'fa-pen' }
+};
+const MILESTONES = [
+    { days: 3,  reward: 15,  icon: 'fa-fire'  },
+    { days: 7,  reward: 40,  icon: 'fa-medal' },
+    { days: 30, reward: 150, icon: 'fa-crown' }
+];
+const BADGES = [
+    { id: 'streak_7',  icon: 'fa-medal', name: 'سلسلة أسبوع', desc: '7 أيام متتالية' },
+    { id: 'streak_30', icon: 'fa-crown', name: 'سلسلة شهر',   desc: '30 يوم متتالي' }
+];
+const ERRORS = {
+    not_done: 'لسه ما كمّلتش المهمة دي',
+    already: 'استلمت المكافأة دي قبل كده',
+    banned: 'حسابك محظور',
+    not_logged_in: 'سجّل الدخول الأول',
+    invalid: 'مهمة غير صحيحة'
+};
+
+let state = null;
+let tickTimer = null;
+let busy = false;
+
+function toast(text, type = '') {
+    const el = $('qsToast');
+    $('qsToastText').textContent = text;
+    el.className = 'qs-toast show ' + type;
+    el.querySelector('i').className = type === 'ok' ? 'fa-solid fa-circle-check' : type === 'err' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-info';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* ---------- العد التنازلي لتجديد المهام (منتصف الليل بتوقيت القاهرة) ---------- */
+function msUntilCairoMidnight() {
+    const now = new Date();
+    const cairo = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Cairo' }));
+    const next = new Date(cairo);
+    next.setHours(24, 0, 0, 0);
+    return Math.max(0, next - cairo);
+}
+function fmtCountdown(ms) {
+    const s = Math.floor(ms / 1000);
+    const p = n => String(n).padStart(2, '0');
+    return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+function startTicker() {
+    clearInterval(tickTimer);
+    const tick = () => {
+        const el = $('qsTimer');
+        if (!el) return;
+        const ms = msUntilCairoMidnight();
+        el.textContent = fmtCountdown(ms);
+        if (ms < 1000) { clearInterval(tickTimer); setTimeout(load, 1500); }
+    };
+    tick();
+    tickTimer = setInterval(tick, 1000);
+}
+
+/* ---------- الرسم ---------- */
+function renderLoggedOut() {
+    clearInterval(tickTimer);
+    root.innerHTML = `
+        <div class="qs-card qs-state">
+            <i class="fa-solid fa-lock big"></i>
+            <h3>سجّل الدخول عشان تبدأ</h3>
+            <p>المهام اليومية والنقاط مربوطة بحسابك. سجّل دخول بجوجل وابدأ تكسب.</p>
+            <button class="qs-login-btn" id="loginBtn"><i class="fa-brands fa-google"></i> تسجيل الدخول</button>
+        </div>`;
+    $('loginBtn').onclick = () => { location.href = 'login.html'; };
+}
+
+function renderError(msg) {
+    clearInterval(tickTimer);
+    root.innerHTML = `
+        <div class="qs-card qs-state">
+            <i class="fa-solid fa-triangle-exclamation big"></i>
+            <h3>حصلت مشكلة</h3>
+            <p>${msg}</p>
+            <button class="qs-login-btn" id="retryBtn"><i class="fa-solid fa-rotate-right"></i> حاول تاني</button>
+        </div>`;
+    $('retryBtn').onclick = load;
+}
+
+function questCard(q) {
+    const ui = QUEST_UI[q.id];
+    const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+    const ready = !q.claimed && q.progress >= q.target;
+    let action;
+    if (q.claimed) {
+        action = `<span class="q-btn done"><i class="fa-solid fa-circle-check"></i> تم الاستلام</span>`;
+    } else if (ready) {
+        action = `<button class="q-btn claim" data-claim="${q.id}"><i class="fa-solid fa-gift"></i> استلم المكافأة</button>`;
+    } else {
+        action = `<a class="q-btn go" href="${ui.href}"><i class="fa-solid ${ui.ctaIcon}"></i> ${ui.cta}</a>`;
+    }
+    return `
+        <div class="qs-card q-card ${ui.cls} ${q.claimed ? 'is-done' : ''} ${ready ? 'is-ready' : ''}">
+            <div class="q-icon"><i class="fa-solid ${ui.icon}"></i></div>
+            <div class="q-body">
+                <div class="q-title">${ui.title}</div>
+                <div class="q-desc">${ui.desc}</div>
+                <div class="q-prog">
+                    <div class="q-bar"><span style="width:${pct}%"></span></div>
+                    <span class="q-count">${q.progress}/${q.target}</span>
+                </div>
+            </div>
+            <div class="q-side">
+                <span class="q-reward"><i class="fa-solid fa-coins"></i> +${q.reward}</span>
+                ${action}
+            </div>
+        </div>`;
+}
+
+function render() {
+    const d = state;
+    const streak = d.streak.current;
+    // الخط بيمتد من أول عقدة (3 أيام) لآخر عقدة (30 يوم): النص الأول لحد 7 أيام، والنص التاني لحد 30
+    let fillPct = 0;
+    if (streak >= MILESTONES[2].days) fillPct = 100;
+    else if (streak >= MILESTONES[1].days) fillPct = 50 + ((streak - MILESTONES[1].days) / (MILESTONES[2].days - MILESTONES[1].days)) * 50;
+    else if (streak >= MILESTONES[0].days) fillPct = ((streak - MILESTONES[0].days) / (MILESTONES[1].days - MILESTONES[0].days)) * 50;
+    const nextM = d.streak.next;
+    let note;
+    if (!d.streak.today_done) {
+        note = streak > 0
+            ? `استلم أي مهمة النهارده عشان سلسلتك <b>${streak}</b> ما تتقطعش.`
+            : 'استلم أي مهمة النهارده عشان تبدأ سلسلتك.';
+    } else if (nextM) {
+        note = `باقي <b>${nextM.days - streak}</b> يوم للمكافأة الجاية: <b>${nextM.reward}</b> نقطة.`;
+    } else {
+        note = 'وصلت لأعلى مستوى في السلسلة، كمّل عشان تحافظ عليها.';
+    }
+
+    const earned = d.badges || {};
+    const doneCount = d.bonus.progress;
+
+    root.innerHTML = `
+        <div class="qs-bar">
+            <span class="qs-chip coins"><i class="fa-solid fa-coins"></i> رصيدك: <span class="num" id="qsBalance">${Number(d.balance).toLocaleString('en-US')}</span> نقطة</span>
+            ${d.vip
+                ? `<span class="qs-chip" style="color:#fbbf24;border-color:rgba(251,191,36,.45)"><i class="fa-solid fa-crown"></i> VIP: نقاط x2</span>`
+                : `<a class="qs-chip" href="vip.html" style="color:#fbbf24;border-color:rgba(251,191,36,.35);text-decoration:none"><i class="fa-solid fa-crown"></i> اشترك VIP وخد x2</a>`}
+            <span class="qs-chip timer"><i class="fa-solid fa-clock"></i> تتجدد بعد <span class="num" id="qsTimer">--:--:--</span></span>
+        </div>
+
+        <div class="qs-card streak-card">
+            <div class="streak-flame ${d.streak.today_done ? 'active' : 'idle'}"><i class="fa-solid fa-fire"></i></div>
+            <div class="streak-num">${streak}</div>
+            <div class="streak-label">${streak === 1 ? 'يوم متتالي' : 'أيام متتالية'}</div>
+            <div class="ms-track">
+                <div class="ms-line"><div class="ms-fill" style="width:${fillPct}%"></div></div>
+                ${MILESTONES.map(m => `
+                    <div class="ms-node ${streak >= m.days ? 'reached' : ''}">
+                        <div class="ms-dot"><i class="fa-solid ${m.icon}"></i></div>
+                        <div class="ms-days">${m.days} أيام</div>
+                        <div class="ms-rw"><i class="fa-solid fa-coins"></i> ${m.reward * (d.vip ? 2 : 1)}</div>
+                    </div>`).join('')}
+            </div>
+            <div class="streak-note">${note}</div>
+        </div>
+
+        ${d.quests.map(questCard).join('')}
+
+        <div class="qs-card q-card bonus-card q-gold ${d.bonus.claimed ? 'is-done' : ''} ${(!d.bonus.claimed && doneCount >= d.bonus.target) ? 'is-ready' : ''}">
+            <div class="q-icon"><i class="fa-solid fa-trophy"></i></div>
+            <div class="q-body">
+                <div class="q-title">كمّل كل المهام</div>
+                <div class="q-desc">استلم المهام التلاتة وخد مكافأة إضافية</div>
+                <div class="bonus-steps">
+                    ${[0, 1, 2].map(i => `<span class="${i < doneCount ? 'on' : ''}"></span>`).join('')}
+                </div>
+            </div>
+            <div class="q-side">
+                <span class="q-reward"><i class="fa-solid fa-coins"></i> +${d.bonus.reward}</span>
+                ${d.bonus.claimed
+                    ? `<span class="q-btn done"><i class="fa-solid fa-circle-check"></i> تم الاستلام</span>`
+                    : (doneCount >= d.bonus.target
+                        ? `<button class="q-btn claim" data-claim="all"><i class="fa-solid fa-gift"></i> استلم المكافأة</button>`
+                        : `<span class="q-count">${doneCount}/${d.bonus.target}</span>`)}
+            </div>
+        </div>
+
+        <div class="qs-card badges-card">
+            <h3><i class="fa-solid fa-award"></i> شارات السلسلة</h3>
+            <div class="badge-row">
+                ${BADGES.map(b => `
+                    <div class="badge-item ${earned[b.id] ? 'earned' : ''}">
+                        <i class="fa-solid ${b.icon}"></i>
+                        <div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>
+                    </div>`).join('')}
+            </div>
+        </div>`;
+
+    root.querySelectorAll('[data-claim]').forEach(btn => {
+        btn.addEventListener('click', () => claim(btn.dataset.claim, btn));
+    });
+    startTicker();
+}
+
+/* ---------- التحميل والاستلام ---------- */
+async function load() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { renderLoggedOut(); return; }
+        const { data, error } = await supabase.rpc('get_quests');
+        if (error) { console.warn('get_quests failed:', error.message); renderError('تعذّر تحميل المهام، حاول تاني بعد شوية.'); return; }
+        if (!data || data.ok === false) {
+            if (data && data.error === 'not_logged_in') { renderLoggedOut(); return; }
+            renderError('تعذّر تحميل المهام، حاول تاني بعد شوية.'); return;
+        }
+        state = data;
+        render();
+    } catch (e) {
+        console.warn('quests load error:', e);
+        renderError('تعذّر الاتصال بالخادم.');
+    }
+}
+
+async function claim(id, btn) {
+    if (busy) return;
+    busy = true;
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> لحظة...';
+    try {
+        const { data, error } = await supabase.rpc('claim_quest', { p_quest: id });
+        if (error) throw error;
+        if (!data || !data.ok) {
+            toast(ERRORS[data && data.error] || 'تعذّر استلام المكافأة', 'err');
+        } else {
+            let msg = `تم! كسبت ${data.points} نقطة`;
+            if (data.streak_bonus > 0) msg += ` + ${data.streak_bonus} مكافأة سلسلة`;
+            toast(msg, 'ok');
+            if (data.badge) setTimeout(() => toast('فتحت شارة جديدة من السلسلة', 'ok'), 3400);
+        }
+    } catch (e) {
+        console.warn('claim failed:', e);
+        toast('تعذّر استلام المكافأة، حاول تاني', 'err');
+    } finally {
+        busy = false;
+        await load();
+    }
+}
+
+supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') load();
+});
+load();
+</script>
+</body>
+</html>

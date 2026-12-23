@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | VIP</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | VIP">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/vip">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/vip">
+<meta name="description" content="اشترك VIP في CCRAFT SPACE بـ 50 نقطة: شارة ذهبية في الشات، اسم ملوّن، نقاط مضاعفة في المهام، وستايل بروفايل مميز.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+.vp-page { max-width: 720px; margin: 0 auto; padding: 0 18px 80px; }
+
+.vp-hero { text-align: center; padding: 36px 0 22px; }
+.vp-crown {
+    width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 2.3rem; color: #3b2a00;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    box-shadow: 0 0 34px rgba(251,191,36,.5);
+    animation: crownPulse 2.6s ease-in-out infinite;
+}
+@keyframes crownPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.vp-hero h1 {
+    font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 900; margin-bottom: 8px;
+    background: linear-gradient(90deg, #fde68a, #f59e0b, #fde68a); background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: vipShine 3s linear infinite;
+}
+@keyframes vipShine { to { background-position: 200% center; } }
+.vp-hero p { color: var(--text-muted); font-size: .92rem; line-height: 1.8; max-width: 480px; margin: 0 auto; }
+
+.vp-card {
+    background: var(--bg-card); border: 1px solid rgba(251,191,36,.3);
+    border-radius: 22px; padding: 24px 22px; margin-bottom: 16px; position: relative; overflow: hidden;
+}
+.vp-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #fde68a, #f59e0b); }
+
+.vp-price { text-align: center; }
+.vp-price .amt { font-size: 3rem; font-weight: 900; line-height: 1; color: #fbbf24; font-variant-numeric: tabular-nums; }
+.vp-price .unit { font-size: 1rem; font-weight: 800; color: var(--text-muted); margin-inline-start: 6px; }
+.vp-price .once { font-size: .8rem; color: var(--text-muted); margin-top: 8px; font-weight: 700; }
+.vp-balance { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 16px; border-radius: 50px; background: rgba(255,255,255,.04); border: 1px solid var(--border-color); font-size: .82rem; font-weight: 800; }
+.vp-balance i { color: #fbbf24; }
+
+.vp-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 18px;
+    padding: 15px 20px; border: 0; border-radius: 14px; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; font-size: 1.05rem; font-weight: 900; text-decoration: none;
+    background: linear-gradient(135deg, #fde68a, #f59e0b); color: #3b2a00;
+    transition: transform .15s, box-shadow .15s;
+}
+.vp-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(251,191,36,.35); }
+.vp-btn:disabled { opacity: .55; cursor: not-allowed; }
+.vp-btn.ghost { background: rgba(255,255,255,.06); color: var(--text-main); border: 1px solid var(--border-color); }
+.vp-note { text-align: center; font-size: .78rem; color: var(--text-muted); margin-top: 10px; line-height: 1.7; }
+.vp-note.err { color: var(--danger); font-weight: 800; }
+
+.vp-active { text-align: center; }
+.vp-active .tag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 50px; font-weight: 900; color: #3b2a00; background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 0 18px rgba(251,191,36,.4); }
+.vp-active p { color: var(--text-muted); font-size: .85rem; margin-top: 12px; line-height: 1.7; }
+
+.vp-features h3 { font-size: 1.05rem; font-weight: 900; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.vp-features h3 i { color: #fbbf24; }
+.vp-feat { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--border-color); }
+.vp-feat:first-of-type { border-top: 0; padding-top: 0; }
+.vp-feat .ico {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.3); color: #fbbf24; font-size: 1.05rem;
+}
+.vp-feat .t { font-weight: 900; font-size: .95rem; }
+.vp-feat .d { color: var(--text-muted); font-size: .8rem; line-height: 1.7; margin-top: 3px; }
+
+.vp-preview { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-top: 10px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px dashed rgba(251,191,36,.3); font-size: .85rem; }
+.vp-preview .nm { color: #fbbf24; font-weight: 800; text-shadow: 0 0 10px rgba(251,191,36,.35); }
+.vp-chip {
+    display: inline-block; padding: 1px 7px; border-radius: 6px; background: linear-gradient(135deg, #fde68a, #f59e0b); color: #3b2a00;
+    font-size: .6rem; font-weight: 900; letter-spacing: .5px; line-height: 1.4; box-shadow: 0 0 8px rgba(251,191,36,.5);
+}
+
+.vp-gift { text-align: center; }
+.vp-gift .gt { font-weight: 900; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.vp-gift .gt i { color: #fbbf24; }
+.vp-gift .gd { color: var(--text-muted); font-size: .82rem; line-height: 1.8; margin-top: 6px; }
+.vp-code {
+    display: inline-block; margin-top: 14px; padding: 10px 22px; border-radius: 12px; direction: ltr;
+    font-family: 'IBM Plex Mono', monospace, sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: 2px;
+    color: #fbbf24; background: rgba(251,191,36,.08); border: 1px dashed rgba(251,191,36,.55); user-select: all;
+}
+
+.vp-gift .gift-item { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border-color); }
+.vp-gift .gift-item:first-of-type { margin-top: 14px; padding-top: 0; border-top: 0; }
+.vp-gift .gift-item .vp-code { margin-top: 8px; }
+.vp-gift .gift-pts { color: var(--text-muted); font-size: .82rem; margin-top: 8px; }
+.vp-gift .gift-pts b { color: #fbbf24; }
+
+.vp-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: .88rem; z-index: 99;
+    background: var(--bg-card); border: 1px solid var(--border-color); transition: all .3s;
+}
+.vp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.vp-toast.ok { border-color: #fbbf24; color: #fbbf24; }
+.vp-toast.err { border-color: var(--danger); color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) { .vp-crown, .vp-hero h1 { animation: none; } }
+</style>
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button onclick="location.href='profile.html'"><i class="fa-solid fa-user"></i> بروفايلي</button>
+    <button class="nav-button" onclick="location.href='index.html'"><i class="fa-solid fa-house"></i> الصفحة الرئيسية</button>
+</header>
+
+<div id="banGuardMsg" style="display:none;text-align:center;padding:12px;color:var(--danger);font-weight:800;"></div>
+
+<main class="vp-page">
+    <section class="vp-hero">
+        <div class="vp-crown"><i class="fa-solid fa-crown"></i></div>
+        <h1>VIP</h1>
+        <p>اشترك مرة واحدة وخلّي حسابك مميز في كل الموقع: شارة ذهبية، اسم ملوّن، ونقاط مضاعفة.</p>
+    </section>
+
+    <div id="vpBuy"></div>
+
+    <section class="vp-card vp-gift">
+        <div class="gt"><i class="fa-solid fa-gift"></i> عندك كود هدية؟</div>
+        <div class="gd">ادخل كودك واحصل على نقاط مجانًا.</div>
+        <a class="vp-btn" href="redeem.html"><i class="fa-solid fa-ticket"></i> استبدل كود</a>
+    </section>
+
+    <section class="vp-card vp-features">
+        <h3><i class="fa-solid fa-gem"></i> مميزات VIP</h3>
+
+        <div class="vp-feat">
+            <div class="ico"><i class="fa-solid fa-comments"></i></div>
+            <div>
+                <div class="t">شارة VIP ذهبية واسم ملوّن في الشات</div>
+                <div class="d">كل رسالة بتبعتها بيظهر جنب اسمك شارة VIP، واسمك بيتلوّن بالذهبي عشان الكل يميّزك.</div>
+                <div class="vp-preview"><span class="nm">اسمك</span><span class="vp-chip">VIP</span><span style="color:var(--text-muted)">أهلاً بالجميع 👋</span></div>
+            </div>
+        </div>
+
+        <div class="vp-feat">
+            <div class="ico"><i class="fa-solid fa-coins"></i></div>
+            <div>
+                <div class="t">نقاط مضاعفة x2</div>
+                <div class="d">مكافآت المهام اليومية، ومكافأة إكمال كل المهام، ومكافآت السلسلة (3 و7 و30 يوم) كلها بتتضاعف.</div>
+            </div>
+        </div>
+
+        <div class="vp-feat">
+            <div class="ico"><i class="fa-solid fa-id-badge"></i></div>
+            <div>
+                <div class="t">ستايل بروفايل مميز</div>
+                <div class="d">إطار ذهبي حوالين صورتك، اسم متدرّج متحرك، وشارة VIP بتظهر لكل اللي يزور بروفايلك.</div>
+            </div>
+        </div>
+
+        <div class="vp-feat">
+            <div class="ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div>
+                <div class="t">تخصيص كامل للبروفايل</div>
+                <div class="d">صورتك تدور أو تنبض أو تطفو بفلتر ألوان، دايرة بتدرّج لحد 6 ألوان وتدرجات جاهزة، اسم بقوس قزح وخطوط وحدود ملوّنة، بنر بتأثيرات (شفق، نجوم، ثلج، مطر، يراعات)، وكارت بنقشات وجزيئات متحركة وميلان 3D وشارة بنص من اختيارك وسطر تحت اسمك. ادخل "تخصيص VIP" من بروفايلك.</div>
+            </div>
+        </div>
+
+        <div class="vp-feat">
+            <div class="ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div>
+                <div class="t">تخصيص كامل للحساب (زي ديسكورد)</div>
+                <div class="d">صمّم دايرة صورتك بألوان RGB مخصصة أو تدرج أو صورة إطار، لوّن اسمك، حط بنر وثيم لكارت بروفايلك، وانشر تصميماتك عشان باقي الـVIP يستخدموها.</div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div class="vp-toast" id="vpToast"></div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+import { guardAgainstBanned } from "./auth-guard.js";
+
+guardAgainstBanned();
+
+const PRICE = 50;
+
+const $ = id => document.getElementById(id);
+const box = $('vpBuy');
+let busy = false;
+
+function toast(msg, type) {
+    const t = $('vpToast');
+    t.textContent = msg;
+    t.className = 'vp-toast show ' + (type || '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+const ERRORS = {
+    not_logged_in: 'سجّل دخول الأول',
+    banned: 'حسابك محظور',
+    already: 'أنت VIP بالفعل',
+    not_enough: 'رصيدك مش كفاية'
+};
+
+function renderLoggedOut() {
+    box.innerHTML = `
+        <section class="vp-card vp-price">
+            <div><span class="amt">${PRICE}</span><span class="unit">نقطة</span></div>
+            <div class="once">دفعة واحدة · الاشتراك دايم</div>
+            <a class="vp-btn" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> سجّل دخول للاشتراك</a>
+        </section>`;
+}
+
+function renderActive(since) {
+    const d = since ? new Date(since).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    box.innerHTML = `
+        <section class="vp-card vp-active">
+            <span class="tag"><i class="fa-solid fa-crown"></i> أنت VIP</span>
+            <p>${d ? `مشترك من ${d}. ` : ''}مميزاتك شغالة دلوقتي: شارة الشات، النقاط المضاعفة، وستايل البروفايل.</p>
+            <a class="vp-btn" href="vip-customize.html"><i class="fa-solid fa-wand-magic-sparkles"></i> خصّص حسابك</a>
+            <a class="vp-btn ghost" href="quests.html"><i class="fa-solid fa-fire"></i> روح للمهام اليومية</a>
+        </section>`;
+}
+
+function renderBuy(balance) {
+    const enough = balance >= PRICE;
+    box.innerHTML = `
+        <section class="vp-card vp-price">
+            <div><span class="amt">${PRICE}</span><span class="unit">نقطة</span></div>
+            <div class="once">دفعة واحدة · الاشتراك دايم</div>
+            <div class="vp-balance"><i class="fa-solid fa-coins"></i> رصيدك: ${Number(balance).toLocaleString('en-US')} نقطة</div>
+            <button class="vp-btn" id="vpBuyBtn" ${enough ? '' : 'disabled'}><i class="fa-solid fa-crown"></i> اشترك VIP بـ ${PRICE} نقطة</button>
+            ${enough
+                ? ''
+                : `<div class="vp-note err">محتاج ${PRICE - balance} نقطة كمان. اكسب نقاط من <a href="quests.html" style="color:#fbbf24;font-weight:900">المهام اليومية</a>.</div>`}
+        </section>`;
+    const btn = $('vpBuyBtn');
+    if (btn) btn.addEventListener('click', () => buy(btn));
+}
+
+async function load() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { renderLoggedOut(); return; }
+        const { data: row, error } = await supabase.from('users')
+            .select('points, is_vip, vip_since').eq('auth_uid', session.user.id).maybeSingle();
+        if (error || !row) { box.innerHTML = '<section class="vp-card"><div class="vp-note err">تعذّر تحميل بياناتك، حاول تاني بعد شوية.</div></section>'; return; }
+        if (row.is_vip) renderActive(row.vip_since);
+        else renderBuy(Number(row.points) || 0);
+    } catch (e) {
+        console.warn('vip load error:', e);
+        box.innerHTML = '<section class="vp-card"><div class="vp-note err">تعذّر الاتصال بالخادم.</div></section>';
+    }
+}
+
+async function buy(btn) {
+    if (busy) return;
+    if (!confirm(`هيتخصم ${PRICE} نقطة من رصيدك وتبقى VIP. تكمّل؟`)) return;
+    busy = true;
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> لحظة...';
+    try {
+        const { data, error } = await supabase.rpc('buy_vip');
+        if (error) throw error;
+        if (!data || !data.ok) {
+            toast(ERRORS[data && data.error] || 'تعذّر الاشتراك', 'err');
+        } else {
+            toast('مبروك! بقيت VIP 👑', 'ok');
+        }
+    } catch (e) {
+        console.warn('buy_vip failed:', e);
+        toast('تعذّر الاشتراك، حاول تاني', 'err');
+        btn.innerHTML = old;
+    } finally {
+        busy = false;
+        await load();
+    }
+}
+
+
+supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') load();
+});
+load();
+</script>
+</body>
+</html>

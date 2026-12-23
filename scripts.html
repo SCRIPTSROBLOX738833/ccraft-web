@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CCRAFT SPACE | قائمة سكربتات Roblox</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="application-name" content="CCRAFT SPACE">
+  <meta name="description" content="CCRAFT SPACE — أفضل منصة عربية لسكربتات Roblox.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ccraftspace.dpdns.org/scripts">
+  <meta property="og:site_name" content="CCRAFT SPACE">
+  <meta property="og:title"     content="CCRAFT SPACE | قائمة سكربتات Roblox">
+  <meta property="og:image"     content="https://ccraftspace.dpdns.org/logo.png">
+  <meta property="og:image:secure_url" content="https://ccraftspace.dpdns.org/logo.png">
+  <meta property="og:image:width"  content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:type"  content="website">
+  <meta property="og:url"   content="https://ccraftspace.dpdns.org/scripts">
+  <link rel="icon"            type="image/jpeg" href="https://ccraftspace.dpdns.org/logo.png">
+  <link rel="shortcut icon"   type="image/jpeg" href="https://ccraftspace.dpdns.org/logo.png">
+  <link rel="apple-touch-icon"                  href="https://ccraftspace.dpdns.org/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>(function(s){s.dataset.zone='11585956',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<style>
+/* =====================================================================
+   صفحة السكربتات — أسود + بنفسجي
+   - بدون شريط جانبي: كل الفلاتر في صفوف أفقية فوق الشبكة
+   - الكارت = غلاف كبير (4:3) والعنوان فوق الصورة، وزرار النسخ هو الأساسي
+   - كل الأزرار مصفّرة بـ all:unset عشان styles.css العام ما يلخبطهاش
+   ===================================================================== */
+body { min-height: 100svh; background: #050507; }
+
+.sp {
+    --bg:#050507; --surf:#0d0b14; --surf2:#14111f; --line:#241d38; --line2:#3a2f5e;
+    --text:#f3f0fb; --mute:#9890b5; --v:#8b5cf6; --v2:#a78bfa; --v3:#c4b5fd; --vdeep:#5b21b6;
+    --rose:#fb7185;
+    position: relative; max-width: 1240px; margin: 0 auto; padding: 0 18px 90px;
+    color: var(--text); font-family: 'Tajawal', sans-serif;
+}
+.sp *, .sp *::before, .sp *::after { box-sizing: border-box; }
+.sp a { color: inherit; text-decoration: none; }
+.sp svg { display: block; flex-shrink: 0; }
+.sp mark { background: rgba(139,92,246,.3); color: var(--v3); border-radius: 3px; padding: 0 2px; }
+
+.sp .b {
+    all: unset; box-sizing: border-box; cursor: pointer; font-family: 'Tajawal', sans-serif;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.sp .b:focus-visible, .sp a:focus-visible, .sp select:focus-visible, .sp input:focus-visible,
+.sp [role="button"]:focus-visible { outline: 2px solid var(--v2); outline-offset: 2px; }
+
+/* ---------- الهيرو ---------- */
+.hero { position: relative; padding: 38px 0 20px; }
+.hero::before {
+    content: ''; position: absolute; top: -90px; inset-inline: 0; height: 340px; pointer-events: none; z-index: 0;
+    background: radial-gradient(60% 100% at 50% 0%, rgba(139,92,246,.24), transparent 70%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 4.4vw, 2.9rem); font-weight: 900; line-height: 1.1; display: flex; align-items: center; gap: 12px; }
+.hero h1 svg { color: var(--v2); }
+.hero-count { color: var(--mute); font-size: .88rem; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+.hero-count b { font-size: 1.9rem; font-weight: 900; color: var(--v2); line-height: 1; font-variant-numeric: tabular-nums; }
+
+.search-wrap { position: relative; }
+.search-box {
+    display: flex; align-items: center; gap: 8px; background: var(--surf); border: 1.5px solid var(--line);
+    border-radius: 16px; padding: 7px; transition: border-color .2s, box-shadow .2s;
+}
+.search-box:focus-within { border-color: var(--v); box-shadow: 0 0 0 4px rgba(139,92,246,.2); }
+.search-box > svg { color: var(--mute); margin-inline: 12px 0; }
+#searchScripts {
+    all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 12px 6px;
+    font-family: 'Tajawal', sans-serif; font-size: 1rem; color: var(--text); direction: rtl;
+}
+#searchScripts::placeholder { color: var(--mute); opacity: .8; }
+.ai-search-btn {
+    padding: 12px 20px; border-radius: 11px; font-size: .85rem; font-weight: 800; color: #fff; white-space: nowrap;
+    background: linear-gradient(135deg, var(--v), var(--vdeep)); transition: filter .15s, transform .15s;
+}
+.ai-search-btn:hover { filter: brightness(1.15); }
+.ai-search-btn:active { transform: scale(.97); }
+.ai-search-btn[disabled] { opacity: .6; cursor: not-allowed; }
+.ai-search-btn .spin { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.search-suggest {
+    position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 30; display: none;
+    background: var(--surf2); border: 1px solid var(--line2); border-radius: 14px; overflow: hidden; box-shadow: 0 22px 50px rgba(0,0,0,.7);
+}
+.search-suggest.show { display: block; }
+.ss-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; font-size: .88rem; color: var(--mute); cursor: pointer; }
+.ss-item + .ss-item { border-top: 1px solid rgba(255,255,255,.05); }
+.ss-item:hover, .ss-item.active { background: rgba(139,92,246,.16); color: var(--text); }
+.ss-item .ss-meta { margin-inline-start: auto; font-size: .72rem; opacity: .7; }
+
+.banner { display: none; align-items: center; gap: 10px; margin-top: 14px; border-radius: 12px; padding: 10px 14px; font-size: .82rem; line-height: 1.6; }
+.banner.show { display: flex; }
+.banner.offline { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: #fbbf24; }
+.banner.ai { background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.35); color: var(--mute); }
+.banner.ai strong { color: var(--text); }
+.banner .grow { flex: 1; }
+.banner .x { color: var(--mute); padding: 4px; opacity: .7; }
+.banner .x:hover { opacity: 1; color: var(--rose); }
+
+/* ---------- صفوف أفقية ---------- */
+.sec-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 900; margin: 0 0 12px; }
+.hscroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; scroll-snap-type: x proximity; }
+.hscroll > * { scroll-snap-align: start; }
+
+/* ألعاب */
+.games { margin: 10px 0 22px; }
+.game-chip {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; cursor: pointer;
+    background: var(--surf); border: 1px solid var(--line); border-radius: 50px; transition: border-color .15s, background .15s;
+}
+.game-chip:hover { border-color: var(--line2); }
+.game-chip.active { background: rgba(139,92,246,.18); border-color: var(--v); }
+.game-thumb {
+    position: relative; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.05rem; background: linear-gradient(135deg, var(--vdeep), #1e1b4b);
+}
+.game-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.game-name { font-size: .84rem; font-weight: 800; white-space: nowrap; }
+.game-count { font-size: .74rem; font-weight: 900; color: var(--v2); font-variant-numeric: tabular-nums; }
+
+/* رائج */
+.trending { margin: 0 0 24px; }
+.trend-card {
+    flex: 0 0 260px; display: flex; align-items: center; gap: 12px; padding: 10px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(139,92,246,.14), rgba(13,11,20,.4)); border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .15s;
+}
+.trend-card:hover { border-color: var(--v); }
+.trend-thumb {
+    position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+}
+.trend-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.trend-rank {
+    position: absolute; top: 0; inset-inline-start: 0; min-width: 20px; height: 20px; padding: 0 5px; font-size: .72rem; font-weight: 900;
+    background: var(--v); color: #fff; border-end-end-radius: 9px; display: flex; align-items: center; justify-content: center; z-index: 2;
+}
+.trend-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.trend-title { font-size: .88rem; font-weight: 800; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.trend-meta { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--mute); }
+.trend-meta strong { color: var(--v3); }
+
+/* ---------- الفلاتر ---------- */
+.filters { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+.fgroup { display: flex; align-items: center; gap: 6px; }
+.fgroup-label { font-size: .78rem; font-weight: 800; color: var(--mute); margin-inline-end: 2px; }
+.fc {
+    padding: 7px 15px; border-radius: 50px; font-size: .8rem; font-weight: 800; color: var(--mute); white-space: nowrap;
+    border: 1px solid var(--line); background: var(--surf); transition: background .15s, color .15s, border-color .15s;
+}
+.fc:hover { color: var(--text); border-color: var(--line2); }
+.fc.active { background: var(--v); border-color: var(--v); color: #fff; }
+.fdiv { width: 1px; align-self: stretch; background: var(--line); }
+.sort-wrap { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; color: var(--mute); }
+.sort-select {
+    all: unset; box-sizing: border-box; cursor: pointer; padding: 7px 14px; border-radius: 50px; background: var(--surf); border: 1px solid var(--line);
+    color: var(--text); font-family: 'Tajawal', sans-serif; font-size: .82rem; font-weight: 700;
+}
+.sort-select option { background: var(--surf); color: var(--text); }
+.tag-row { display: none; margin-bottom: 12px; }
+.tag-row.show { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag-row .fc { padding: 5px 12px; font-size: .74rem; }
+
+.status-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; min-height: 24px; }
+.results-info { font-size: .84rem; color: var(--mute); font-weight: 700; }
+.results-info b { color: var(--text); font-weight: 900; }
+.map-pill {
+    display: none; align-items: center; gap: 8px; padding: 4px 5px 4px 12px; border-radius: 50px; font-size: .78rem; font-weight: 800;
+    background: rgba(139,92,246,.18); border: 1px solid var(--v); color: var(--v3);
+}
+.map-pill.show { display: inline-flex; }
+.map-pill .b { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.1); }
+.map-pill .b:hover { background: var(--rose); color: #fff; }
+
+/* ---------- الشبكة والكروت ---------- */
+.scripts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
+
+.card {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surf); border: 1px solid var(--line); border-radius: 18px; transition: border-color .2s, box-shadow .2s;
+}
+.card:hover { border-color: var(--v); box-shadow: 0 0 0 1px rgba(139,92,246,.35), 0 20px 50px rgba(91,33,182,.25); }
+.card-link { position: absolute; inset: 0; z-index: 1; text-indent: -9999px; overflow: hidden; }
+
+.cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0a0814; pointer-events: none; }
+.cover-ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-bottom: 36px;
+    background: radial-gradient(90% 80% at 30% 20%, var(--c1, #6d28d9), var(--c2, #1e1b4b));
+}
+.cover-ph .ph-icon { display: flex; color: rgba(255,255,255,.85); filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.cover-ph .ph-name { font-size: .72rem; font-weight: 800; color: rgba(255,255,255,.8); max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.card:hover .cover img { transform: scale(1.06); }
+.cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,7,.95) 0%, rgba(5,5,7,.55) 38%, transparent 68%); }
+.cover-top { position: absolute; top: 10px; inset-inline: 10px; z-index: 2; display: flex; gap: 6px; align-items: center; }
+.cover-info { position: absolute; bottom: 12px; inset-inline: 14px; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
+.card-title { margin: 0; font-size: 1.02rem; font-weight: 900; line-height: 1.4; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.cover-meta { display: flex; align-items: center; gap: 8px; font-size: .74rem; color: rgba(255,255,255,.78); font-weight: 700; min-width: 0; }
+.cover-meta .au { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.cover-meta .au span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+.cover-meta .mp { margin-inline-start: auto; color: var(--v3); max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cover-meta .au-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cover-meta .au-grp { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: .68rem; color: #c4b5fd; font-weight: 800; }
+.cover-meta .au-grp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+
+.pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 50px; font-size: .68rem; font-weight: 800;
+    background: rgba(5,5,7,.8); color: var(--text); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.08);
+}
+.pill.new  { background: var(--v); border-color: transparent; color: #fff; }
+.pill.ai   { background: #fff; color: var(--vdeep); border-color: transparent; }
+.pill.key  { margin-inline-start: auto; color: #fbbf24; }
+.pill.free { margin-inline-start: auto; color: var(--v3); border-color: rgba(167,139,250,.4); }
+.vtick { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+
+.card-foot { position: relative; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.card-foot :is(button, a, .stars, pre) { pointer-events: auto; }
+.foot-stats { display: flex; align-items: center; gap: 12px; font-size: .78rem; color: var(--mute); }
+.stat { display: inline-flex; align-items: center; gap: 4px; }
+.stat strong { color: var(--text); font-weight: 800; }
+.stars { margin-inline-start: auto; display: flex; align-items: center; gap: 1px; }
+.star { cursor: pointer; padding: 1px; color: #2e2748; display: flex; transition: color .15s, transform .15s; }
+.star:hover { transform: scale(1.2); }
+.star.filled, .star.hover-fill { color: var(--v2); }
+.stars[data-rated="true"] .star { cursor: default; }
+.stars[data-rated="true"] .star:hover { transform: none; }
+.star.just-rated { animation: pop .4s ease; }
+@keyframes pop { 40% { transform: scale(1.5) rotate(-8deg); } }
+.avg { font-size: .72rem; color: var(--mute); margin-inline-start: 4px; }
+.avg strong { color: var(--text); }
+
+.card-actions { display: flex; gap: 6px; }
+.act {
+    height: 38px; padding: 0 11px; border-radius: 11px; font-size: .8rem; font-weight: 800; white-space: nowrap; color: var(--text);
+    background: var(--surf2); border: 1px solid var(--line); transition: background .15s, border-color .15s, color .15s;
+}
+.act:hover { border-color: var(--line2); background: #1c1730; }
+.act.copy { flex: 1; background: linear-gradient(135deg, var(--v), var(--vdeep)); border-color: transparent; color: #fff; }
+.act.copy:hover { filter: brightness(1.15); background: linear-gradient(135deg, var(--v), var(--vdeep)); }
+.act.copy.done { background: #fff; color: var(--vdeep); }
+.act.peek.open { color: var(--v3); border-color: var(--v); }
+.act.like { position: relative; }
+.act.like.liked { color: var(--rose); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.1); cursor: default; }
+.act.like .like-icon { display: flex; }
+.act.like.pulse .like-icon { animation: heart .55s cubic-bezier(.17,.89,.32,1.49); }
+@keyframes heart { 30% { transform: scale(.72); } 60% { transform: scale(1.45); } }
+.act.report { width: 38px; padding: 0; color: var(--mute); }
+.act.report:hover { color: var(--rose); border-color: rgba(251,113,133,.4); }
+.like-burst { position: absolute; inset: 0; pointer-events: none; }
+.like-burst span { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; border-radius: 50%; animation: burst .6s ease-out forwards; }
+@keyframes burst { 0% { opacity: 1; transform: translate(-50%,-50%); } 100% { opacity: 0; transform: translate(-50%,-50%) translate(var(--bx), var(--by)) scale(.3); } }
+
+.code-full {
+    display: none; margin: 0; background: #07050f; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    font-family: 'Fira Code', monospace; font-size: .74rem; line-height: 1.7; color: var(--v3);
+    direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow-y: auto; cursor: text;
+}
+.code-full.open { display: block; }
+
+/* ---------- حالات خاصة ---------- */
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 64px 20px; color: var(--mute); }
+.empty-state .es-icon { display: flex; justify-content: center; margin-bottom: 14px; opacity: .5; }
+.empty-state h3 { margin: 0 0 8px; font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.empty-state p { margin: 0; font-size: .9rem; line-height: 1.7; }
+
+.skeleton-card { background: var(--surf); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.skel { background: linear-gradient(90deg, rgba(255,255,255,.03) 25%, rgba(255,255,255,.09) 37%, rgba(255,255,255,.03) 63%); background-size: 400% 100%; animation: shimmer 1.6s ease infinite; }
+.skel-thumb { aspect-ratio: 4 / 3; }
+.skel-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.skel-line { height: 12px; border-radius: 6px; }
+@keyframes shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+
+.ai-thinking { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: var(--mute); font-weight: 700; }
+.ai-dots { display: flex; gap: 5px; }
+.ai-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--v); animation: dots 1.2s ease infinite; }
+.ai-dots span:nth-child(2) { animation-delay: .2s; } .ai-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes dots { 0%,60%,100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-7px); opacity: 1; } }
+
+.more-wrap { text-align: center; margin-top: 24px; }
+#loadMoreBtn { display: none; padding: 12px 32px; border-radius: 50px; font-size: .9rem; font-weight: 800; color: var(--v3); background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.45); transition: background .2s; }
+#loadMoreBtn:hover { background: rgba(139,92,246,.24); }
+
+.all-index { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); }
+.all-index summary { cursor: pointer; list-style: none; font-size: .84rem; font-weight: 800; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+.all-index summary::-webkit-details-marker { display: none; }
+.all-index summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--v); border-bottom: 2px solid var(--v); transform: rotate(-45deg); transition: transform .2s; }
+.all-index[open] summary::before { transform: rotate(45deg); }
+.all-index summary:hover { color: var(--text); }
+.index-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+.index-links a { font-size: .78rem; color: var(--mute); overflow-wrap: anywhere; border-bottom: 1px dotted transparent; }
+.index-links a:hover { color: var(--v3); border-bottom-color: var(--v3); }
+
+/* ---------- موبايل ---------- */
+@media (max-width: 720px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .fgroup, .sort-wrap { flex-shrink: 0; }
+    .sort-wrap { margin-inline-start: 0; }
+}
+@media (max-width: 560px) {
+    .sp { padding-inline: 12px; }
+    .hero { padding-top: 22px; }
+    .ai-search-btn span { display: none; }
+    .ai-search-btn { padding: 12px 14px; }
+    .scripts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card-title { font-size: .86rem; }
+    .cover-meta .mp { display: none; }
+    .card-foot { padding: 10px; gap: 8px; }
+    .foot-stats { flex-wrap: wrap; gap: 4px 10px; font-size: .72rem; }
+    .stars { margin-inline-start: 0; flex-basis: 100%; }
+    .star svg { width: 13px; height: 13px; }
+    .act { padding: 0 8px; height: 36px; }
+    .act.copy { font-size: .74rem; }
+    .trend-card { flex-basis: 224px; }
+}
+/* ---------- أيباد/تابلت: كروت بحجم ثابت ومعقول ---------- */
+@media (min-width: 561px) and (max-width: 1100px) {
+    .scripts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+@media (min-width: 561px) {
+    .cover { max-height: 220px; }
+}
+/* تابلت لمس (أيباد / Honor / أي تابلت أندرويد): نثبّت عرض الكارت وارتفاع الغلاف
+   بغض النظر عن عرض الشاشة (وضع الديسكتوب بيرجّع عرض كبير فكانت الكروت بتتمدد) */
+@media (pointer: coarse) and (min-width: 561px) {
+    .scripts-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 240px)); justify-content: center; gap: 14px; }
+    .cover { aspect-ratio: 4 / 3; max-height: 180px; }
+    .card-title { font-size: .92rem; }
+}
+/* سفاري القديم: aspect-ratio مع صورة absolute ممكن يكبّر الغلاف، فبنثبّته بالـ padding */
+@supports not (aspect-ratio: 4 / 3) {
+    .cover { height: 0; padding-bottom: 75%; }
+}
+.cover img { max-width: none; }
+@media (prefers-reduced-motion: reduce) {
+    .sp *, .sp *::before, .sp *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   إصلاح الأزرار: styles.css العام بيفرض ستايل على كل button، فهنا
+   بنثبّت ستايل أزرارنا بـ !important وبأولوية أعلى من التصفير (all:unset)
+   ===================================================================== */
+.sp .b { box-shadow: none !important; margin: 0 !important; text-shadow: none !important; transform: none !important; filter: none !important; min-width: 0 !important; letter-spacing: normal; }
+.sp .b:hover, .sp .b:active, .sp .b:focus { transform: none !important; filter: none !important; box-shadow: none !important; }
+
+.sp .card-actions { gap: 8px; align-items: stretch; }
+.sp .b.act {
+    height: 40px; padding: 0 14px !important; border-radius: 12px !important; font-size: .84rem; font-weight: 800; flex: 0 0 auto;
+    background: var(--surf2) !important; border: 1px solid var(--line2) !important; color: var(--text) !important;
+}
+.sp .b.act:hover { background: #221b3d !important; border-color: var(--v) !important; }
+.sp .b.act.copy { flex: 1 1 auto; background: linear-gradient(135deg, #8b5cf6, #5b21b6) !important; border-color: transparent !important; color: #fff !important; }
+.sp .b.act.copy:hover { background: linear-gradient(135deg, #9d74fa, #6d28d9) !important; }
+.sp .b.act.copy.done { background: #fff !important; color: #5b21b6 !important; }
+.sp .b.act.peek, .sp .b.act.report { width: 40px; padding: 0 !important; }
+.sp .b.act.peek.open { color: var(--v3) !important; border-color: var(--v) !important; background: rgba(139,92,246,.18) !important; }
+.sp .b.act.like.liked { color: #fb7185 !important; border-color: rgba(251,113,133,.45) !important; background: rgba(251,113,133,.12) !important; }
+.sp .b.act.report:hover { color: #fb7185 !important; border-color: rgba(251,113,133,.5) !important; }
+
+.sp .b.fc { padding: 7px 15px !important; border-radius: 50px !important; border: 1px solid var(--line) !important; background: var(--surf) !important; color: var(--mute) !important; }
+.sp .b.fc:hover { color: var(--text) !important; border-color: var(--line2) !important; }
+.sp .b.fc.active { background: var(--v) !important; border-color: var(--v) !important; color: #fff !important; }
+
+.sp .b.ai-search-btn { padding: 12px 20px !important; border-radius: 11px !important; background: linear-gradient(135deg, #8b5cf6, #5b21b6) !important; color: #fff !important; border: 0 !important; }
+.sp .b.ai-search-btn:hover { background: linear-gradient(135deg, #9d74fa, #6d28d9) !important; }
+.sp .b#loadMoreBtn { padding: 12px 32px !important; border-radius: 50px !important; background: rgba(139,92,246,.14) !important; border: 1px solid rgba(139,92,246,.5) !important; color: var(--v3) !important; }
+.sp .b#loadMoreBtn:hover { background: rgba(139,92,246,.28) !important; }
+.sp .map-pill .b { width: 22px; height: 22px; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; border: 0 !important; padding: 0 !important; color: inherit !important; }
+.sp .map-pill .b:hover { background: #fb7185 !important; color: #fff !important; }
+.sp .banner .x { background: transparent !important; border: 0 !important; padding: 4px !important; color: var(--mute) !important; }
+.sp .banner .x:hover { color: #fb7185 !important; }
+
+@media (max-width: 560px) {
+    .sp .card-actions { gap: 6px; }
+    .sp .b.act { height: 38px; padding: 0 10px !important; }
+    .sp .b.act.peek, .sp .b.act.report { width: 38px; padding: 0 !important; }
+}
+
+/* =====================================================================
+   إصلاح الصور: الصورة كانت بتتحط (prepend) قبل .cover-ph فالـ placeholder
+   كان بيترسم فوقها. دلوقتي الطبقات مترتبة بـ z-index صريح.
+   ===================================================================== */
+.cover-ph { z-index: 0; transition: opacity .3s; }
+.cover img { z-index: 1; }
+.cover::after { z-index: 1; }
+.cover.has-img .cover-ph { opacity: 0; }
+.trend-thumb > svg, .game-thumb > svg { color: rgba(255,255,255,.85); }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+<script defer src="ads-guard.js" data-ready="#scriptsList .card" data-min-count="3" data-min-text="800"></script>
+<script defer src="anti-adblock.js"></script>
+</head>
+
+<body>
+
+<header>
+  <button onclick="location.href='publish.html'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-left:5px"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="nav_publish">نشر سكربت</span></button>
+  <button class="nav-button" onclick="location.href='index.html'"><span data-i18n="sp_back_home">رجوع للصفحة الرئيسية</span></button>
+  <button id="langToggleBtn" type="button" onclick="ccraftToggleLang()" style="margin-inline-start:6px;"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span class="lang-toggle-label">EN</span></button>
+</header>
+
+<main class="sp">
+
+    <section class="hero">
+        <div class="hero-row">
+            <h1>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6M9 9h1"/></svg>
+                <span data-i18n="sp_title">قائمة السكربتات</span>
+            </h1>
+            <div class="hero-count"><span data-i18n="sp_total_scripts">إجمالي السكربتات:</span> <b id="scriptCount">—</b></div>
+        </div>
+
+        <a href="publish.html" class="grp-strip">
+            <span class="gs-ic"><i class="fa-solid fa-upload"></i></span>
+            <span class="gs-tx"><b>عندك سكربت؟ انشره واكسب نقطتين</b><small>كل سكربت تنشره بيديك +2 نقطة، وسكربتك ممكن ياخد لايكات ومشاهدات</small></span>
+            <i class="fa-solid fa-chevron-left gs-go"></i>
+        </a>
+
+        <a href="hubs.html" class="grp-strip">
+            <span class="gs-ic"><i class="fa-solid fa-users-gear"></i></span>
+            <span class="gs-tx"><b>عندك فريق؟ أنشئ مجموعتك</b><small>صفحة باسمك، شات خاص، وسكربتات تتنشر باسم المجموعة</small></span>
+            <i class="fa-solid fa-chevron-left gs-go"></i>
+        </a>
+        <style>
+        .grp-strip{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:11px 14px;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(139,92,246,.13),rgba(139,92,246,.04));border:1px solid rgba(167,139,250,.25);border-radius:16px}
+        .grp-strip .gs-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(139,92,246,.2);color:#c4b5fd;flex:none}
+        .grp-strip .gs-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+        .grp-strip b{font-size:.88rem}.grp-strip small{font-size:.74rem;opacity:.7;line-height:1.5}
+        .grp-strip .gs-go{opacity:.5;font-size:.75rem}
+        </style>
+
+        <div class="search-wrap">
+            <div class="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="searchScripts" placeholder="ابحث عن اسم سكربت، قسم، ماب، أو تاج..." data-i18n-placeholder="sp_search_ph" autocomplete="off">
+                <button type="button" class="b ai-search-btn" id="aiSearchBtn" title="بحث ذكي بواسطة Nova AI">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/><path d="M2 13h2M20 13h2"/></svg>
+                    <span data-i18n="sp_smart_search">بحث ذكي</span>
+                </button>
+            </div>
+            <div class="search-suggest" id="searchSuggest"></div>
+        </div>
+
+        <!-- يظهر تلقائيًا فقط لو Supabase مش متاح واحنا شغالين من ملف JSON الثابت -->
+        <div class="banner offline" id="offlineModeBanner">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <span class="grow" data-i18n="sp_offline_banner">الخادم الرئيسي غير متاح مؤقتًا — يتم عرض السكربتات من نسخة محفوظة. بعض الميزات (الإعجاب، التقييم، عدد المشاهدات) غير متاحة حاليًا.</span>
+        </div>
+
+        <div class="banner ai" id="aiBanner">
+            <span id="aibIcon" style="display:flex;color:var(--v2)"></span>
+            <div class="grow" id="aiBannerText">—</div>
+            <button type="button" class="b x" onclick="closeAiBanner()" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+    </section>
+
+    <!-- الألعاب الأكثر سكربتات (فلتر سريع) -->
+    <section class="games" id="topGamesSection" style="display:none">
+        <h2 class="sec-title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span data-i18n="sp_top_games">الألعاب الأكثر سكربتات</span></h2>
+        <div class="hscroll" id="topGamesGrid"></div>
+    </section>
+
+    <!-- رائجة الآن -->
+    <section class="trending" id="trendingSection" style="display:none">
+        <h2 class="sec-title"><i class="fa-solid fa-fire" aria-hidden="true"></i> <span data-i18n="sp_trending">رائجة الآن</span></h2>
+        <div class="hscroll" id="trendingScroll"></div>
+    </section>
+
+    <div class="filters">
+        <div class="fgroup">
+            <span class="fgroup-label" data-i18n="sp_filter_category">القسم</span>
+            <button type="button" class="b fc active" data-cat="all" data-i18n="sp_filter_all">الكل</button>
+            <button type="button" class="b fc" data-cat="game">Game</button>
+            <button type="button" class="b fc" data-cat="admin">Admin</button>
+            <button type="button" class="b fc" data-cat="ai">AI &amp; NPCs</button>
+            <button type="button" class="b fc" data-cat="سكربت من الادارة" data-i18n="sp_filter_admin_label">من الإدارة</button>
+        </div>
+        <span class="fdiv"></span>
+        <div class="fgroup">
+            <span class="fgroup-label" data-i18n="sp_filter_key">يحتاج مفتاح؟</span>
+            <button type="button" class="b fc active" data-key="all" data-i18n="sp_filter_all">الكل</button>
+            <button type="button" class="b fc" data-key="yes" data-i18n="sp_filter_key_yes">بمفتاح</button>
+            <button type="button" class="b fc" data-key="no" data-i18n="sp_filter_key_no">بدون مفتاح</button>
+        </div>
+        <label class="sort-wrap"><span data-i18n="sp_sort_label">ترتيب:</span>
+            <select class="sort-select" id="sortSelect">
+                <option value="newest" data-i18n="sp_sort_newest">الأحدث أولاً</option>
+                <option value="oldest" data-i18n="sp_sort_oldest">الأقدم أولاً</option>
+                <option value="likes" data-i18n="sp_sort_likes">الأكثر إعجاباً</option>
+                <option value="rating" data-i18n="sp_sort_rating">الأعلى تقييماً</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="tag-row" id="tagsFilterRow"></div>
+
+    <div class="status-row">
+        <span class="results-info"><span data-i18n="sp_results_showing">عرض</span> <b id="resultsCount">—</b> <span data-i18n="sp_results_scripts">سكربت</span></span>
+        <span class="map-pill" id="mapFilterPill"><span id="mapFilterPillText">—</span><button type="button" class="b" onclick="clearMapFilter()" aria-label="إلغاء الفلتر"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>
+    </div>
+
+    <div class="scripts-grid" id="scriptsList"></div>
+    <div class="more-wrap"><button type="button" class="b" id="loadMoreBtn">عرض المزيد</button></div>
+
+    <details class="all-index" id="allScriptsIndex" style="display:none">
+        <summary data-i18n="sp_index_summary">فهرس كل السكربتات (اضغط للعرض)</summary>
+        <div class="index-links" id="allScriptsLinksList"></div>
+    </details>
+
+</main>
+
+<script>
+function toggleCodePreview(btn) {
+    const card = btn.closest('.card');
+    const full = card.querySelector('.code-full');
+    if (!full) return;
+    const willOpen = !full.classList.contains('open');
+    full.classList.toggle('open', willOpen);
+    btn.classList.toggle('open', willOpen);
+}
+</script>
+
+<script src="i18n.js" defer></script>
+<script type="module">import { watchVerified } from "./verified-badge.js"; watchVerified();</script>
+<script src="scripts-data.js"></script>
+<script type="module">
+import { supabase } from "./supabase-config.js";
+
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-keys.js";
+const SB_HEADERS = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+};
+
+// ⚠️ بيتحدّث لـ true لو Supabase فشل وبنشتغل من ملف scripts-data.js الثابت
+let offlineMode = false;
+
+// ⚡ الكاش بقى في localStorage (كان sessionStorage وبيتمسح أول ما التاب يتقفل)،
+// فالزائر اللي يرجع خلال 10 دقايق مش بيطلب من Supabase تاني خالص.
+const SC_CACHE_TTL = 10 * 60 * 1000; // 10 دقايق
+function readCache(k, ttl) {
+    try { const c = JSON.parse(localStorage.getItem(k)); if (c && Date.now() - c.t < ttl) return c.d; } catch {}
+    return null;
+}
+function writeCache(k, d) {
+    try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch {}
+}
+// بعد اللايك نحدّث الأرقام المخزّنة (sc_live) عشان الريفريش ما يرجّعش الرقم القديم لحد ما الكاش يخلص
+function patchLiveCache(id, likes) {
+    try {
+        const c = JSON.parse(localStorage.getItem('sc_live'));
+        if (!c || !Array.isArray(c.d)) return;
+        const r = c.d.find(x => x.id === id);
+        if (r) { r.likes_count = likes; localStorage.setItem('sc_live', JSON.stringify(c)); }
+    } catch {}
+}
+
+// ============================================================
+// 🖼️ الصور
+// تطبيع أي قيمة صورة لرابط صالح للعرض:
+//  - https:// أو data:image/ → زي ما هي
+//  - نص base64 خام من غير prefix → بنضيف data:image/ قدامه
+//  - غير كده → فاضي
+// ============================================================
+function normImg(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/^https:\/\//i.test(u) || /^data:image\//i.test(u)) return u;
+    if (/^http:\/\//i.test(u)) return 'https://' + u.slice(7);               // http → https (المتصفح بيمنع المختلط)
+    if (/^\/[^/]/.test(u) && /\.(png|jpe?g|webp|gif|avif|svg)(\?.*)?$/i.test(u)) return u; // مسار نسبي لصورة
+    if (u.length > 200 && /^[A-Za-z0-9+/=\s]+$/.test(u)) return 'data:image/jpeg;base64,' + u.replace(/\s+/g, '');
+    return '';
+}
+
+// بيدوّر على الصورة في أي صف: الأعمدة المعروفة الأول، وبعدين أي عمود اسمه فيه img/image/thumb/cover...
+// وبعدين نفس الحاجة جوه extra (jsonb). بيفحص البيانات الحقيقية مش بيخمّن.
+const IMG_KEY_RE = /img|image|thumb|cover|banner|pic|photo|poster/i;
+function findImage(o) {
+    if (!o || typeof o !== 'object') return '';
+    const first = normImg(o.image_url);
+    if (first) return first;
+    for (const k of Object.keys(o)) {
+        if (IMG_KEY_RE.test(k) && typeof o[k] === 'string') { const n = normImg(o[k]); if (n) return n; }
+    }
+    const ex = o.extra;
+    if (ex && typeof ex === 'object') {
+        for (const k of Object.keys(ex)) {
+            if (IMG_KEY_RE.test(k) && typeof ex[k] === 'string') { const n = normImg(ex[k]); if (n) return n; }
+        }
+    }
+    return '';
+}
+function rawImg(s) { return findImage(s); }
+
+// الصور اللي اتجابت من Supabase للسكربتات اللي مالهاش صورة في الملف الثابت
+const imgCache = new Map(); // id -> رابط الصورة أو '' لو مفيش
+// روابط الصور (https بس، مش base64 التقيل) بتتخزن 10 دقايق عشان الصور ما تتطلبش تاني مع كل زيارة
+(readCache('sc_imgs', SC_CACHE_TTL) || []).forEach(([id, u]) => imgCache.set(id, u));
+function saveImgCache() {
+    const list = [];
+    imgCache.forEach((u, id) => { if (u === '' || (/^https:\/\//i.test(u) && u.length < 600)) list.push([id, u]); });
+    const old = readCache('sc_imgs', SC_CACHE_TTL);
+    // نحافظ على وقت الكاش الأصلي عشان الصور تتجدد فعلاً كل 10 دقايق
+    try {
+        const c = JSON.parse(localStorage.getItem('sc_imgs'));
+        localStorage.setItem('sc_imgs', JSON.stringify({ t: old && c ? c.t : Date.now(), d: list }));
+    } catch {}
+}
+
+function coverSrc(s) { return rawImg(s) || imgCache.get(s.id) || ''; }
+
+// بيجيب الصور لمجموعة سكربتات ظاهرة بس (مش كل السكربتات) عشان نوفر الـ egress.
+// بيجرّب أعمدة الصورة بالترتيب، ولو عمود مش موجود في الجدول (400) بيجرّب اللي بعده.
+async function fetchImages(ids) {
+    const need = ids.filter(id => !imgCache.has(id));
+    if (!need.length || offlineMode) return;
+    const list = encodeURIComponent(need.map(i => `"${i}"`).join(','));
+    const url = cols => `${SUPABASE_URL}/rest/v1/scripts?id=in.(${list})&select=${cols}`;
+
+    // عمود image_url بس (موجود فعلاً). من غير select=* عشان ما نسحبش الكود — ده كان أكبر سبب للـ egress
+    try {
+        const res = await fetch(url('id,image_url'), { headers: SB_HEADERS });
+        if (res.ok) (await res.json()).forEach(r => imgCache.set(r.id, normImg(r.image_url)));
+    } catch { /* تجاهل */ }
+    // السكربت اللي مالوش صورة بيتسجل '' عشان ما نسألش عليه تاني
+    need.forEach(id => { if (!imgCache.has(id)) imgCache.set(id, ''); });
+    saveImgCache();
+}
+
+// خريطة id → اسم المجموعة (المجموعات الموقوفة مش بتظهر من الـ RLS فمش بيتعرض ليها اسم)
+window.__HUB_NAMES__ = window.__HUB_NAMES__ || {};
+async function loadHubNames() {
+    let list = readCache('sc_hubs', SC_CACHE_TTL);
+    if (!list) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/hubs?select=id,name`, { headers: SB_HEADERS });
+            if (!res.ok) return;
+            list = await res.json();
+            writeCache('sc_hubs', list);
+        } catch { return; }
+    }
+    const map = {};
+    (list || []).forEach(h => { if (h && h.id && h.name) map[h.id] = h.name; });
+    window.__HUB_NAMES__ = map;
+}
+
+const db = {
+    async getScripts() {
+        let stats = readCache('sc_live', SC_CACHE_TTL);
+        if (!stats) {
+            try {
+                // Supabase بيقطع الرد عند 1000 صف، فبنجيب على صفحات لحد ما الصفحة تيجي أقل من 1000
+                const PAGE = 1000;
+                stats = [];
+                // ⚠️ الـ API عندنا بيرجّع 677 صف بس في الطلب الواحد (Max Rows)، مهما طلبنا،
+                // فمش ينفع نفترض إن الصفحة الأقل من PAGE معناها خلصنا — بنكمل لحد ما تيجي صفحة فاضية
+                for (let from = 0; ; ) {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/scripts?select=id,likes_count,views,rating,votes,hub_id&order=created_at.asc,id.asc`, {
+                        headers: { ...SB_HEADERS, 'Range-Unit': 'items', 'Range': `${from}-${from + PAGE - 1}` }
+                    });
+                    if (!res.ok) { if (res.status === 416 && stats.length) break; return null; }
+                    const page = await res.json();
+                    if (!page.length) break;
+                    stats = stats.concat(page);
+                    from += page.length;
+                }
+                writeCache('sc_live', stats);
+            } catch { return null; }
+        }
+        const base = window.__SCRIPTS_DATA__ || {};
+        const obj = {};
+        const missing = [];
+        for (const r of stats) {
+            if (base[r.id]) obj[r.id] = { ...base[r.id], likes_count: r.likes_count, views: r.views, rating: r.rating, votes: r.votes, hub_id: r.hub_id || null };
+            else missing.push(r.id);
+        }
+        // سكربتات جديدة لسه مش في الملف الثابت
+        // بنجيبهم كلهم على دفعات من 40 (من غير حد أقصى) عشان ولا سكربت جديد يتفوّت
+        // ⚡ السكربتات الجديدة دي بتتخزن هي كمان 10 دقايق (كانت بتتطلب بالكود كامل مع كل فتحة للصفحة)
+        if (missing.length) {
+            const newCache = readCache('sc_new', SC_CACHE_TTL) || {};
+            const toFetch = missing.filter(id => {
+                if (newCache[id]) { obj[id] = newCache[id]; return false; }
+                return true;
+            });
+            const chunks = [];
+            for (let i = 0; i < toFetch.length; i += 40) chunks.push(toFetch.slice(i, i + 40));
+            await Promise.all(chunks.map(async chunk => {
+                try {
+                    const ids = encodeURIComponent(chunk.map(i => `"${i}"`).join(','));
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/scripts?id=in.(${ids})&select=id,title,code,description,category,author_name,uploader_id,created_at,rating,votes,likes_count,views,has_key,tags,is_verified,extra,hub_id`, { headers: SB_HEADERS });
+                    if (res.ok) (await res.json()).forEach(r => { obj[r.id] = r; newCache[r.id] = r; });
+                } catch {}
+            }));
+            if (toFetch.length) {
+                // نخزّن بس اللي لسه ناقص من الملف الثابت عشان الكاش ما يكبرش
+                const keep = {};
+                missing.forEach(id => { if (newCache[id]) keep[id] = newCache[id]; });
+                writeCache('sc_new', keep);
+            }
+        }
+        await loadHubNames(); // أسماء المجموعات (للسكربتات اللي ناشرها باسم مجموعة)
+        return obj;
+    },
+    async getField(table, id, field) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}&select=${field}`, { headers: SB_HEADERS });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            return rows.length ? rows[0][field] : null;
+        } catch { return null; }
+    },
+    async setField(table, id, field, value) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}&select=${field}`, {
+                method: 'PATCH',
+                headers: SB_HEADERS,
+                body: JSON.stringify({ [field]: value })
+            });
+            if (!res.ok) { console.warn('setField failed:', res.status, await res.text().catch(()=> '')); return false; }
+            const rows = await res.json().catch(() => []);
+            // لو الـ RLS مرفوض التحديث، Supabase بيرجّع 200 بمصفوفة فاضية
+            if (!Array.isArray(rows) || rows.length === 0) { console.warn('setField: no rows updated (RLS?)'); return false; }
+            return true;
+        } catch (e) { console.warn('setField error:', e); return false; }
+    },
+    async getUnsafeNames() {
+        const cached = readCache('sc_unsafe', SC_CACHE_TTL);
+        if (cached) return cached;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/unsafe_scripts?select=original_name`, { headers: SB_HEADERS });
+            if (!res.ok) return [];
+            const rows = await res.json();
+            const names = rows.map(r => r.original_name);
+            writeCache('sc_unsafe', names);
+            return names;
+        } catch { return []; }
+    },
+    async getUserName(uid) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?id=eq.${encodeURIComponent(uid)}&select=username`, { headers: SB_HEADERS });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            return rows.length ? rows[0].username : null;
+        } catch { return null; }
+    },
+    async pushNotification(authorUid, data) {
+        try {
+            const id = 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+            await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
+                method: 'POST',
+                headers: SB_HEADERS,
+                body: JSON.stringify({ id, user_id: authorUid, ...data })
+            });
+        } catch { /* تجاهل */ }
+    }
+};
+
+let currentUser = null;
+let myUsernameCache = null;
+let likedScriptIds = new Set();
+
+async function loadMyLikes() {
+    if (!currentUser) { likedScriptIds = new Set(); return; }
+    try {
+        const { data, error } = await supabase
+            .from('script_likes')
+            .select('script_id')
+            .eq('user_id', currentUser.uid);
+        if (!error && data) likedScriptIds = new Set(data.map(r => r.script_id));
+    } catch { /* تجاهل */ }
+}
+
+supabase.auth.onAuthStateChange(async (_event, session) => {
+    const authUser = session?.user || null;
+    myUsernameCache = null;
+    if (!authUser) { currentUser = null; likedScriptIds = new Set(); return; }
+    try {
+        const { data: row } = await supabase.from('users').select('*').eq('auth_uid', authUser.id).maybeSingle();
+        currentUser = row ? { uid: row.id, ...row } : { uid: authUser.id };
+    } catch {
+        currentUser = { uid: authUser.id };
+    }
+    await loadMyLikes();
+    if (allScripts.length) renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+});
+
+const NOVA_URL = "https://ghgh62131r.pythonanywhere.com";
+
+async function getMyDisplayName() {
+    if (!currentUser) return 'cCraft Space User';
+    if (myUsernameCache) return myUsernameCache;
+    myUsernameCache = currentUser.username || currentUser.display_name || 'cCraft Space User';
+    return myUsernameCache;
+}
+
+const ICONS = {
+    thumb:   '<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M7 10l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 1.94 2.5l-1.6 6A2 2 0 0 1 16.9 21H7"/>',
+    eye:     '<path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    user:    '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
+    users:   '<path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    map:     '<path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>',
+    code:    '<path d="M9 6L3 12l6 6M15 6l6 6-6 6"/>',
+    sparkle: '<path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6z"/>',
+    robot:   '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/><path d="M2 13h2M20 13h2"/>',
+    heartOutline: '<path d="M12 20.5s-7.5-4.6-10-9.3C.4 8 2 4.5 5.6 4c2.1-.3 4 .7 6.4 3.1C14.4 4.7 16.3 3.7 18.4 4 22 4.5 23.6 8 22 11.2c-2.5 4.7-10 9.3-10 9.3z"/>',
+    heartFill:    '<path d="M12 20.5s-7.5-4.6-10-9.3C.4 8 2 4.5 5.6 4c2.1-.3 4 .7 6.4 3.1C14.4 4.7 16.3 3.7 18.4 4 22 4.5 23.6 8 22 11.2c-2.5 4.7-10 9.3-10 9.3z" fill="currentColor"/>',
+    flag:    '<path d="M5 21V4"/><path d="M5 4h13l-3 4.5L18 13H5"/>',
+    copy:    '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    check:   '<path d="M20 6L9 17l-5-5"/>',
+    lock:    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    unlock:  '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7-2.6"/>',
+    warning: '<path d="M12 3L2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none"/>',
+    search:  '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+    star:    '<path d="M12 2.5l2.9 6.3 6.9.9-5 4.8 1.3 6.9L12 17.6 5.9 20.9 7.2 14l-5-4.8 6.9-.9z" fill="currentColor"/>',
+    hash:    '<path d="M5 9h14M5 15h14M10 3L8 21M16 3l-2 18"/>',
+    chevronDown: '<path d="M6 9l6 6 6-6"/>',
+};
+function ic(name, size=14, cls='') {
+    const body = ICONS[name] || '';
+    return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+}
+
+document.getElementById('aibIcon').innerHTML = ic('robot', 16);
+
+function notifyAuthor(authorUid, text) {
+    if (!authorUid || !currentUser || authorUid === currentUser.uid) return;
+    db.pushNotification(authorUid, { type: 'like', text, timestamp: Date.now() });
+}
+
+let allScripts   = [];
+let filteredIds  = null;
+let activeFilter = 'all';
+let activeSort   = 'newest';
+let activeKeyFilter = 'all';
+let activeTagFilter = null;
+let activeMapFilter = null; // اسم رسمي للماب بعد التطبيع، أو null
+
+const codeStore = new Map();
+
+// المشاهدات بتتعدّ دلوقتي في script.html عن طريق الدالة increment_script_view.
+// التحديث المباشر من هنا كان بيترفض بالـ RLS، وكمان بيتقطع لما الصفحة تتغير.
+async function incrementViews() { /* no-op */ }
+
+let unsafeNameSet = new Set();
+
+function normalizeScriptName(name) {
+    return (name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+async function loadUnsafeNames() {
+    try {
+        const names = await db.getUnsafeNames();
+        unsafeNameSet = new Set(names.map(n => normalizeScriptName(n)));
+    } catch { unsafeNameSet = new Set(); }
+}
+
+function showOfflineBanner(show) {
+    const banner = document.getElementById('offlineModeBanner');
+    if (banner) banner.classList.toggle('show', !!show);
+}
+
+async function loadScripts() {
+    await loadUnsafeNames();
+    await loadMyLikes();
+    const data = await db.getScripts();
+
+    // لو Supabase فشل تمامًا نرجع لملف scripts-data.js الثابت
+    if (data === null) {
+        offlineMode = true;
+        showOfflineBanner(true);
+        console.warn('Supabase غير متاح — تم التحويل تلقائيًا لملف scripts-data.js الثابت');
+
+        const fallbackData = window.__SCRIPTS_DATA__ || {};
+        allScripts = Object.entries(fallbackData)
+            .reverse()
+            .map(([id,s]) => ({id,...s}))
+            .filter(s => s.id && s.title && s.title.trim());
+    } else {
+        offlineMode = false;
+        showOfflineBanner(false);
+
+        allScripts = Object.entries(data)
+            .map(([id,s]) => ({id,...s}))
+            .filter(s => s.id && s.title && s.title.trim())
+            .filter(s => !unsafeNameSet.has(normalizeScriptName(s.title)));
+    }
+
+    document.getElementById('scriptCount').innerText = allScripts.length;
+
+    renderTagsFilter();
+    renderAllScriptsIndex();
+    renderTrending();
+    renderTopGames();
+
+    renderScripts(getQuery());
+
+    // ✅ جديد: يجيب صور الرائج والألعاب من Supabase ويعيد رسمهم
+    hydrateExtras();
+}
+
+function renderAllScriptsIndex() {
+    const box = document.getElementById('allScriptsIndex');
+    const list = document.getElementById('allScriptsLinksList');
+    if (!allScripts.length) { box.style.display = 'none'; return; }
+    list.innerHTML = allScripts
+        .map(s => `<a href="script.html?id=${encodeURIComponent(s.id)}">${escHTML(s.title || 'سكربت')}</a>`)
+        .join('');
+    box.style.display = 'block';
+    injectScriptsItemListSchema();
+}
+
+function injectScriptsItemListSchema() {
+    const old = document.getElementById('scriptsItemListSchema');
+    if (old) old.remove();
+
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "itemListElement": allScripts.map((s, i) => ({
+            "@type": "ListItem",
+            "position": i + 1,
+            "url": `https://ccraftspace.dpdns.org/script.html?id=${encodeURIComponent(s.id)}`,
+            "name": s.title || 'سكربت'
+        }))
+    };
+
+    const tag = document.createElement('script');
+    tag.type = 'application/ld+json';
+    tag.id = 'scriptsItemListSchema';
+    tag.textContent = JSON.stringify(schema);
+    document.head.appendChild(tag);
+}
+
+function getQuery() {
+    return new URLSearchParams(location.search).get('search')?.toLowerCase().trim() || '';
+}
+
+function sortScripts(arr) {
+    const s = [...arr];
+    if (activeSort === '__ai__' && window.__aiScoreMap) {
+        return s.sort((a,b)=>(window.__aiScoreMap[b.id]||0)-(window.__aiScoreMap[a.id]||0));
+    }
+    if (activeSort === 'newest')  return s.sort((a,b)=>new Date(b.created_at||0) - new Date(a.created_at||0));
+    if (activeSort === 'oldest')  return s.sort((a,b)=>new Date(a.created_at||0) - new Date(b.created_at||0));
+    if (activeSort === 'likes')   return s.sort((a,b)=>(b.likes_count||0)-(a.likes_count||0));
+    if (activeSort === 'rating')  return s.sort((a,b)=>{
+        const ra = a.votes ? a.rating/a.votes : 0;
+        const rb = b.votes ? b.rating/b.votes : 0;
+        return rb - ra;
+    });
+    return s;
+}
+
+function getMap(s) {
+    return s.map || (s.extra && s.extra.map) || '';
+}
+
+// ============================================================
+// 🗺️ محرك تطبيع أسماء المابات — نفس اللعبة المكتوبة بأشكال مختلفة
+// (عربي/إنجليزي/مسافات/أخطاء إملائية) تتجمع تحت اسم رسمي واحد.
+// ============================================================
+function normalizeMapKey(raw) {
+    if (!raw) return '';
+    let s = raw.toString().trim().toLowerCase();
+    s = s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    s = s.replace(/[\s\-_.!؟?٬،,'"()]+/g, '');
+    return s;
+}
+
+const MAP_CANONICAL = [
+    { name: 'Brookhaven RP',          icon: '🌆', aliases: ['brookhaven','brookhavenrp','بروكهيفن','بروكهافن','بروكهيفينار بي','بروكهيفينرب'] },
+    { name: 'Adopt Me',               icon: '🏡', aliases: ['adoptme','adopt','ادوبتمي','أدوبتمي','ادوبمي','ادابتمي'] },
+    { name: 'Blox Fruits',            icon: '🍈', aliases: ['bloxfruits','bloxfruit','بلوكسفروتس','بلوكسفروت','بلوكسفروتز','بلوكس فروت'] },
+    { name: 'Grow a Garden',          icon: '🌱', aliases: ['growagarden','growgarden','جرواجاردن','جرواجارن','جرواجاردين'] },
+    { name: 'Steal a Brainrot',       icon: '🧠', aliases: ['stealabrainrot','stealbrainrot','ستيلابراينروت','ستيلبراينروت'] },
+    { name: '99 Nights in the Forest',icon: '🌲', aliases: ['99nights','99nightsintheforest','٩٩نايتس','تسعةوتسعينليلة'] },
+    { name: 'RIVALS',                 icon: '🔫', aliases: ['rivals','رايفلز','رايفالز'] },
+    { name: 'Murder Mystery 2',       icon: '🔪', aliases: ['mm2','murdermystery2','murdermystery','ميردرمستري','مم2'] },
+    { name: 'Jujutsu Shenanigans',    icon: '⚔️', aliases: ['jujutsushenanigans','jjs','جوجوتسو'] },
+    { name: 'Fish It!',               icon: '🎣', aliases: ['fishit','فيشات','فيشإت','فشإت'] },
+    { name: 'Pet Simulator 99',       icon: '🐾', aliases: ['petsim99','petsimulator99','petsimx','petsimulatorx','بيتسيم99','بيتسيميوليتور'] },
+    { name: 'Dress To Impress',       icon: '👗', aliases: ['dresstoimpress','dti','دريستوإمبريس'] },
+    // ألعاب أقدم لسه ممكن تكون موجودة في سكربتات قديمة
+    { name: 'Jailbreak',              icon: '🚔', aliases: ['jailbreak','جيلبريك','جيلبريك'] },
+    { name: 'Bloxburg',               icon: '🏗️', aliases: ['bloxburg','بلوكسبيرغ','بلوكسبيرج','بلوكسبورج'] },
+    { name: 'Arsenal',                icon: '🔫', aliases: ['arsenal','ارسنال','أرسنال'] },
+    { name: 'Bedwars',                icon: '🛏️', aliases: ['bedwars','بيدوورز','بدوورز'] },
+    { name: 'Doors',                  icon: '🚪', aliases: ['doors','دورز','دوورز'] },
+    { name: 'Da Hood',                icon: '🏙️', aliases: ['dahood','داهود'] },
+    { name: 'Anime Fighting Sim',     icon: '⚔️', aliases: ['animefightingsim','انميفايتنج','انميفايتينج'] },
+    { name: 'Tower of Hell',          icon: '🗼', aliases: ['towerofhell','تاوراوفهيل','تاورأوفهيل'] },
+];
+
+const _mapAliasIndex = new Map();
+MAP_CANONICAL.forEach(m => m.aliases.forEach(a => _mapAliasIndex.set(a, m)));
+
+function resolveMap(raw) {
+    const key = normalizeMapKey(raw);
+    if (!key) return null;
+
+    const exact = _mapAliasIndex.get(key);
+    if (exact) return exact;
+
+    for (const [aliasKey, canonical] of _mapAliasIndex) {
+        if (aliasKey.length >= 4 && (key.includes(aliasKey) || aliasKey.includes(key))) {
+            return canonical;
+        }
+    }
+    return { name: raw.trim(), icon: '🗺️' };
+}
+
+// ============================================================
+// 🔥 الرائج — سكربتات آخر 14 يوم مرتبة باللايكات، ولو أقل من 3 بنرجع للكل
+// ============================================================
+function computeTrending() {
+    const cutoff = Date.now() - 14 * 86400000;
+    const recent = allScripts.filter(s => {
+        const t = s.created_at ? new Date(s.created_at).getTime() : 0;
+        return t >= cutoff;
+    });
+    const pool = recent.length >= 3 ? recent : allScripts;
+    return [...pool].sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0)).slice(0, 8);
+}
+
+// ألوان الغلاف الافتراضي (لما مفيش صورة) — كلها في عائلة البنفسجي/الأسود
+const CAT_STYLE = {
+    game:  { c1: '#7c3aed', c2: '#1e1b4b', icon: '🎮' },
+    admin: { c1: '#9333ea', c2: '#2e1065', icon: '🛡️' },
+    ai:    { c1: '#7c3aed', c2: '#1e1b4b', icon: '🤖' },
+};
+function placeholderFor(s) {
+    const cat = CAT_STYLE[s.category] || { c1: '#6d28d9', c2: '#17112e', icon: '📜' };
+    const m = resolveMap(getMap(s));
+    return { c1: cat.c1, c2: cat.c2, icon: m ? m.icon : cat.icon, name: m ? m.name : '' };
+}
+
+function renderTrending() {
+    const section = document.getElementById('trendingSection');
+    const scroll  = document.getElementById('trendingScroll');
+    const list = computeTrending().filter(s => (s.likes_count || 0) > 0);
+
+    if (!list.length) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+
+    scroll.innerHTML = list.map((s, i) => {
+        const ph = placeholderFor(s);
+        const img = coverSrc(s);
+        return `
+        <div class="trend-card" data-id="${escHTML(s.id)}" role="link" tabindex="0">
+            <div class="trend-thumb" style="background:radial-gradient(90% 90% at 30% 20%,${ph.c1},${ph.c2})">
+                ${ic('code', 22)}
+                ${img ? `<img src="${escHTML(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+                <span class="trend-rank">${i + 1}</span>
+            </div>
+            <div class="trend-info">
+                <div class="trend-title">${escHTML(s.title || 'بدون عنوان')}</div>
+                <div class="trend-meta">${ic('thumb',12)}<strong>${s.likes_count || 0}</strong> إعجاب</div>
+            </div>
+        </div>`;
+    }).join('');
+
+    scroll.querySelectorAll('.trend-card').forEach(card => {
+        const go = () => { location.href = `script.html?id=${encodeURIComponent(card.dataset.id)}`; };
+        card.addEventListener('click', go);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    });
+}
+
+// ============================================================
+// 🏆 الألعاب الأكثر سكربتات (بعد تطبيع الأسماء) — بتشتغل كفلتر سريع
+// الصورة بتتاخد من أكثر سكربت إعجابًا في اللعبة له صورة (من الملف الثابت أو من imgCache)
+// ============================================================
+function computeTopGames() {
+    const groups = new Map();
+    allScripts.forEach(s => {
+        const r = resolveMap(getMap(s));
+        if (!r) return;
+        const g = groups.get(r.name) || { name: r.name, icon: r.icon, count: 0, scripts: [] };
+        g.count++; g.scripts.push(s);
+        groups.set(r.name, g);
+    });
+    return [...groups.values()]
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10)
+        .map(g => {
+            g.scripts.sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0));
+            const withImg = g.scripts.find(s => coverSrc(s));
+            g.image = withImg ? coverSrc(withImg) : null;
+            g.candidates = g.scripts.slice(0, 5).map(s => s.id);
+            return g;
+        });
+}
+
+function renderTopGames() {
+    const section = document.getElementById('topGamesSection');
+    const grid = document.getElementById('topGamesGrid');
+    const top = computeTopGames();
+
+    if (!top.length) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+
+    grid.innerHTML = top.map(g => `
+        <div class="game-chip${activeMapFilter === g.name ? ' active' : ''}" data-name="${escHTML(g.name)}" role="button" tabindex="0">
+            <div class="game-thumb">
+                ${ic('code', 16)}
+                ${g.image ? `<img src="${escHTML(g.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+            </div>
+            <span class="game-name">${escHTML(g.name)}</span>
+            <span class="game-count">${g.count}</span>
+        </div>
+    `).join('');
+
+    const pick = card => {
+        const name = card.dataset.name;
+        activeMapFilter = (activeMapFilter === name) ? null : name;
+        renderTopGames();
+        updateMapFilterPill();
+        renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+    };
+    grid.querySelectorAll('.game-chip').forEach(card => {
+        card.addEventListener('click', () => pick(card));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(card); } });
+    });
+}
+
+// ✅ جديد: بيجيب صور سكربتات الرائج + مرشحي كل لعبة (أعلى 5 إعجابًا) ثم يعيد رسم القسمين
+async function hydrateExtras() {
+    if (offlineMode) return;
+    const byId = new Map(allScripts.map(s => [s.id, s]));
+    const ids = new Set();
+    computeTrending().forEach(s => ids.add(s.id));
+    computeTopGames().forEach(g => g.candidates.forEach(id => ids.add(id)));
+    const need = [...ids].filter(id => byId.get(id) && !coverSrc(byId.get(id)) && !imgCache.has(id));
+    if (!need.length) return;
+    for (let i = 0; i < need.length; i += 15) await fetchImages(need.slice(i, i + 15));
+    renderTrending();
+    renderTopGames();
+}
+
+function updateMapFilterPill() {
+    const pill = document.getElementById('mapFilterPill');
+    const text = document.getElementById('mapFilterPillText');
+    if (activeMapFilter) {
+        text.textContent = `مفلتر حسب: ${activeMapFilter}`;
+        pill.classList.add('show');
+    } else {
+        pill.classList.remove('show');
+    }
+}
+
+window.clearMapFilter = function () {
+    activeMapFilter = null;
+    updateMapFilterPill();
+    renderTopGames();
+    renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+};
+
+let tagsExpanded = false;
+
+function renderTagsFilter() {
+    const row = document.getElementById('tagsFilterRow');
+    const allTags = new Set();
+    allScripts.forEach(s => (s.tags||[]).forEach(t => allTags.add(t)));
+    if (!allTags.size) { row.classList.remove('show'); return; }
+    row.classList.add('show');
+
+    const tagsArr = [...allTags];
+    const visibleTags = tagsExpanded ? tagsArr : tagsArr.slice(0, 8);
+    const hiddenCount = tagsArr.length - visibleTags.length;
+
+    row.innerHTML = `<span class="fgroup-label" style="display:inline-flex;align-items:center;gap:4px">${ic('hash',13)}تاجات</span>` +
+        visibleTags.map(t => `<button type="button" class="b fc${activeTagFilter === t ? ' active' : ''}" data-tag="${escHTML(t)}">#${escHTML(t)}</button>`).join('') +
+        (hiddenCount > 0
+            ? `<button type="button" class="b fc" id="tagsMoreBtn">عرض المزيد (+${hiddenCount})</button>`
+            : (tagsArr.length > 8 ? `<button type="button" class="b fc" id="tagsMoreBtn">عرض أقل</button>` : ''));
+
+    row.querySelectorAll('[data-tag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const t = btn.dataset.tag;
+            activeTagFilter = (activeTagFilter === t) ? null : t;
+            renderTagsFilter();
+            renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+        });
+    });
+
+    const moreBtn = document.getElementById('tagsMoreBtn');
+    if (moreBtn) moreBtn.addEventListener('click', () => { tagsExpanded = !tagsExpanded; renderTagsFilter(); });
+}
+
+document.querySelectorAll('.fc[data-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.fc[data-key]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeKeyFilter = btn.dataset.key;
+        renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+    });
+});
+
+const PAGE_SIZE = 12;
+let visibleCount = PAGE_SIZE;
+let currentResults = [];
+let lastQuery = '';
+
+function renderScripts(query = '') {
+    const list = document.getElementById('scriptsList');
+    list.innerHTML = '';
+    lastQuery = query;
+
+    let results = allScripts;
+
+    if (filteredIds) results = results.filter(s => filteredIds.includes(s.id));
+    if (activeFilter !== 'all') results = results.filter(s => (s.category||'') === activeFilter);
+    if (activeKeyFilter === 'yes') results = results.filter(s => s.has_key);
+    if (activeKeyFilter === 'no')  results = results.filter(s => !s.has_key);
+    if (activeTagFilter) results = results.filter(s => Array.isArray(s.tags) && s.tags.includes(activeTagFilter));
+    if (activeMapFilter) results = results.filter(s => {
+        const resolved = resolveMap(getMap(s));
+        return resolved && resolved.name === activeMapFilter;
+    });
+
+    if (query && !filteredIds) {
+        const fuzzy = smartSearchLocal(query, results);
+        if (fuzzy.length) {
+            results = activeSort === 'newest' ? fuzzy : sortScripts(fuzzy);
+        } else {
+            results = sortScripts(results.filter(s =>
+                (s.title||'').toLowerCase().includes(query) ||
+                (s.category||'').toLowerCase().includes(query) ||
+                getMap(s).toLowerCase().includes(query) ||
+                (s.description||'').toLowerCase().includes(query) ||
+                (s.author_name||'').toLowerCase().includes(query) ||
+                (Array.isArray(s.tags) ? s.tags.join(' ').toLowerCase() : '').includes(query)
+            ));
+        }
+    } else if (!filteredIds) {
+        results = sortScripts(results);
+    }
+    if (filteredIds) results = sortScripts(results);
+
+    document.getElementById('resultsCount').innerText = results.length;
+
+    currentResults = results;
+    visibleCount = PAGE_SIZE;
+
+    if (!results.length) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <span class="es-icon">${ic('search',44)}</span>
+                <h3>لا توجد نتائج</h3>
+                <p>جرّب كلمات مختلفة، أو اضغط «بحث ذكي» وخلي Nova تدوّر عنك.</p>
+            </div>`;
+        document.getElementById('loadMoreBtn').style.display = 'none';
+        return;
+    }
+
+    renderVisibleCards();
+}
+
+// بيحط الصورة فوق الـ placeholder. لو الرابط باظ، الصورة بتتشال والـ placeholder يفضل ظاهر.
+// (شلنا loading=lazy: الغلاف pointer-events:none والمتصفح ممكن يأجّل التحميل)
+function setCover(card, src) {
+    const cover = card.querySelector('.cover');
+    if (!cover || !src || cover.querySelector('img')) return;
+    const img = new Image();
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', () => cover.classList.add('has-img'));
+    img.addEventListener('error', () => img.remove());
+    img.src = src;
+    cover.prepend(img);
+}
+
+const cardEls = new Map();
+
+async function hydrateCovers(slice) {
+    const need = slice.filter(s => !coverSrc(s) && !imgCache.has(s.id)).map(s => s.id);
+    if (!need.length) return;
+    await fetchImages(need);
+    slice.forEach(s => {
+        const src = coverSrc(s);
+        const card = cardEls.get(s.id);
+        if (src && card && card.isConnected) setCover(card, src);
+    });
+}
+
+function renderVisibleCards() {
+    const list = document.getElementById('scriptsList');
+    list.innerHTML = '';
+    cardEls.clear();
+
+    const now = Date.now();
+    const isAiSearch = !!filteredIds;
+    const slice = currentResults.slice(0, visibleCount);
+
+    slice.forEach(s => {
+        const createdAtMs = s.created_at ? new Date(s.created_at).getTime() : 0;
+        const isNew      = (now - createdAtMs) < 3 * 24 * 3600 * 1000;
+        const avg    = s.votes ? (s.rating / s.votes) : 0;
+        const liked  = likedScriptIds.has(s.id) || !!localStorage.getItem(`liked_${s.id}`);
+        const rated  = !!localStorage.getItem(`rated_${s.id}`);
+        const mapVal = getMap(s);
+        const ph     = placeholderFor(s);
+        const hubName = s.hub_id ? (window.__HUB_NAMES__ || {})[s.hub_id] : '';
+
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.cat = s.category || 'other';
+
+        const codeFull = escHTML(s.code || '-- لا يوجد كود');
+        const titleHTML = lastQuery ? highlightMatch(s.title || 'بدون عنوان', lastQuery) : escHTML(s.title || 'بدون عنوان');
+        const scriptUrl = `script.html?id=${encodeURIComponent(s.id)}`;
+        const vgId = 'vg-' + escHTML(s.id);
+
+        const verifiedTick = s.is_verified
+            ? `<svg class="vtick" width="15" height="15" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="موثّق"><defs><linearGradient id="${vgId}" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M12 0l2.39 1.7 2.92-.2 1.29 2.6 2.6 1.29-.2 2.92L22.7 10.5 21 12l1.7 2.39-.2 2.92-2.6 1.29-1.29 2.6-2.92-.2L12 24l-2.39-1.7-2.92.2-1.29-2.6-2.6-1.29.2-2.92L1.3 13.5 3 12 1.3 9.61l.2-2.92 2.6-1.29 1.29-2.6 2.92.2L12 0z" fill="url(#${vgId})"/><path d="M17 8.5l-6.2 7-3.3-3.2" stroke="#050507" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+            : '';
+
+        card.innerHTML = `
+            <a href="${scriptUrl}" class="card-link" aria-label="${escHTML(s.title || 'عرض السكربت')}">${escHTML(s.title || 'عرض السكربت')}</a>
+            <div class="cover">
+                <div class="cover-ph" style="--c1:${ph.c1};--c2:${ph.c2}">
+                    <span class="ph-icon">${ic('code', 44)}</span>
+                    ${ph.name ? `<span class="ph-name">${escHTML(ph.name)}</span>` : ''}
+                </div>
+                <div class="cover-top">
+                    ${isNew ? `<span class="pill new">${ic('sparkle',10)}جديد</span>` : ''}
+                    ${isAiSearch ? `<span class="pill ai">${ic('robot',11)}AI</span>` : ''}
+                    ${s.has_key ? `<span class="pill key">${ic('lock',11)}مفتاح</span>` : `<span class="pill free">${ic('unlock',11)}بدون مفتاح</span>`}
+                </div>
+                <div class="cover-info">
+                    <h3 class="card-title">${titleHTML}</h3>
+                    <div class="cover-meta">
+                        <span class="au-wrap">
+                            <span class="au"${s.uploader_id ? ` data-vuid="${escHTML(String(s.uploader_id))}"` : ''}>${verifiedTick || ic('user',13)}<span>${escHTML(s.author_name||'cCraft Space User')}</span></span>
+                            ${hubName ? `<span class="au-grp">${ic('users',11)}<span>${escHTML(hubName)}</span></span>` : ''}
+                        </span>
+                        ${mapVal ? `<span class="mp">${escHTML(mapVal)}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+            <div class="card-foot">
+                <div class="foot-stats">
+                    <span class="stat">${ic('thumb',13)}<strong>${s.likes_count||0}</strong></span>
+                    <span class="stat">${ic('eye',13)}<strong>${s.views||0}</strong></span>
+                    <div class="stars" data-id="${escHTML(s.id)}" data-rated="${rated}">
+                        ${[1,2,3,4,5].map(n=>`<span class="star${n<=Math.round(avg)?' filled':''}" data-v="${n}">${ic('star',15)}</span>`).join('')}
+                        <span class="avg">${s.votes ? `<strong>${avg.toFixed(1)}</strong> (${s.votes})` : '—'}</span>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button type="button" class="b act copy" data-id="${escHTML(s.id)}" aria-label="نسخ الكود">${ic('copy',14)}نسخ</button>
+                    <button type="button" class="b act peek" onclick="toggleCodePreview(this)" aria-label="معاينة الكود" title="معاينة سريعة">${ic('code',15)}</button>
+                    <button type="button" class="b act like${liked?' liked':''}" data-id="${escHTML(s.id)}" ${liked?'disabled':''} aria-label="إعجاب">
+                        <span class="like-icon">${ic(liked?'heartFill':'heartOutline',14)}</span><span class="lc">${s.likes_count||0}</span>
+                        <span class="like-burst"></span>
+                    </button>
+                    <button type="button" class="b act report" data-id="${escHTML(s.id)}" title="إبلاغ" aria-label="إبلاغ">${ic('flag',14)}</button>
+                </div>
+                <pre class="code-full">${codeFull}</pre>
+            </div>
+        `;
+
+        codeStore.set(s.id, s.code || '');
+        cardEls.set(s.id, card);
+
+        const src = coverSrc(s);
+        if (src) setCover(card, src);
+
+        card.querySelector('.card-link').addEventListener('click', () => incrementViews(s.id));
+
+        card.querySelector('.act.copy').onclick = async e => {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            const raw  = codeStore.get(s.id) || '';
+            if (!raw) { alert('لا يوجد كود لهذا السكربت'); return; }
+            const code = withCopyWarning(raw, !!s.is_verified);
+            const restore = () => { btn.innerHTML = `${ic('copy',14)}نسخ`; btn.classList.remove('done'); };
+            try {
+                await navigator.clipboard.writeText(code);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            btn.innerHTML = `${ic('check',14)}تم النسخ`;
+            btn.classList.add('done');
+            setTimeout(restore, 2200);
+        };
+
+        const likeBtn = card.querySelector('.act.like');
+        likeBtn.onclick = async e => {
+            e.stopPropagation();
+            if (liked || likeBtn.disabled) return;
+
+            if (offlineMode) {
+                alert('هذه الميزة غير متاحة حاليًا بسبب توقف الخادم الرئيسي مؤقتًا. حاول لاحقًا.');
+                return;
+            }
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول لإضافة إعجاب');
+                location.href = 'login.html';
+                return;
+            }
+
+            likeBtn.disabled = true;
+
+            try {
+                const { error: insertError } = await supabase
+                    .from('script_likes')
+                    .insert({ script_id: s.id, user_id: currentUser.uid });
+                if (insertError) throw insertError;
+
+                const { data: row } = await supabase
+                    .from('scripts')
+                    .select('likes_count')
+                    .eq('id', s.id)
+                    .maybeSingle();
+                // الـ trigger (sync_script_likes) بيحدّث العدّاد لوحده بعد الـ insert، فالرقم اللي رجع هو النهائي.
+                // ماتزوّدش +1 ولا تعمل update على scripts.likes_count (كان بيضاعف اللايك للأدمن).
+                const newLikes = (typeof row?.likes_count === 'number') ? row.likes_count : ((s.likes_count || 0) + 1);
+                s.likes_count = newLikes;
+                patchLiveCache(s.id, newLikes);
+
+                likeBtn.querySelector('.lc').innerText = newLikes;
+                likeBtn.classList.add('liked');
+                likeBtn.querySelector('.like-icon').innerHTML = ic('heartFill', 14);
+                localStorage.setItem(`liked_${s.id}`, 'true');
+                likedScriptIds.add(s.id);
+
+                likeBtn.classList.add('pulse');
+                spawnLikeBurst(likeBtn.querySelector('.like-burst'));
+                setTimeout(() => likeBtn.classList.remove('pulse'), 600);
+
+                const likerName = await getMyDisplayName();
+                notifyAuthor(s.uploader_id, `${likerName} أعجب بسكربتك: ${s.title || 'سكربت'}`);
+            } catch (err) {
+                console.warn('like failed:', err);
+                likeBtn.disabled = false;
+                alert('تعذّر تسجيل الإعجاب. جرّب تاني.');
+            }
+        };
+
+        card.querySelector('.act.report').onclick = e => {
+            e.stopPropagation();
+            location.href = `report.html?id=${encodeURIComponent(s.id)}`;
+        };
+
+        const starsEl = card.querySelector('.stars');
+        const starEls = [...starsEl.querySelectorAll('.star')];
+
+        starEls.forEach(star => {
+            star.addEventListener('mouseenter', () => {
+                if (starsEl.dataset.rated === 'true') return;
+                const v = parseInt(star.dataset.v);
+                starEls.forEach(st => st.classList.toggle('hover-fill', parseInt(st.dataset.v) <= v));
+            });
+        });
+        starsEl.addEventListener('mouseleave', () => starEls.forEach(st => st.classList.remove('hover-fill')));
+
+        starEls.forEach(star => {
+            star.addEventListener('click', async e => {
+                e.stopPropagation();
+                if (starsEl.dataset.rated === 'true') return;
+                if (offlineMode) {
+                    alert('هذه الميزة غير متاحة حاليًا بسبب توقف الخادم الرئيسي مؤقتًا. حاول لاحقًا.');
+                    return;
+                }
+                const val = parseInt(star.dataset.v);
+                const curRating = await db.getField('scripts', s.id, 'rating') || 0;
+                const curVotes  = await db.getField('scripts', s.id, 'votes')  || 0;
+                const newR = curRating + val;
+                const newV = curVotes + 1;
+                await fetch(`${SUPABASE_URL}/rest/v1/scripts?id=eq.${encodeURIComponent(s.id)}&select=id`, {
+                    method: 'PATCH',
+                    headers: SB_HEADERS,
+                    body: JSON.stringify({ rating: newR, votes: newV })
+                });
+                localStorage.setItem(`rated_${s.id}`, 'true');
+                starsEl.dataset.rated = 'true';
+                const newAvg = newR / newV;
+                starsEl.querySelectorAll('.star').forEach((st,idx) => {
+                    st.classList.toggle('filled', idx+1 <= Math.round(newAvg));
+                    if (idx+1 <= val) { st.classList.add('just-rated'); setTimeout(()=>st.classList.remove('just-rated'), 450); }
+                });
+                starsEl.querySelector('.avg').innerHTML = `<strong>${newAvg.toFixed(1)}</strong> (${newV})`;
+            });
+        });
+
+        list.appendChild(card);
+    });
+
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (visibleCount < currentResults.length) {
+        loadMoreBtn.style.display = 'inline-flex';
+        loadMoreBtn.innerHTML = `${ic('chevronDown',14)}عرض المزيد (${currentResults.length - visibleCount} متبقي)`;
+    } else {
+        loadMoreBtn.style.display = 'none';
+    }
+
+    // السكربتات اللي مالهاش صورة في الملف الثابت بنجيب صورها من Supabase (الظاهرة بس)
+    hydrateCovers(slice);
+}
+
+function spawnLikeBurst(container) {
+    if (!container) return;
+    container.innerHTML = '';
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+        const p = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / n + (Math.random()*0.4-0.2);
+        const dist  = 16 + Math.random()*8;
+        p.style.setProperty('--bx', `${Math.cos(angle)*dist}px`);
+        p.style.setProperty('--by', `${Math.sin(angle)*dist}px`);
+        p.style.background = i % 2 ? '#fb7185' : '#a78bfa';
+        container.appendChild(p);
+    }
+    setTimeout(() => { container.innerHTML = ''; }, 650);
+}
+
+document.getElementById('loadMoreBtn').addEventListener('click', () => {
+    visibleCount += PAGE_SIZE;
+    renderVisibleCards();
+});
+
+// ---- XSS protection ----
+function escHTML(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+const UNVERIFIED_WARNING = '--[[\n\tتحذير: لم يتم التحقق من هذا السكربت بعد من قبل فريق cCraft Space، يُرجى توخي الحذر عند استخدامه\n]]\n\n';
+
+function withCopyWarning(code, verified) {
+    if (verified) return code;
+    return UNVERIFIED_WARNING + code;
+}
+
+function levenshtein(a, b, maxDist) {
+    if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
+    const dp = Array.from({length: a.length+1}, (_,i)=>[i, ...Array(b.length).fill(0)]);
+    for (let j=0;j<=b.length;j++) dp[0][j]=j;
+    for (let i=1;i<=a.length;i++) {
+        let rowMin = Infinity;
+        for (let j=1;j<=b.length;j++) {
+            const cost = a[i-1]===b[j-1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+            rowMin = Math.min(rowMin, dp[i][j]);
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+    }
+    return dp[a.length][b.length];
+}
+
+function fuzzyScore(text, query) {
+    if (!text || !query) return 0;
+    text  = text.toLowerCase().trim();
+    query = query.toLowerCase().trim();
+
+    if (text === query)            return 100;
+    if (text.startsWith(query))    return 90;
+    if (text.includes(query))      return 80;
+
+    const tWords = text.split(/\s+/);
+    const qWords = query.split(/\s+/);
+    let wordScore = 0;
+    for (const qw of qWords) {
+        if (tWords.some(tw => tw === qw))          wordScore += 20;
+        else if (tWords.some(tw => tw.includes(qw))) wordScore += 12;
+        else if (tWords.some(tw => qw.includes(tw) && tw.length > 2)) wordScore += 6;
+        else if (qw.length >= 3 && tWords.some(tw => tw.length >= 3 && levenshtein(tw, qw, 2) <= (qw.length>=6?2:1))) wordScore += 10;
+    }
+    if (wordScore > 0) return Math.min(70, wordScore);
+
+    if (query.length >= 3) {
+        const dist = levenshtein(text.slice(0, query.length+2), query, 2);
+        if (dist <= 2) return Math.max(35, 55 - dist*10);
+    }
+
+    let qi = 0;
+    for (let ti = 0; ti < text.length && qi < query.length; ti++) {
+        if (text[ti] === query[qi]) qi++;
+    }
+    if (qi === query.length) return Math.max(5, Math.round(40 * qi / text.length));
+
+    return 0;
+}
+
+function normalizeAr(t) {
+    return (t||'')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .toLowerCase()
+        .trim();
+}
+
+const SYNONYM_MAP = {
+    'سرقة': 'steal', 'سرقه': 'steal', 'اسرق': 'steal',
+    'بيض': 'egg', 'بيضة': 'egg', 'بيضه': 'egg',
+    'سرعة': 'speed', 'سرعه': 'speed',
+    'طيران': 'fly', 'طير': 'fly',
+    'قفز': 'jump',
+    'قتل': 'kill',
+    'اموال': 'money', 'فلوس': 'money', 'كاش': 'cash',
+    'مفاتيح': 'keys', 'مفتاح': 'key',
+    'زومبي': 'zombie',
+    'وحش': 'monster',
+    'قوة': 'strength', 'قوه': 'strength',
+    'اسلحة': 'weapons', 'سلاح': 'weapon',
+    'حماية': 'admin', 'ادمن': 'admin',
+    'لانهائي': 'infinite',
+    'اوتو': 'auto', 'تلقائي': 'auto',
+    'فارم': 'farm', 'زراعة': 'farm', 'زراعه': 'farm',
+    'كنز': 'treasure',
+    'قتال': 'fight', 'معركة': 'fight', 'معركه': 'fight'
+};
+
+function expandWithSynonyms(text) {
+    if (!text) return text;
+    let expanded = text;
+    for (const [ar, en] of Object.entries(SYNONYM_MAP)) {
+        if (text.includes(ar)) expanded += ' ' + en;
+    }
+    return expanded;
+}
+
+function parseIntent(query) {
+    const q = query.toLowerCase();
+    const intent = { category: null, map: null, feature: null };
+
+    if (/game|جيم|لعب|سبيد|speed/.test(q))            intent.category = 'game';
+    if (/admin|ادمن|أدمن/.test(q))                      intent.category = 'admin';
+    if (/ai|ذكاء|npc/.test(q))                          intent.category = 'ai';
+
+    const maps = ['jailbreak','adopt me','bloxburg','arsenal','bedwars','doors',
+                  'da hood','brookhaven','pet sim','murder mystery'];
+    for (const m of maps) {
+        if (q.includes(m)) { intent.map = m; break; }
+    }
+
+    return intent;
+}
+
+function smartSearchLocal(query, pool) {
+    const source = pool || allScripts;
+    if (!query || !source.length) return [];
+
+    const qNorm   = expandWithSynonyms(normalizeAr(query));
+    const intent  = parseIntent(query);
+    const results = [];
+
+    for (const s of source) {
+        let score = 0;
+        const title    = normalizeAr(s.title);
+        const category = normalizeAr(s.category);
+        const map      = normalizeAr(getMap(s));
+        const desc     = normalizeAr(s.description);
+        const author   = normalizeAr(s.author_name);
+        const tags     = normalizeAr((s.tags||[]).join(' '));
+
+        score += fuzzyScore(title,    qNorm) * 3.0;
+        score += fuzzyScore(category, qNorm) * 1.5;
+        score += fuzzyScore(map,      qNorm) * 2.0;
+        score += fuzzyScore(desc,     qNorm) * 1.0;
+        score += fuzzyScore(author,   qNorm) * 0.5;
+        score += fuzzyScore(tags,     qNorm) * 1.5;
+
+        if (intent.category && (s.category||'').toLowerCase() === intent.category) score += 30;
+        if (intent.map      && map.includes(intent.map))  score += 25;
+
+        const likes  = s.likes_count || 0;
+        const rating = s.votes  ? s.rating / s.votes : 0;
+        score += Math.min(15, likes  * 0.3);
+        score += Math.min(10, rating * 2);
+
+        const createdAtMs = s.created_at ? new Date(s.created_at).getTime() : 0;
+        if ((Date.now() - createdAtMs) < 7 * 86400000) score += 5;
+
+        if (score > 8) results.push({ ...s, _score: score });
+    }
+
+    return results.sort((a, b) => b._score - a._score);
+}
+
+async function novaSearch(query) {
+    const compactList = allScripts.map(s => ({
+        id: s.id,
+        title: s.title || '',
+        category: s.category || '',
+        map: getMap(s),
+        tags: s.tags || [],
+        description: s.description || ''
+    }));
+
+    const res = await fetch(`${NOVA_URL}/ai-search-scripts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, scripts: compactList })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (data.error === 'rate_limited') throw new Error('rate_limited');
+
+    const ids = Array.isArray(data.ids) ? data.ids : [];
+    return ids
+        .map(id => allScripts.find(s => s.id === id))
+        .filter(Boolean)
+        .map((s, idx) => ({ ...s, _score: ids.length - idx }));
+}
+
+// بيقسّم النص الأصلي على الكلمات المطلوبة ويهرّب كل جزء لوحده
+function highlightMatch(text, query) {
+    if (!query || !text) return escHTML(text);
+    const words = query.trim().split(/\s+/).filter(w => w.length >= 2).map(w => w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if (!words.length) return escHTML(text);
+    const re = new RegExp(`(${words.join('|')})`, 'gi');
+    return String(text).split(re).map((part, i) => i % 2 ? '<mark>' + escHTML(part) + '</mark>' : escHTML(part)).join('');
+}
+
+async function aiSearch() {
+    const query = document.getElementById('searchScripts').value.trim();
+    if (!query) return;
+    hideSuggestions();
+
+    if (offlineMode) {
+        const localResults = smartSearchLocal(query);
+        if (localResults.length) {
+            filteredIds = localResults.map(s => s.id);
+            const scoreMap = Object.fromEntries(localResults.map(s => [s.id, s._score]));
+            const savedSort = activeSort;
+            activeSort = '__ai__';
+            window.__aiScoreMap = scoreMap;
+            document.getElementById('aibIcon').innerHTML = ic('robot', 16);
+            showAiBanner(`<strong>${localResults.length}</strong> نتيجة (بحث محلي — الوضع الاحتياطي مفعّل)`);
+            renderScripts(query);
+            activeSort = savedSort;
+            delete window.__aiScoreMap;
+        } else {
+            filteredIds = null;
+            document.getElementById('aibIcon').innerHTML = ic('warning', 16);
+            showAiBanner(`لا توجد نتائج لـ "${escHTML(query)}" — يتم عرض جميع السكربتات`);
+            renderScripts('');
+        }
+        return;
+    }
+
+    const btn = document.getElementById('aiSearchBtn');
+    btn.disabled = true;
+    btn.innerHTML = `${ic('robot',16,'spin')}<span>جاري البحث</span>`;
+
+    const list = document.getElementById('scriptsList');
+    list.innerHTML = `<div class="ai-thinking">
+        <div class="ai-dots"><span></span><span></span><span></span></div>
+        <span>Nova تحلّل البحث...</span>
+    </div>`;
+
+    let results = [];
+    let usedFallback = false;
+
+    try {
+        results = await novaSearch(query);
+
+        if (results.length === 0) {
+            const localResults = smartSearchLocal(query);
+            if (localResults.length > 0) {
+                results = localResults;
+                usedFallback = true;
+            }
+        }
+    } catch (e) {
+        usedFallback = true;
+        results = smartSearchLocal(query);
+    }
+
+    if (results.length > 0) {
+        filteredIds = results.map(s => s.id);
+        const scoreMap = Object.fromEntries(results.map(s => [s.id, s._score]));
+
+        const savedSort = activeSort;
+        activeSort = '__ai__';
+        window.__aiScoreMap = scoreMap;
+
+        const intent = parseIntent(query);
+        let bannerMsg = usedFallback
+            ? `<strong>${results.length}</strong> نتيجة (بحث محلي احتياطي)`
+            : `<strong>${results.length}</strong> نتيجة من Nova AI`;
+        if (intent.map)      bannerMsg += ` · ماب: ${intent.map}`;
+        if (intent.category) bannerMsg += ` · قسم: ${intent.category}`;
+
+        document.getElementById('aibIcon').innerHTML = ic('robot', 16);
+        showAiBanner(bannerMsg);
+        renderScripts(query);
+
+        activeSort = savedSort;
+        delete window.__aiScoreMap;
+
+    } else {
+        filteredIds = null;
+        document.getElementById('aibIcon').innerHTML = ic('warning', 16);
+        showAiBanner(`لا توجد نتائج لـ "${escHTML(query)}" — يتم عرض جميع السكربتات`);
+        renderScripts('');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = `${ic('robot',16)}<span>بحث ذكي</span>`;
+}
+
+function showAiBanner(html) {
+    const banner = document.getElementById('aiBanner');
+    document.getElementById('aiBannerText').innerHTML = html;
+    banner.classList.add('show');
+}
+
+window.closeAiBanner = function() {
+    document.getElementById('aiBanner').classList.remove('show');
+    filteredIds = null;
+    renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+};
+
+const suggestBox = document.getElementById('searchSuggest');
+let suggestIndex = -1;
+let suggestItems = [];
+
+function hideSuggestions() {
+    suggestBox.classList.remove('show');
+    suggestBox.innerHTML = '';
+    suggestIndex = -1;
+    suggestItems = [];
+}
+
+function renderSuggestions(query) {
+    if (!query) { hideSuggestions(); return; }
+    const results = smartSearchLocal(query).slice(0, 6);
+    if (!results.length) { hideSuggestions(); return; }
+
+    suggestItems = results;
+    suggestIndex = -1;
+    suggestBox.innerHTML = results.map((s, i) => `
+        <div class="ss-item" data-i="${i}">
+            ${ic('search',14)}
+            <span>${highlightMatch(s.title || 'سكربت', query)}</span>
+            <span class="ss-meta">${escHTML(s.category||'')}</span>
+        </div>`).join('');
+    suggestBox.classList.add('show');
+
+    suggestBox.querySelectorAll('.ss-item').forEach(item => {
+        item.addEventListener('click', () => selectSuggestion(parseInt(item.dataset.i)));
+    });
+}
+
+function selectSuggestion(i) {
+    const s = suggestItems[i];
+    if (!s) return;
+    const input = document.getElementById('searchScripts');
+    input.value = s.title || '';
+    updateURL(input.value.toLowerCase());
+    hideSuggestions();
+    filteredIds = null;
+    renderScripts(input.value.toLowerCase());
+}
+
+document.getElementById('searchScripts').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase().trim();
+    updateURL(q);
+    if (!q) { filteredIds = null; closeAiBanner(); hideSuggestions(); renderScripts(''); return; }
+    renderScripts(q);
+    renderSuggestions(q);
+});
+
+document.getElementById('searchScripts').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && suggestItems.length) {
+        e.preventDefault();
+        suggestIndex = Math.min(suggestIndex + 1, suggestItems.length - 1);
+        updateSuggestHighlight();
+    } else if (e.key === 'ArrowUp' && suggestItems.length) {
+        e.preventDefault();
+        suggestIndex = Math.max(suggestIndex - 1, -1);
+        updateSuggestHighlight();
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (suggestIndex >= 0 && suggestItems[suggestIndex]) selectSuggestion(suggestIndex);
+        else aiSearch();
+    } else if (e.key === 'Escape') {
+        hideSuggestions();
+    }
+});
+
+function updateSuggestHighlight() {
+    suggestBox.querySelectorAll('.ss-item').forEach((el, i) => el.classList.toggle('active', i === suggestIndex));
+    const active = suggestBox.querySelector('.ss-item.active');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap')) hideSuggestions();
+});
+
+document.getElementById('aiSearchBtn').addEventListener('click', aiSearch);
+
+document.querySelectorAll('.fc[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.fc[data-cat]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.cat;
+        renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+    });
+});
+
+document.getElementById('sortSelect').addEventListener('change', e => {
+    activeSort = e.target.value;
+    renderScripts(document.getElementById('searchScripts').value.toLowerCase());
+});
+
+function updateURL(q) {
+    const url = new URL(location.href);
+    q ? url.searchParams.set('search',q) : url.searchParams.delete('search');
+    history.replaceState(null,'',url);
+}
+
+function renderStaticFallback() {
+    try {
+        const data = window.__SCRIPTS_DATA__;
+        if (!data) return;
+        // نعكس الترتيب: scripts-data.js بيضيف كل سكربت جديد في آخر الملف،
+        // فأحدث سكربت لازم يظهر أول حاجة لبوت جوجل قبل ما Supabase يخلص.
+        allScripts = Object.entries(data)
+            .reverse()
+            .map(([id,s]) => ({id,...s}))
+            .filter(s => s.id && s.title && s.title.trim());
+        document.getElementById('scriptCount').innerText = allScripts.length;
+        renderAllScriptsIndex();
+        renderTrending();
+        renderTopGames();
+        renderScripts(getQuery());
+    } catch (e) { /* أي خطأ هنا لا يوقف تحميل الصفحة — Supabase هيكمل عادي بعد كده */ }
+}
+
+function renderSkeletons(n = 8) {
+    const list = document.getElementById('scriptsList');
+    if (!list) return;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+        html += `
+            <div class="skeleton-card">
+                <div class="skel skel-thumb"></div>
+                <div class="skel-body">
+                    <div class="skel skel-line" style="width:70%"></div>
+                    <div class="skel skel-line" style="height:36px;border-radius:11px"></div>
+                </div>
+            </div>`;
+    }
+    list.innerHTML = html;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const q = new URLSearchParams(location.search).get('search') || '';
+    if (q) document.getElementById('searchScripts').value = q;
+    renderSkeletons();
+    renderStaticFallback();
+    loadScripts();
+});
+</script>
+</body>
+</html>

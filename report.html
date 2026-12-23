@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | الإبلاغ عن سكربت</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | الإبلاغ عن سكربت">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+body { min-height: 100svh; display: flex; flex-direction: column; }
+
+.report-page {
+    flex: 1;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+    width: 100%;
+    animation: fadeIn 0.5s ease both;
+}
+
+.report-hero { text-align: center; margin-bottom: 32px; }
+.report-hero .rh-icon { font-size: 3rem; display: block; margin-bottom: 14px; animation: float 3s ease infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.report-hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f87171, #fb923c);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+.report-hero p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; }
+
+.script-info-card {
+    background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+    padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px;
+    transition: var(--transition);
+}
+.script-info-card:hover { border-color: var(--border-hover); }
+.sic-icon  { font-size: 1.6rem; flex-shrink: 0; }
+.sic-info  { flex: 1; min-width: 0; }
+.sic-title { font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin-bottom: 3px; white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.sic-meta  { font-size: 0.75rem; color: var(--text-muted); }
+
+.form-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; }
+.form-card h3 {
+    font-size: 0.78rem; font-weight: 800; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+}
+.form-card h3::after { content:''; flex:1; height:1px; background:var(--border-color); }
+
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 18px; }
+.reason-btn {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 13px;
+    padding: 12px 14px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-weight: 700;
+    font-size: 0.82rem; color: var(--text-muted); text-align: right; transition: var(--transition);
+    display: flex; align-items: center; gap: 8px; margin: 0;
+}
+.reason-btn:hover { border-color: rgba(248,113,113,0.4); color: var(--text-main); transform: translateY(-2px); filter: none; }
+.reason-btn.selected { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.5); color: #f87171; }
+.reason-btn .rb-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+.form-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; margin-top: 16px; }
+
+#reportDetails {
+    width: 100%; min-height: 110px;
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 16px;
+    color: var(--text-main); font-family: 'Tajawal', sans-serif; font-size: 0.9rem;
+    line-height: 1.6; resize: vertical; outline: none; transition: var(--transition); direction: rtl;
+    box-sizing: border-box;
+}
+#reportDetails:focus { border-color: rgba(248,113,113,0.4); box-shadow: 0 0 0 3px rgba(248,113,113,0.1); }
+#reportDetails::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+#submitBtn {
+    width: 100%;
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: white; border: none; border-radius: var(--radius-btn); padding: 15px;
+    font-size: 1rem; font-weight: 900; cursor: pointer; font-family: 'Tajawal', sans-serif;
+    margin-top: 20px; box-shadow: 0 8px 20px rgba(239,68,68,0.3); transition: var(--transition);
+}
+#submitBtn:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(239,68,68,0.4); filter: brightness(1.05); }
+#submitBtn:active { transform: scale(0.97); }
+#submitBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; filter: none; }
+
+.success-state { display: none; text-align: center; padding: 40px 20px; animation: fadeIn 0.5s ease both; }
+.success-state .ss-icon { font-size: 3rem; display: block; margin-bottom: 14px; }
+.success-state h2 { font-size: 1.3rem; font-weight: 900; color: var(--success); margin-bottom: 8px; }
+.success-state p  { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 20px; }
+
+.login-notice {
+    background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; font-size: 0.82rem; color: var(--text-muted);
+}
+.login-notice strong { color: #fbbf24; }
+
+@media (max-width: 480px) { .reason-grid { grid-template-columns: 1fr; } }
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button class="nav-button" onclick="history.back()">← رجوع</button>
+</header>
+
+<div class="report-page">
+
+    <div class="report-hero">
+        <span class="rh-icon"><i class="fa-solid fa-flag" aria-hidden="true"></i></span>
+        <h1>الإبلاغ عن سكربت</h1>
+        <p>ساعدنا في الحفاظ على جودة المحتوى — بلاغك يصل للأدمن مباشرة</p>
+    </div>
+
+    <div class="script-info-card" id="scriptInfoCard">
+        <span class="sic-icon"><i class="fa-solid fa-scroll" aria-hidden="true"></i></span>
+        <div class="sic-info">
+            <div class="sic-title" id="scriptTitle">جارٍ التحميل...</div>
+            <div class="sic-meta" id="scriptMeta">—</div>
+        </div>
+    </div>
+
+    <div class="form-card" id="reportForm">
+
+        <h3><i class="fa-solid fa-flag" aria-hidden="true"></i> سبب الإبلاغ</h3>
+
+        <div class="reason-grid" id="reasonGrid">
+            <button class="reason-btn" data-reason="محتوى مسيء"><span class="rb-icon">🤬</span> محتوى مسيء</button>
+            <button class="reason-btn" data-reason="سكربت لا يعمل"><span class="rb-icon"><i class="fa-solid fa-skull" aria-hidden="true"></i></span> سكربت لا يعمل</button>
+            <button class="reason-btn" data-reason="محتوى مكرر"><span class="rb-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span> محتوى مكرر</button>
+            <button class="reason-btn" data-reason="معلومات خاطئة"><span class="rb-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span> معلومات خاطئة</button>
+            <button class="reason-btn" data-reason="فيروس أو ضار"><span class="rb-icon"><i class="fa-solid fa-virus" aria-hidden="true"></i></span> فيروس أو ضار</button>
+            <button class="reason-btn" data-reason="انتهاك حقوق"><span class="rb-icon"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span> انتهاك حقوق</button>
+            <button class="reason-btn" data-reason="سبام"><span class="rb-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span> سبام</button>
+            <button class="reason-btn" data-reason="أخرى"><span class="rb-icon"><i class="fa-solid fa-comment" aria-hidden="true"></i></span> أخرى</button>
+        </div>
+
+        <div id="loginNotice" class="login-notice" style="display:none">
+            <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+            <span>أنت <strong>غير مسجل دخول</strong> — البلاغ سيُرسل كـ "زائر مجهول"</span>
+        </div>
+
+        <label class="form-label" for="reportDetails">تفاصيل إضافية (اختياري)</label>
+        <textarea id="reportDetails" placeholder="اشرح المشكلة بشكل أوضح هنا..."></textarea>
+
+        <button id="submitBtn" disabled><i class="fa-solid fa-flag" aria-hidden="true"></i> إرسال البلاغ</button>
+
+    </div>
+
+    <div class="success-state" id="successState">
+        <span class="ss-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+        <h2>تم استلام البلاغ!</h2>
+        <p>شكراً لمساعدتنا في تحسين المحتوى.<br>الأدمن سيراجع البلاغ ويرد عليك قريباً.</p>
+        <button onclick="history.back()" style="background:var(--accent-gradient);color:white;border:none;border-radius:50px;padding:12px 28px;font-family:Tajawal,sans-serif;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(139,92,246,0.3)">
+            رجوع للسكربت
+        </button>
+    </div>
+
+</div>
+
+<script type="module">
+/* ============================================================
+   CCRAFT SPACE — Report a script (Supabase version)
+   reports: id, firebase_id, reporter_id (FK→users.id), reporter_email,
+            script_id (FK→scripts), script_title, reason, details,
+            status, admin_reply, replied_at, created_at
+   admin_notifications: id, firebase_id, type, reason, script_id, read, created_at
+   ============================================================ */
+import { supabase } from './supabase-config.js';
+
+const params   = new URLSearchParams(location.search);
+const scriptId = params.get('id');
+
+let selectedReason = null;
+let currentUser    = null;   // supabase auth user
+let userRow        = null;   // public.users row (may be null if guest)
+let scriptRow      = null;
+
+/* ---- تحقق Auth (اختياري — ممكن تبعت بلاغ كزائر) ---- */
+async function initAuth() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+        currentUser = user;
+        const { data: row } = await supabase.from('users').select('*').eq('auth_uid', user.id).maybeSingle();
+        userRow = row;
+    } else {
+        document.getElementById('loginNotice').style.display = 'flex';
+    }
+    updateSubmitBtn();
+}
+initAuth();
+
+/* ---- جيب بيانات السكربت ---- */
+async function loadScript() {
+    if (!scriptId) {
+        document.getElementById('scriptTitle').innerText = 'سكربت غير محدد';
+        document.getElementById('scriptMeta').innerText  = 'تأكد من الرابط';
+        return;
+    }
+    const { data, error } = await supabase.from('scripts').select('*').eq('id', scriptId).maybeSingle();
+    if (error || !data) {
+        document.getElementById('scriptTitle').innerText = 'سكربت غير موجود';
+        return;
+    }
+    scriptRow = data;
+    document.getElementById('scriptTitle').innerText = data.title || 'بدون عنوان';
+    document.getElementById('scriptMeta').innerText  =
+        `${data.category || '—'} • بقلم ${data.author_name || 'مجهول'} • ${data.likes_count || 0}`;
+}
+loadScript();
+
+/* ---- اختيار السبب ---- */
+document.querySelectorAll('.reason-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedReason = btn.dataset.reason;
+        updateSubmitBtn();
+    });
+});
+
+function updateSubmitBtn() {
+    document.getElementById('submitBtn').disabled = !selectedReason;
+}
+
+/* ---- إرسال البلاغ ---- */
+document.getElementById('submitBtn').addEventListener('click', async () => {
+    if (!selectedReason) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerText = '⏳ جارٍ الإرسال...';
+
+    const details = document.getElementById('reportDetails').value.trim();
+
+    const reportData = {
+        script_id:     scriptId || null,
+        script_title:  document.getElementById('scriptTitle').innerText,
+        reason:        selectedReason,
+        details:       details || '',
+        reporter_id:   userRow ? userRow.id : null,
+        reporter_email: userRow ? (userRow.email || '') : 'زائر مجهول',
+        status:        'pending',
+        admin_reply:   '',
+    };
+
+    try {
+        const { data: inserted, error } = await supabase.from('reports').insert(reportData).select().single();
+        if (error) throw error;
+
+        await supabase.from('admin_notifications').insert({
+            type:      'report',
+            script_id: scriptId || null,
+            reason:    selectedReason,
+            read:      false,
+        });
+
+        document.getElementById('reportForm').style.display     = 'none';
+        document.getElementById('scriptInfoCard').style.display = 'none';
+        document.querySelector('.report-hero').style.display    = 'none';
+        document.getElementById('successState').style.display   = 'block';
+    } catch (err) {
+        console.error(err);
+        alert('حصل خطأ أثناء إرسال البلاغ، حاول تاني.');
+        btn.disabled = false;
+        btn.innerText = 'إرسال البلاغ';
+    }
+});
+</script>
+
+</body>
+</html>

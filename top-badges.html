@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | أكثر المستخدمين بادجات</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | أكثر المستخدمين بادجات">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/top-badges">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/top-badges">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+.page-hero {
+    text-align: center;
+    padding: 40px 20px 24px;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.page-hero h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 900;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+}
+
+.page-hero p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0; }
+
+.rarity-filter {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px auto 32px;
+    max-width: 860px;
+    padding: 0 20px;
+}
+
+.rf-btn {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    transition: var(--transition);
+    margin: 0;
+}
+
+.rf-btn:hover { transform: translateY(-2px); filter: none; }
+.rf-btn.active { color: white; border-color: transparent; }
+.rf-btn[data-r="all"].active       { background: var(--accent-gradient); }
+.rf-btn[data-r="common"].active    { background: #7c3aed; }
+.rf-btn[data-r="rare"].active      { background: #6d28d9; }
+.rf-btn[data-r="epic"].active      { background: #9333ea; }
+.rf-btn[data-r="legendary"].active { background: linear-gradient(135deg,#b45309,#fbbf24); border-color: #fbbf24; }
+
+.tb-layout {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    align-items: start;
+}
+
+#usersList { display: flex; flex-direction: column; gap: 14px; }
+
+.user-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    animation: fadeIn 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+}
+
+.user-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+
+.user-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: var(--accent-gradient);
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.user-card:hover::after { opacity: 1; }
+
+.uc-rank { font-size: 1.4rem; font-weight: 900; min-width: 36px; text-align: center; flex-shrink: 0; color: var(--text-muted); }
+.uc-rank.gold   { color: #ffd700; text-shadow: 0 0 12px rgba(255,215,0,0.5); }
+.uc-rank.silver { color: #c0c0c0; }
+.uc-rank.bronze { color: #cd7f32; }
+
+.uc-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid rgba(139,92,246,0.3);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #0a0a14;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+}
+
+.user-card:hover .uc-avatar { border-color: var(--primary); box-shadow: 0 0 14px rgba(139,92,246,0.3); }
+
+.uc-info { flex: 1; min-width: 0; }
+
+.uc-name {
+    font-size: 1rem; font-weight: 900; color: var(--text-main);
+    margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.uc-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.mini-badge { font-size: 1.1rem; line-height: 1; transition: transform 0.2s; }
+.mini-badge:hover { transform: scale(1.3); }
+
+.uc-count { text-align: center; flex-shrink: 0; }
+
+.uc-count .cnt-num {
+    font-size: 1.6rem; font-weight: 900;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block; line-height: 1;
+}
+
+.uc-count .cnt-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
+
+.tb-sidebar { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 16px; }
+
+.badge-stats-card, .rarest-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 20px;
+    animation: fadeIn 0.5s ease both;
+}
+
+.badge-stats-card h4, .rarest-card h4 {
+    font-size: 0.75rem; font-weight: 800; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
+}
+
+.bs-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.82rem;
+}
+
+.bs-row:last-child { border-bottom: none; }
+.bs-row .bsr-label { color: var(--text-muted); }
+.bs-row .bsr-val   { font-weight: 800; color: var(--text-main); }
+
+.rare-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.rare-item:last-child { border-bottom: none; }
+.rare-item .ri-icon  { font-size: 1.3rem; flex-shrink: 0; }
+.rare-item .ri-info  { flex: 1; }
+.rare-item .ri-name  { font-size: 0.82rem; font-weight: 800; color: var(--text-main); }
+.rare-item .ri-count { font-size: 0.7rem; color: var(--text-muted); }
+.rare-item .ri-pct   { font-size: 0.75rem; font-weight: 800; color: var(--primary); }
+
+.tb-loading { text-align: center; padding: 60px; color: var(--text-muted); }
+.tb-loading span { display: inline-block; animation: pulse 1.2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+@media (max-width: 700px) {
+    .tb-layout { grid-template-columns: 1fr; }
+    .tb-sidebar { position: static; }
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button onclick="location.href='leaderboard.html'"><i class="fa-solid fa-trophy" aria-hidden="true"></i> ليدربورد</button>
+    <button class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</header>
+
+<div class="page-hero">
+    <h1><i class="fa-solid fa-medal" aria-hidden="true"></i> أكثر المستخدمين بادجات</h1>
+    <p>ترتيب اليوزرز حسب عدد البادجات المحفوظة</p>
+</div>
+
+<div class="rarity-filter">
+    <button class="rf-btn active" data-r="all"><i class="fa-solid fa-star" aria-hidden="true"></i> الكل</button>
+    <button class="rf-btn" data-r="common"><i class="fa-solid fa-circle" aria-hidden="true"></i> عادي</button>
+    <button class="rf-btn" data-r="rare"><i class="fa-solid fa-heart" aria-hidden="true"></i> نادر</button>
+    <button class="rf-btn" data-r="epic"><i class="fa-solid fa-heart" aria-hidden="true"></i> ملحمي</button>
+    <button class="rf-btn" data-r="legendary"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> أسطوري</button>
+</div>
+
+<div class="tb-layout">
+    <div id="usersList">
+        <div class="tb-loading"><span>⏳ جارٍ تحميل البيانات...</span></div>
+    </div>
+
+    <aside class="tb-sidebar">
+        <div class="badge-stats-card">
+            <h4><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> إحصائيات البادجات</h4>
+            <div class="bs-row"><span class="bsr-label"><i class="fa-solid fa-medal" aria-hidden="true"></i> إجمالي البادجات</span><span class="bsr-val" id="st-total">—</span></div>
+            <div class="bs-row"><span class="bsr-label"><i class="fa-solid fa-users" aria-hidden="true"></i> المستخدمون</span>      <span class="bsr-val" id="st-users">—</span></div>
+            <div class="bs-row"><span class="bsr-label"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> أسطورية</span>          <span class="bsr-val" id="st-legendary">—</span></div>
+            <div class="bs-row"><span class="bsr-label"><i class="fa-solid fa-heart" aria-hidden="true"></i> ملحمية</span>           <span class="bsr-val" id="st-epic">—</span></div>
+        </div>
+
+        <div class="rarest-card">
+            <h4>🔮 أندر البادجات</h4>
+            <div id="rarestList"></div>
+        </div>
+    </aside>
+</div>
+
+<script type="module">
+import { supabase } from './supabase-config.js';
+
+/* ============================================================
+   تعريف البادجات — المصدر الوحيد للحقيقة
+   ============================================================ */
+
+const ALL_BADGES = [
+    { id: 'first_script',   icon: '<i class="fa-solid fa-rocket" aria-hidden="true"></i>', name: 'الانطلاقة',     rarity: 'common'    },
+    { id: 'five_scripts',   icon: '<i class="fa-solid fa-box" aria-hidden="true"></i>', name: 'مجموعة',        rarity: 'common'    },
+    { id: 'ten_scripts',    icon: '<i class="fa-solid fa-gem" aria-hidden="true"></i>', name: 'محترف',          rarity: 'rare'      },
+    { id: 'first_like',     icon: '<i class="fa-solid fa-thumbs-up" aria-hidden="true"></i>', name: 'محبوب',          rarity: 'common'    },
+    { id: 'ten_likes',      icon: '<i class="fa-solid fa-fire" aria-hidden="true"></i>', name: 'مشهور',          rarity: 'common'    },
+    { id: 'fifty_likes',    icon: '<i class="fa-solid fa-star" aria-hidden="true"></i>', name: 'نجم',            rarity: 'rare'      },
+    { id: 'hundred_likes',  icon: '<i class="fa-solid fa-crown" aria-hidden="true"></i>', name: 'أسطورة',         rarity: 'epic'      },
+    { id: 'good_rating',    icon: '<i class="fa-solid fa-trophy" aria-hidden="true"></i>', name: 'تقييم ممتاز',    rarity: 'rare'      },
+    { id: 'all_categories', icon: '<i class="fa-solid fa-rainbow" aria-hidden="true"></i>', name: 'متنوع',          rarity: 'common'    },
+    { id: 'veteran',        icon: '<i class="fa-solid fa-medal" aria-hidden="true"></i>', name: 'مخضرم',         rarity: 'rare'      },
+    { id: 'pts_first',      icon: '<i class="fa-solid fa-seedling" aria-hidden="true"></i>', name: 'أول خطوة',       rarity: 'common'    },
+    { id: 'pts_50',         icon: '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>', name: 'صاعد',           rarity: 'common'    },
+    { id: 'pts_150',        icon: '<i class="fa-solid fa-star" aria-hidden="true"></i>', name: 'مؤثر',           rarity: 'rare'      },
+    { id: 'pts_500',        icon: '<i class="fa-solid fa-burst" aria-hidden="true"></i>', name: 'قائد',           rarity: 'epic'      },
+    { id: 'pts_1000',       icon: '🔮', name: 'أسطورة الإحالة', rarity: 'legendary' },
+    { id: 'ref_1',          icon: '<i class="fa-solid fa-handshake" aria-hidden="true"></i>', name: 'مُضيف',          rarity: 'common'    },
+    { id: 'ref_5',          icon: '<i class="fa-solid fa-bullhorn" aria-hidden="true"></i>', name: 'داعية',          rarity: 'rare'      },
+    { id: 'ref_20',         icon: '<i class="fa-solid fa-globe" aria-hidden="true"></i>', name: 'موسع المجتمع',   rarity: 'legendary' },
+    { id: 'early_1000',     icon: '<i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i>', name: 'من الألف الأولى', rarity: 'legendary' },
+];
+
+// map سريع: id → badge info
+const BADGE_MAP     = Object.fromEntries(ALL_BADGES.map(b => [b.id, b]));
+const RARITY_ORDER  = { legendary: 4, epic: 3, rare: 2, common: 1 };
+
+let allUsersData  = [];
+let currentFilter = 'all';
+
+/* ============================================================
+   أفاتار — صورة بروفايل حقيقية بدل الشخصية الكرتونية
+   ============================================================ */
+
+function avatarHTML(photo, name, size) {
+    if (photo) {
+        return `<img src="${String(photo).replace(/"/g, '&quot;')}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block">`;
+    }
+    const initial = (name || '?').charAt(0).toUpperCase();
+    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#9333ea);display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:${size*0.4}px">${initial}</div>`;
+}
+
+
+/* ============================================================
+   تحميل البيانات من Supabase
+   ============================================================ */
+
+function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+}
+
+const photoCache = {};
+
+// بنجيب id + username + البادجات بس (من extra->badges) من غير الصور عشان نخفف الحمل،
+// وبنقسّم الطلب على صفحات لأن Supabase بيرجّع 1000 صف كحد أقصى في الطلب الواحد.
+async function fetchBadgeRows() {
+    const PAGE = 1000;
+    let from = 0;
+    const rows = [];
+    while (true) {
+        const { data, error } = await supabase
+            .from('public_profiles')
+            .select('id, username, badges')
+            .order('id', { ascending: true })
+            .range(from, from + PAGE - 1);
+        if (error) throw error;
+        if (!data || !data.length) break;
+        rows.push(...data);
+        // الـ API ممكن يرجّع أقل من PAGE (حد أقصى للصفوف)، فنزوّد بعدد الصفوف الفعلي ونكمل لحد رد فاضي
+        from += data.length;
+    }
+    return rows;
+}
+
+async function loadData() {
+    let rows;
+    try {
+        rows = await fetchBadgeRows();
+    } catch (e) {
+        console.error('top-badges loadData error:', e);
+        document.getElementById('usersList').innerHTML =
+            '<div class="tb-loading"><span>تعذّر تحميل البيانات، حاول تاني</span></div>';
+        return;
+    }
+
+    if (!rows.length) {
+        document.getElementById('usersList').innerHTML =
+            '<div class="tb-loading"><span>لا يوجد مستخدمون بعد</span></div>';
+        return;
+    }
+
+    allUsersData = [];
+    let totalBadges = 0, legendaryCount = 0, epicCount = 0;
+    const badgeOwnerCount = {};
+
+    for (const row of rows) {
+        const name = row.username || 'مستخدم';
+
+        // نتحقق إن كل key موجود في BADGE_MAP عشان نتجاهل أي بيانات قديمة أو غلط
+        const savedBadgesObj = (row.badges && typeof row.badges === 'object') ? row.badges : {};
+        const earnedIds = Object.keys(savedBadgesObj).filter(id => !!BADGE_MAP[id]);
+
+        const earnedByRarity = { common: [], rare: [], epic: [], legendary: [] };
+
+        earnedIds.forEach(id => {
+            const b = BADGE_MAP[id];
+            earnedByRarity[b.rarity].push(b);
+            badgeOwnerCount[id] = (badgeOwnerCount[id] || 0) + 1;
+            totalBadges++;
+            if (b.rarity === 'legendary') legendaryCount++;
+            if (b.rarity === 'epic')      epicCount++;
+        });
+
+        if (earnedIds.length > 0) {
+            const score = earnedIds.reduce((sum, id) => sum + RARITY_ORDER[BADGE_MAP[id].rarity], 0);
+            allUsersData.push({ uid: row.id, name, earnedIds, earnedByRarity, score });
+        }
+    }
+
+    document.getElementById('st-total').innerText     = totalBadges;
+    document.getElementById('st-users').innerText     = allUsersData.length;
+    document.getElementById('st-legendary').innerText = legendaryCount;
+    document.getElementById('st-epic').innerText      = epicCount;
+
+    renderRarest(badgeOwnerCount, allUsersData.length);
+    renderList();
+}
+
+// الصور بتتجاب بس لأعلى 25 يوزر المعروضين، مش لكل المستخدمين
+async function loadPhotos(ids) {
+    const missing = ids.filter(id => !(id in photoCache));
+    if (!missing.length) return;
+    try {
+        const { data, error } = await supabase
+            .from('public_profiles')
+            .select('id, photo_url')
+            .in('id', missing);
+        if (error) throw error;
+        (data || []).forEach(r => { photoCache[r.id] = r.photo_url || null; });
+    } catch (e) {
+        console.error('loadPhotos error:', e);
+    }
+    missing.forEach(id => { if (!(id in photoCache)) photoCache[id] = null; });
+}
+
+
+/* ============================================================
+   عرض القائمة
+   ============================================================ */
+
+async function renderList() {
+    const list = document.getElementById('usersList');
+
+    const countFor = u => currentFilter === 'all'
+        ? u.earnedIds.length
+        : (u.earnedByRarity[currentFilter]?.length || 0);
+
+    let sorted = [...allUsersData];
+    if (currentFilter !== 'all') {
+        sorted = sorted.filter(u => countFor(u) > 0);
+    }
+    sorted.sort((a, b) => countFor(b) - countFor(a) || b.score - a.score);
+
+    if (!sorted.length) {
+        list.innerHTML = '<div class="tb-loading"><span>لا يوجد مستخدمون في هذه الفئة</span></div>';
+        return;
+    }
+
+    const top = sorted.slice(0, 25);
+    const filterAtStart = currentFilter;
+    await loadPhotos(top.map(u => u.uid));
+    if (filterAtStart !== currentFilter) return; // المستخدم غيّر الفلتر أثناء التحميل
+
+    list.innerHTML = '';
+
+    const rankEmoji = ['<i class="fa-solid fa-medal" aria-hidden="true"></i>','<i class="fa-solid fa-medal" aria-hidden="true"></i>','<i class="fa-solid fa-medal" aria-hidden="true"></i>'];
+    const rankClass = ['gold','silver','bronze'];
+
+    top.forEach((u, i) => {
+        let displayBadges;
+        if (currentFilter === 'all') {
+            displayBadges = [...u.earnedIds]
+                .map(id => BADGE_MAP[id])
+                .filter(Boolean)
+                .sort((a, b) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity])
+                .slice(0, 8);
+        } else {
+            displayBadges = u.earnedByRarity[currentFilter] || [];
+        }
+
+        const count = countFor(u);
+        const extraCount = u.earnedIds.length - 8;
+
+        const card = document.createElement('div');
+        card.className = 'user-card';
+        card.style.animationDelay = `${i * 0.05}s`;
+        card.onclick = () => location.href = `profile.html?uid=${encodeURIComponent(u.uid)}`;
+
+        card.innerHTML = `
+            <div class="uc-rank ${rankClass[i] || ''}">${rankEmoji[i] || i + 1}</div>
+
+            <div class="uc-avatar">${avatarHTML(photoCache[u.uid] || null, u.name, 52)}</div>
+
+            <div class="uc-info">
+                <div class="uc-name">${esc(u.name)}</div>
+                <div class="uc-badges">
+                    ${displayBadges.map(b =>
+                        `<span class="mini-badge" title="${esc(b.name)}">${b.icon}</span>`
+                    ).join('')}
+                    ${currentFilter === 'all' && extraCount > 0
+                        ? `<span style="font-size:0.7rem;color:var(--text-muted);align-self:center;margin-right:2px">+${extraCount}</span>`
+                        : ''
+                    }
+                </div>
+            </div>
+
+            <div class="uc-count">
+                <span class="cnt-num">${count}</span>
+                <span class="cnt-label">بادج</span>
+            </div>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+
+/* ============================================================
+   أندر البادجات
+   ============================================================ */
+
+function renderRarest(badgeOwnerCount, totalUsers) {
+    const container = document.getElementById('rarestList');
+    container.innerHTML = '';
+
+    const sorted = Object.entries(badgeOwnerCount)
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, 5);
+
+    if (!sorted.length) {
+        container.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;text-align:center;padding:12px">لا بيانات</div>';
+        return;
+    }
+
+    sorted.forEach(([id, count]) => {
+        const b = BADGE_MAP[id];
+        if (!b) return;
+        const pct  = totalUsers > 0 ? ((count / totalUsers) * 100).toFixed(1) : '0';
+        const item = document.createElement('div');
+        item.className = 'rare-item';
+        item.innerHTML = `
+            <span class="ri-icon">${b.icon}</span>
+            <div class="ri-info">
+                <div class="ri-name">${b.name}</div>
+                <div class="ri-count">${count} ${count === 1 ? 'شخص' : 'أشخاص'} حصلوا عليه</div>
+            </div>
+            <span class="ri-pct">${pct}%</span>
+        `;
+        container.appendChild(item);
+    });
+}
+
+
+/* ============================================================
+   Rarity Filter
+   ============================================================ */
+
+document.querySelectorAll('.rf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.rf-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.r;
+        renderList();
+    });
+});
+
+
+loadData();
+</script>
+
+</body>
+</html>

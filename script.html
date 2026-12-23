@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+
+<!-- تحديث مبكر للعنوان/الميتا من الملف الثابت (قبل أي JS تاني)
+     بيساعد محركات البحث اللي بترندر JS، لكن مش بيحل الموضوع لمواقع
+     زي فيسبوك/واتساب اللي بتقرا HTML خام من غير تنفيذ JS -->
+<script src="scripts-data.js"></script>
+<script>
+(function () {
+    try {
+        var id = new URLSearchParams(location.search).get('id');
+        if (!id) return;
+        // لو السيرفر حقن العنوان والميتا جوه الـ HTML أصلاً، مفيش داعي نكررهم
+        if (document.querySelector('link[rel="canonical"]')) return;
+
+        // canonical لكل سكربت (يشاور على نفسه)
+        var canonicalUrl = 'https://ccraftspace.dpdns.org/script?id=' + encodeURIComponent(id);
+        var link = document.createElement('link');
+        link.rel = 'canonical';
+        link.href = canonicalUrl;
+        document.head.appendChild(link);
+
+        var data = window.__SCRIPTS_DATA__ ? window.__SCRIPTS_DATA__[id] : null;
+        if (!data || !data.title) return;
+
+        var pageTitle = data.title + ' | CCRAFT SPACE';
+        document.title = pageTitle;
+
+        var desc = (data.description || data.title || 'سكربت من CCRAFT SPACE').toString();
+        if (desc.length > 160) desc = desc.slice(0, 157) + '...';
+
+        function addMeta(attrs) {
+            var m = document.createElement('meta');
+            for (var k in attrs) m.setAttribute(k, attrs[k]);
+            document.head.appendChild(m);
+        }
+        addMeta({ name: 'description', id: 'metaDesc', content: desc });
+        addMeta({ property: 'og:title', content: pageTitle });
+        addMeta({ property: 'og:description', content: desc });
+        addMeta({ property: 'og:url', content: canonicalUrl });
+        addMeta({ property: 'og:type', content: 'website' });
+        addMeta({ property: 'og:site_name', content: 'CCRAFT SPACE' });
+    } catch (e) { }
+})();
+</script>
+
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عرض السكربت | CCRAFT SPACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>(function(s){s.dataset.zone='11585956',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<style>
+:root {
+    --c-text:   #f1effc;
+    --c-muted:  #a09cc4;
+    --c-dim:    #6a668f;
+    --c-line:   rgba(255,255,255,0.08);
+    --c-line2:  rgba(167,139,250,0.22);
+    --c-violet: #8b5cf6;
+    --c-violet-soft: #a78bfa;
+    --c-lav:    #c4b5fd;
+    --c-amber:  #fbbf24;
+    --c-green:  #4ade80;
+    --c-red:    #f87171;
+    --c-card:   rgba(18,16,34,0.72);
+    --c-grad:   linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { max-width: 100%; }
+body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+img, svg, video { max-width: 100%; }
+body {
+    background:
+        radial-gradient(ellipse 70% 45% at 12% 0%, rgba(139,92,246,0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 95% 90%, rgba(167,139,250,0.09) 0%, transparent 60%),
+        var(--bg-base, #07060d);
+    background-attachment: fixed;
+    min-height: 100svh;
+    color: var(--c-text);
+}
+@keyframes riseUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn { from { opacity:0; transform:scale(0.94); } to { opacity:1; transform:scale(1); } }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); } 50% { box-shadow: 0 0 0 6px rgba(139,92,246,0.12); } }
+
+/* ---------- الأيقونات ---------- */
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+.ic.xl { width: 2.3rem; height: 2.3rem; stroke-width: 1.6; }
+.ic.hero-ic { width: 5.5rem; height: 5.5rem; stroke-width: 1.2; }
+
+header { max-width: 100%; }
+header button { display: inline-flex; align-items: center; gap: 6px; }
+
+.page   { max-width: 1080px; margin: 0 auto; padding: 16px 18px 90px; }
+.crumb  { display: flex; align-items: center; gap: 4px; font-size: 0.76rem; color: var(--c-dim); font-weight: 700; margin-bottom: 14px; }
+.crumb a { color: #a99bff; text-decoration: none; }
+.crumb a:hover { color: #cbbfff; }
+.crumb .ic { width: 1em; height: 1em; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+.main   { min-width: 0; }
+.side   { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 90px; min-width: 0; }
+
+/* ---------- الأزرار ---------- */
+.b {
+    font-family: 'Tajawal', sans-serif; cursor: pointer; margin: 0; line-height: 1.2;
+    border-radius: 14px; border: 1px solid var(--c-line);
+    background: rgba(255,255,255,0.045); color: var(--c-text);
+    padding: 11px 16px; font-size: 0.86rem; font-weight: 800; min-height: 42px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+    transform: none; filter: none; width: auto; min-width: 0;
+}
+.b:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); transform: none; filter: none; }
+.b:disabled { opacity: 0.55; cursor: not-allowed; }
+.b:focus-visible, .star:focus-visible { outline: 2px solid var(--c-violet-soft); outline-offset: 2px; }
+.b.primary { background: var(--c-grad); border: none; color: #fff; flex: 1 1 210px; padding: 14px 20px; font-size: 0.98rem; box-shadow: 0 10px 30px rgba(139,92,246,0.42); }
+.b.primary:hover { background: var(--c-grad); filter: brightness(1.1); box-shadow: 0 12px 36px rgba(139,92,246,0.55); }
+.b.like  { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.22); color: #fca5a5; }
+.b.like:hover { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.4); }
+.b.like .cnt { background: rgba(248,113,113,0.16); border-radius: 999px; padding: 1px 8px; font-size: 0.76rem; }
+.b.like.liked { background: rgba(248,113,113,0.22); color: #fecaca; cursor: default; }
+.b.like.liked:disabled { opacity: 1; }
+.b.like.liked .ic { fill: currentColor; }
+.b.danger { color: var(--c-red); border-color: rgba(248,113,113,0.2); background: rgba(248,113,113,0.06); }
+.b.danger:hover { background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.4); }
+.b.sm { padding: 6px 12px; font-size: 0.76rem; border-radius: 10px; min-height: 34px; }
+.b.ok { background: rgba(74,222,128,0.14); border-color: rgba(74,222,128,0.35); color: var(--c-green); }
+.b.play { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.32); color: #ddd6fe; }
+.b.play:hover { background: rgba(167,139,250,0.2); border-color: rgba(167,139,250,0.5); }
+.b.jump { background: rgba(139,92,246,0.14); border-color: rgba(139,92,246,0.35); color: #e4dcff; }
+.b.jump:hover { background: rgba(139,92,246,0.24); }
+.b.jump .badge { background: rgba(255,255,255,0.12); border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; }
+.b.send { background: var(--c-grad); border: none; color: #fff; padding: 8px 20px; }
+.b.send .ic { transform: scaleX(-1); }
+a.b { text-decoration: none; }
+
+/* ---------- الهيرو ---------- */
+.hero {
+    position: relative; border-radius: 26px; overflow: hidden; min-height: 230px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 1px solid rgba(139,92,246,0.3);
+    background:
+        radial-gradient(120% 140% at 85% 0%, rgba(167,139,250,0.26), transparent 55%),
+        radial-gradient(110% 130% at 10% 100%, rgba(109,40,217,0.42), transparent 60%),
+        #0d0b1c;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    animation: riseUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+}
+.hero.has-img { min-height: 310px; cursor: zoom-in; }
+.hero-media { position: absolute; inset: 0; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.hero.has-img .hero-media img { display: block; }
+.hero-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--c-lav); opacity: 0.18; }
+.hero.has-img .hero-fallback { display: none; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(6,5,14,0.97) 0%, rgba(6,5,14,0.6) 42%, rgba(6,5,14,0.08) 75%, rgba(6,5,14,0.4) 100%); }
+.hero-top, .hero-bottom { position: relative; z-index: 2; padding: 16px 18px; }
+.hero-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hero-bottom { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hero-title { margin: 0; font-size: clamp(1.35rem, 4vw, 2.2rem); font-weight: 900; line-height: 1.35; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,0.75); display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.hero-title #title { min-width: 0; overflow-wrap: anywhere; }
+#verifiedBadge { display: inline-flex; flex-shrink: 0; margin-top: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(8,7,18,0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 13px; font-size: 0.78rem; font-weight: 800; color: #fff; }
+.pill .ic { width: 1em; height: 1em; }
+.hero-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.38); color: #d9ceff; max-width: 100%; overflow-wrap: anywhere; backdrop-filter: blur(6px); }
+.chip .ic { width: 1em; height: 1em; }
+.chip.soft  { background: rgba(196,181,253,0.12); border-color: rgba(196,181,253,0.3); color: var(--c-lav); }
+.chip.amber { background: rgba(251,191,36,0.14);  border-color: rgba(251,191,36,0.38); color: var(--c-amber); }
+.chip.green { background: rgba(74,222,128,0.12);  border-color: rgba(74,222,128,0.32);  color: var(--c-green); }
+.chip.warn  { background: rgba(251,191,36,0.14);  border-color: rgba(251,191,36,0.38); color: var(--c-amber); }
+
+/* ---------- المؤلف والأزرار ---------- */
+.author-strip {
+    display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; flex-wrap: wrap;
+    background: var(--c-card); border: 1px solid var(--c-line); border-radius: 18px; padding: 12px 14px;
+    animation: riseUp 0.5s 0.05s cubic-bezier(0.22,1,0.36,1) both;
+}
+.author-avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(167,139,250,0.5); flex-shrink: 0; background: var(--c-grad); overflow: hidden; color: #fff; font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.author-meta { flex: 1; min-width: 0; cursor: pointer; }
+.author-name { font-size: 0.97rem; font-weight: 900; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.author-meta:hover .author-name { color: #c4b5fd; }
+.author-date { font-size: 0.72rem; color: var(--c-dim); margin-top: 2px; }
+.author-group { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 3px; font-size: 0.78rem; font-weight: 800; color: #a78bfa; text-decoration: none; }
+.author-group[hidden] { display: none; }
+.author-group span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.author-group:hover { color: #c4b5fd; text-decoration: underline; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 20px; animation: riseUp 0.5s 0.1s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* ---------- كروت وعناوين الأقسام ---------- */
+.card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 22px; padding: 20px 22px; margin-bottom: 16px; min-width: 0; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.sec-h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1rem; font-weight: 900; color: var(--c-text); }
+.sec-h .si { width: 34px; height: 34px; border-radius: 11px; background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.3); color: var(--c-lav); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sec-h .si .ic { width: 1.05rem; height: 1.05rem; }
+.sec-h .sub { color: var(--c-muted); font-weight: 700; font-size: 0.85rem; }
+.sec-h .line { flex: 1; height: 1px; background: var(--c-line); }
+.side .card h3 { margin: 0 0 12px; font-size: 0.82rem; font-weight: 900; color: var(--c-muted); display: flex; align-items: center; gap: 8px; }
+.side .card h3::after { content: ''; flex: 1; height: 1px; background: var(--c-line); }
+#description { margin: 0; color: #cfcce8; font-size: 0.94rem; line-height: 1.95; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tags-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+/* ---------- البانرات ---------- */
+.notice { border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; line-height: 1.7; }
+.notice.warn { background: linear-gradient(135deg, rgba(248,113,113,0.1), rgba(239,68,68,0.04)); border: 1px solid rgba(248,113,113,0.3); color: #fca5a5; align-items: flex-start; }
+.notice.warn > .ic { margin-top: 4px; }
+.notice.key { background: linear-gradient(135deg, rgba(251,191,36,0.11), rgba(245,158,11,0.04)); border: 1px solid rgba(251,191,36,0.35); }
+.notice.key > .ic { width: 1.5rem; height: 1.5rem; color: var(--c-amber); }
+.notice.key .kt { flex: 1; min-width: 150px; }
+.notice.key .kt b { display: block; color: var(--c-amber); font-size: 0.84rem; }
+.notice.key .kt small { color: #b5a06a; font-size: 0.72rem; }
+.notice.key code { background: rgba(0,0,0,0.32); border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 7px 13px; font-family: 'Fira Code', monospace; font-size: 0.84rem; color: #ddd6fe; direction: ltr; max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: break-all; }
+
+/* ---------- عارض الكود ---------- */
+.codebox { background: #050410; border: 1px solid rgba(139,92,246,0.26); border-radius: 20px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.45); min-width: 0; max-width: 100%; }
+.codebar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(139,92,246,0.07); border-bottom: 1px solid var(--c-line); flex-wrap: wrap; }
+.codebar .dots { display: flex; gap: 6px; margin-inline-end: 4px; }
+.codebar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3560; display: block; }
+.codebar .dots i:nth-child(1) { background: #f87171; opacity: .8; }
+.codebar .dots i:nth-child(2) { background: #fbbf24; opacity: .8; }
+.codebar .dots i:nth-child(3) { background: #4ade80; opacity: .8; }
+.codebar .name { font-family: 'Fira Code', monospace; font-size: 0.74rem; color: var(--c-muted); }
+.codebar .sp { flex: 1; }
+#code { display: block; margin: 0; padding: 16px; color: #ddd6fe; font-family: 'Fira Code', monospace; font-size: 0.8rem; line-height: 1.75; direction: ltr; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; max-height: min(460px, 70svh); overflow: auto; background: transparent !important; border: none; tab-size: 4; max-width: 100%; }
+#code::-webkit-scrollbar { width: 5px; height: 5px; }
+#code::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.35); border-radius: 3px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.step { background: rgba(255,255,255,0.03); border: 1px solid var(--c-line); border-radius: 16px; padding: 15px; }
+.step .n { width: 28px; height: 28px; border-radius: 50%; background: var(--c-grad); color: #fff; font-weight: 900; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+.step b { display: block; font-size: 0.86rem; margin-bottom: 4px; }
+.step p { margin: 0; font-size: 0.76rem; color: var(--c-muted); line-height: 1.7; }
+.tip { margin-top: 12px; font-size: 0.76rem; color: var(--c-amber); background: rgba(251,191,36,0.07); border: 1px dashed rgba(251,191,36,0.28); border-radius: 12px; padding: 10px 13px; line-height: 1.7; display: flex; gap: 8px; align-items: flex-start; }
+.tip .ic { margin-top: 4px; }
+
+.ad-slot { display: block; text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--c-dim); background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.07); border-radius: 12px; padding: 8px; margin: 4px 0 14px; text-decoration: none; }
+.ad-slot:hover { color: #a99bff; border-color: rgba(139,92,246,0.3); }
+
+/* ---------- الشريط الجانبي ---------- */
+.side .card { margin-bottom: 0; animation: riseUp 0.5s ease both; }
+.game-card { text-align: center; background: linear-gradient(160deg, rgba(139,92,246,0.18), rgba(18,16,34,0.72) 60%); border-color: var(--c-line2); }
+.game-card .gi { display: flex; justify-content: center; margin-bottom: 8px; color: var(--c-lav); }
+.game-card small { display: block; font-size: 0.68rem; color: var(--c-dim); font-weight: 800; margin-bottom: 4px; }
+.game-card b { font-size: 1rem; color: var(--c-lav); font-weight: 900; overflow-wrap: anywhere; }
+.game-card b.muted { color: var(--c-dim); font-size: 0.84rem; }
+.rating-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.rating-top .num { font-size: 2rem; font-weight: 900; background: var(--c-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rating-top .cnt { font-size: 0.74rem; color: var(--c-dim); }
+.star-row { display: flex; gap: 2px; direction: ltr; justify-content: flex-end; }
+.star { background: none; border: none; padding: 3px; margin: 0; line-height: 1; color: #35305a; cursor: pointer; transition: color 0.15s, transform 0.15s; transform: none; filter: none; width: auto; display: inline-flex; }
+.star .ic { width: 1.8rem; height: 1.8rem; stroke-width: 1.8; }
+.star:hover { transform: scale(1.12); filter: none; background: none; }
+.star.on, .star.hover { color: var(--c-amber); }
+.star.on .ic, .star.hover .ic { fill: currentColor; }
+.star-row[data-locked="true"] .star { cursor: default; }
+.star-row[data-locked="true"] .star:hover { transform: none; }
+.rate-hint { margin-top: 8px; font-size: 0.72rem; color: var(--c-dim); text-align: center; }
+.rel { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; text-decoration: none; color: var(--c-text); border: 1px solid transparent; min-width: 0; }
+.rel:hover { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.25); }
+.rel-ic { width: 38px; height: 38px; border-radius: 11px; background: rgba(139,92,246,0.14); color: var(--c-lav); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rel-tx { min-width: 0; flex: 1; }
+.rel-tx b { display: block; font-size: 0.82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rel-tx small { display: block; font-size: 0.68rem; color: var(--c-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- قسم التعليقات (ظاهر دايمًا تحت الكود) ---------- */
+.comments-card {
+    position: relative; border-color: rgba(139,92,246,0.32);
+    background: linear-gradient(180deg, rgba(139,92,246,0.1), rgba(18,16,34,0.72) 140px);
+    scroll-margin-top: 80px;
+}
+.comments-card .sec-h { margin-bottom: 16px; }
+.sort-wrap { position: relative; }
+.composer { display: flex; gap: 12px; align-items: flex-start; background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.09); border-radius: 18px; padding: 14px; margin-bottom: 20px; position: relative; transition: border-color 0.2s, box-shadow 0.2s; }
+.composer:focus-within { border-color: rgba(167,139,250,0.55); box-shadow: 0 0 0 4px rgba(139,92,246,0.12); }
+.cw-avatar { width: 42px; height: 42px; border-radius: 50%; flex: 0 0 42px; overflow: hidden; background: var(--c-grad); color: #fff; font-weight: 900; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+.cw-body { flex: 1; min-width: 0; }
+#commentInput { width: 100%; min-width: 0; background: transparent; border: none; outline: none; box-shadow: none; color: #ebe9fa; font-family: 'Tajawal', sans-serif; font-size: 16px; margin: 0; direction: rtl; padding: 8px 2px; }
+#commentInput::placeholder { color: var(--c-dim); }
+#commentInput:disabled { opacity: 0.6; }
+.cw-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 8px; padding-top: 8px; border-top: 1px solid var(--c-line); }
+.cw-tools { display: flex; align-items: center; gap: 10px; }
+.cw-count { font-size: 0.68rem; color: var(--c-dim); font-family: 'Fira Code', monospace; }
+.login-hint { display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(139,92,246,0.1); border: 1px dashed rgba(139,92,246,0.4); font-size: 0.82rem; color: #d9ceff; }
+.login-hint.show { display: flex; }
+.login-hint span { flex: 1; min-width: 150px; }
+.emoji-pop { position: absolute; bottom: calc(100% + 8px); right: 10px; background: #15122e; border: 1px solid rgba(139,92,246,0.3); border-radius: 14px; padding: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; z-index: 20; box-shadow: 0 14px 36px rgba(0,0,0,0.55); animation: scaleIn 0.15s ease both; }
+.emoji-pop button { background: none; border: none; margin: 0; padding: 5px; font-size: 1.25rem; cursor: pointer; border-radius: 8px; line-height: 1; transform: none; filter: none; width: auto; }
+.emoji-pop button:hover { background: rgba(139,92,246,0.2); transform: none; filter: none; }
+
+#comments { display: flex; flex-direction: column; gap: 12px; }
+.cmt-row { position: relative; display: flex; gap: 12px; padding: 15px 16px 15px 14px; border-radius: 16px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); overflow: hidden; animation: riseUp 0.3s ease both; min-width: 0; }
+.cmt-row::before { content: ''; position: absolute; top: 0; right: 0; width: 3px; height: 100%; background: var(--c-grad); opacity: 0.6; }
+.cmt-row:hover { border-color: rgba(139,92,246,0.3); background: rgba(139,92,246,0.04); }
+.cmt-pic { width: 44px; height: 44px; border-radius: 14px; flex: 0 0 44px; overflow: hidden; background: var(--c-grad); color: #fff; font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cmt-main { flex: 1; min-width: 0; }
+.cmt-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+.cmt-user { font-size: 0.88rem; font-weight: 900; color: #ebe9fa; cursor: pointer; overflow-wrap: anywhere; }
+.cmt-user:hover { color: #c4b5fd; }
+.cmt-when { font-size: 0.68rem; color: var(--c-dim); }
+.cmt-del { margin: 0 auto 0 0; background: none; border: none; color: var(--c-red); cursor: pointer; font-size: 0.7rem; font-weight: 700; font-family: 'Tajawal', sans-serif; padding: 2px 6px; opacity: 0.6; width: auto; transform: none; filter: none; display: inline-flex; align-items: center; gap: 4px; }
+.cmt-del:hover { opacity: 1; background: none; transform: none; filter: none; }
+.cmt-msg { font-size: 0.92rem; color: #d3d0ea; line-height: 1.75; overflow-wrap: anywhere; margin: 0; }
+.cmt-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cmt-vote, .cmt-reply-toggle { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #8f8bb0; border-radius: 9px; padding: 6px 11px; font-size: 0.76rem; font-weight: 800; cursor: pointer; font-family: 'Tajawal', sans-serif; margin: 0; display: inline-flex; align-items: center; gap: 5px; width: auto; transform: none; filter: none; }
+.cmt-vote .ic, .cmt-reply-toggle .ic { width: 1em; height: 1em; }
+.cmt-vote:hover, .cmt-reply-toggle:hover { background: rgba(139,92,246,0.13); border-color: rgba(139,92,246,0.32); color: #c4b5fd; transform: none; filter: none; }
+.cmt-vote.voted { background: rgba(139,92,246,0.2); border-color: rgba(139,92,246,0.42); color: #c4b5fd; }
+.cmt-reply-toggle { color: var(--c-lav); border-color: rgba(167,139,250,0.22); background: rgba(167,139,250,0.06); }
+.reply-box { display: none; gap: 8px; margin-top: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 8px; }
+.reply-box input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; box-shadow: none; color: #ebe9fa; font-family: 'Tajawal', sans-serif; font-size: 16px; padding: 6px 8px; direction: rtl; margin: 0; }
+.reply-box button { background: var(--c-grad); color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-size: 0.78rem; font-weight: 800; font-family: 'Tajawal', sans-serif; cursor: pointer; margin: 0; white-space: nowrap; width: auto; transform: none; filter: none; }
+.reply-box button:hover { filter: brightness(1.1); transform: none; }
+.reply-box button:disabled { opacity: 0.5; cursor: not-allowed; }
+.replies-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-right: 16px; border-right: 2px solid rgba(139,92,246,0.2); }
+.reply-row { display: flex; gap: 10px; min-width: 0; }
+.reply-pic { width: 30px; height: 30px; border-radius: 10px; flex: 0 0 30px; overflow: hidden; background: var(--c-grad); color: #fff; font-weight: 900; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.reply-main { flex: 1; min-width: 0; }
+.reply-main .cmt-msg { font-size: 0.85rem; }
+.reply-main .cmt-user { font-size: 0.8rem; }
+.sort-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #14112c; border: 1px solid rgba(139,92,246,0.28); border-radius: 12px; padding: 6px; min-width: 160px; max-width: calc(100vw - 32px); z-index: 6; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.sort-menu.open { display: block; }
+.sort-menu button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: right; background: none; border: none; color: #d3d0ea; padding: 9px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; font-family: 'Tajawal', sans-serif; cursor: pointer; margin: 0; transform: none; filter: none; }
+.sort-menu button:hover { background: rgba(139,92,246,0.16); color: #c4b5fd; transform: none; filter: none; }
+.no-comments { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 34px 20px; color: #5a5680; font-size: 0.88rem; border: 1px dashed rgba(255,255,255,0.08); border-radius: 16px; }
+.cmt-load-more { display: block; margin: 14px auto 2px; background: rgba(139,92,246,0.1); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); border-radius: 999px; padding: 9px 22px; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 0.78rem; cursor: pointer; width: auto; transform: none; filter: none; }
+.cmt-load-more:hover { background: rgba(139,92,246,0.2); transform: none; filter: none; }
+
+/* ---------- Lightbox + Toast ---------- */
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 900; align-items: center; justify-content: center; padding: 24px; animation: fadeIn 0.25s ease; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: min(100%, 920px); max-height: 88vh; border-radius: 16px; box-shadow: 0 0 0 1px rgba(139,92,246,0.3), 0 40px 80px rgba(0,0,0,0.9); animation: scaleIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+.lightbox-close { position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; margin: 0; padding: 0; transform: none; filter: none; }
+.lightbox-close:hover { background: rgba(248,113,113,0.25); transform: none; filter: none; }
+.toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 20px); background: #15122e; border: 1px solid rgba(139,92,246,0.45); color: #fff; padding: 10px 20px; border-radius: 12px; font-size: 0.86rem; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 1000; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.err  { border-color: rgba(248,113,113,0.55); }
+.toast.warn { border-color: rgba(251,191,36,0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- موبايل / تابلت ---------- */
+@media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .page { padding: 12px 12px calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+    header { flex-wrap: wrap; }
+    .hero { min-height: 190px; border-radius: 20px; }
+    .hero.has-img { min-height: 230px; }
+    .hero-top, .hero-bottom { padding: 12px; }
+    .hero-fallback .hero-ic { width: 4rem; height: 4rem; }
+
+    .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+    .actions .b { flex: none; padding: 12px 8px; }
+    .actions .b.primary, .actions .b.play { grid-column: 1 / -1; }
+
+    .card { padding: 15px; border-radius: 18px; }
+    #code { padding: 12px; font-size: 0.76rem; }
+    .codebar { padding: 8px 10px; }
+    .codebar .dots { display: none; }
+
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+    .step .n { grid-row: 1 / 3; margin: 0; }
+
+    .composer { padding: 10px; gap: 8px; }
+    .cw-avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: 0.9rem; }
+    .cmt-row { padding: 12px 12px 12px 10px; gap: 10px; }
+    .cmt-pic { width: 36px; height: 36px; flex-basis: 36px; font-size: 0.85rem; }
+    .replies-list { padding-right: 10px; }
+    .reply-box { flex-direction: column; }
+    .reply-box button { width: 100%; padding: 10px; }
+    .emoji-pop { right: 0; left: 0; margin: 0 8px; }
+    .lightbox { padding: 12px; }
+}
+</style>
+<script type="module" src="visit-tracker.js"></script>
+<script defer src="ads-guard.js" data-ready="#heroChips span" data-min-count="1" data-min-text="800"></script>
+<script defer src="anti-adblock.js"></script>
+</head>
+<body data-script-id="">
+
+<!-- مكتبة الأيقونات (SVG Sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+    <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m10 13-2 2 2 2"/><path d="m14 13 2 2-2 2"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
+    <symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+</defs>
+</svg>
+
+<div class="lightbox" id="lightbox">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button>
+    <img id="lightboxImg" src="" alt="صورة السكربت">
+</div>
+<div class="toast" id="toast"></div>
+
+<header>
+    <button onclick="location.href='scripts.html'"><svg class="ic"><use href="#i-file-code"/></svg> قائمة السكربتات</button>
+    <button class="nav-button" onclick="location.href='index.html'"><svg class="ic"><use href="#i-home"/></svg> العودة للرئيسية</button>
+</header>
+
+<div class="page">
+
+    <div class="crumb"><a href="scripts.html">السكربتات</a><svg class="ic"><use href="#i-chevron-left"/></svg><span>عرض سكربت</span></div>
+
+    <div class="layout">
+        <main class="main">
+
+            <!-- الهيرو -->
+            <section class="hero" id="hero">
+                <div class="hero-media">
+                    <div class="hero-fallback" id="heroFallbackIcon"><svg class="ic hero-ic"><use href="#i-file-code"/></svg></div>
+                    <img id="scriptImage" alt="صورة السكربت">
+                </div>
+                <div class="hero-shade"></div>
+                <div class="hero-top">
+                    <span class="pill"><svg class="ic"><use href="#i-eye"/></svg><b id="hvViews">0</b></span>
+                    <span class="pill"><svg class="ic"><use href="#i-heart"/></svg><b id="hvLikes">0</b></span>
+                </div>
+                <div class="hero-bottom">
+                    <div class="hero-chips" id="heroChips"></div>
+                    <h1 class="hero-title"><span id="verifiedBadge"></span><span id="title">جارٍ التحميل...</span></h1>
+                </div>
+            </section>
+
+            <!-- المؤلف -->
+            <section class="author-strip">
+                <div class="author-avatar" id="authorAvatar"></div>
+                <div class="author-meta" id="authorMeta">
+                    <div class="author-name" id="authorName">—</div>
+                    <a class="author-group" id="authorGroup" href="hubs.html" hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="authorGroupName"></span></a>
+                    <div class="author-date" id="scriptDate">—</div>
+                </div>
+                <button type="button" class="b sm" id="viewProfileBtn"><svg class="ic"><use href="#i-user"/></svg> البروفايل</button>
+            </section>
+
+            <!-- الأزرار -->
+            <section class="actions">
+                <button type="button" class="b primary" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg> نسخ السكربت</button>
+                <a class="b" id="editBtn" href="#" hidden><svg class="ic"><use href="#i-pen"/></svg> تعديل</a>
+                <a class="b play" id="playBtn" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="ic"><use href="#i-gamepad"/></svg> الدخول للماب</a>
+                <button type="button" class="b like" id="likeBtn"><svg class="ic"><use href="#i-heart"/></svg> <span id="likeLabel">أعجبني</span> <span class="cnt" id="likeCount">0</span></button>
+                <button type="button" class="b jump" id="jumpComments"><svg class="ic"><use href="#i-message"/></svg> التعليقات <span class="badge" id="commentBadge">0</span></button>
+                <button type="button" class="b" id="rawBtn"><svg class="ic"><use href="#i-code"/></svg> Raw</button>
+                <button type="button" class="b" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg> مشاركة</button>
+                <button type="button" class="b danger" id="reportBtn"><svg class="ic"><use href="#i-flag"/></svg> إبلاغ</button>
+            </section>
+
+            <!-- التنبيهات -->
+            <div class="notice warn" id="unverifiedBanner" hidden>
+                <svg class="ic"><use href="#i-alert"/></svg>
+                <span>هذا السكربت <strong>غير موثّق</strong> من إدارة CCRAFT SPACE — تعامل معه بحذر، وسيُضاف تحذير تلقائي أعلى الكود عند نسخه.</span>
+            </div>
+
+            <div class="notice key" id="keyCard" hidden>
+                <svg class="ic"><use href="#i-key"/></svg>
+                <div class="kt"><b>السكربت ده يحتاج مفتاح تشغيل</b><small>انسخ المفتاح وحطّه في نافذة السكربت قبل ما يشتغل</small></div>
+                <code id="keyValue">—</code>
+                <button type="button" class="b sm" id="copyKeyBtn"><svg class="ic"><use href="#i-copy"/></svg> نسخ المفتاح</button>
+            </div>
+
+            <!-- الكود -->
+            <div class="codebox">
+                <div class="codebar">
+                    <span class="dots"><i></i><i></i><i></i></span>
+                    <span class="name">script.lua</span>
+                    <span class="name" id="codeMeta">· 0 سطر</span>
+                    <span class="sp"></span>
+                    <button type="button" class="b sm" id="downloadBtn"><svg class="ic"><use href="#i-download"/></svg> تحميل</button>
+                    <button type="button" class="b sm" id="copyInline"><svg class="ic"><use href="#i-copy"/></svg> نسخ</button>
+                </div>
+                <pre id="code">-- جارٍ التحميل...</pre>
+            </div>
+
+            <!-- الوصف -->
+            <div class="card">
+                <h2 class="sec-h"><span class="si"><svg class="ic"><use href="#i-file-text"/></svg></span> الوصف <span class="line"></span></h2>
+                <p id="description">جارٍ التحميل...</p>
+                <div class="tags-box" id="tagsBox" hidden></div>
+            </div>
+
+            <!-- طريقة التشغيل -->
+            <div class="card">
+                <h2 class="sec-h"><span class="si"><svg class="ic"><use href="#i-play"/></svg></span> كيف أشغّله؟ <span class="line"></span></h2>
+                <div class="steps">
+                    <div class="step"><div class="n">1</div><b>انسخ السكربت</b><p>اضغط زر النسخ فوق، والكود هيتنسخ كامل.</p></div>
+                    <div class="step"><div class="n">2</div><b>افتح الإكسكيوتر</b><p>شغّل Roblox وادخل الماب، وافتح الإكسكيوتر بتاعك.</p></div>
+                    <div class="step"><div class="n">3</div><b>الصق ونفّذ</b><p>الصق الكود واضغط Execute. لو طلب مفتاح استخدم المفتاح الظاهر.</p></div>
+                </div>
+                <div class="tip"><svg class="ic"><use href="#i-lightbulb"/></svg><span>جرّب السكربتات غير الموثّقة على حساب ثانوي بس، ومتشاركش بيانات حسابك الأساسي مع أي إكسكيوتر.</span></div>
+            </div>
+
+            <!-- التعليقات: قسم واحد ظاهر دايمًا -->
+            <section class="card comments-card" id="commentsSection">
+                <h2 class="sec-h">
+                    <span class="si"><svg class="ic"><use href="#i-message"/></svg></span>
+                    <span>التعليقات <span class="sub">(<span id="commentTotal">0</span>)</span></span>
+                    <span class="line"></span>
+                    <div class="sort-wrap">
+                        <button type="button" class="b sm" id="sortBtn"><svg class="ic"><use href="#i-menu"/></svg> <span id="sortLabel">الأحدث</span></button>
+                        <div class="sort-menu" id="sortMenu">
+                            <button type="button" data-sort="new"><svg class="ic"><use href="#i-clock"/></svg> الأحدث</button>
+                            <button type="button" data-sort="old"><svg class="ic"><use href="#i-history"/></svg> الأقدم</button>
+                            <button type="button" data-sort="top"><svg class="ic"><use href="#i-flame"/></svg> الأكثر إعجابًا</button>
+                        </div>
+                    </div>
+                </h2>
+
+                <div class="login-hint" id="loginHint">
+                    <svg class="ic"><use href="#i-user"/></svg>
+                    <span>سجّل الدخول عشان تقدر تعلّق وتردّ وتتفاعل مع باقي المستخدمين.</span>
+                    <a class="b sm primary" style="flex:none;padding:6px 16px;font-size:.78rem;box-shadow:none" href="login.html">تسجيل الدخول</a>
+                </div>
+
+                <div class="composer">
+                    <div class="cw-avatar" id="cwAvatar">؟</div>
+                    <div class="cw-body">
+                        <input type="text" id="commentInput" maxlength="300" placeholder="شاركنا رأيك في هذا السكربت... هل اشتغل معاك؟">
+                        <div class="cw-footer">
+                            <div class="cw-tools">
+                                <button type="button" class="b sm" id="emojiBtn" aria-label="إيموجي"><svg class="ic"><use href="#i-smile"/></svg></button>
+                                <span class="cw-count"><span id="commentCharCount">0</span>/300</span>
+                            </div>
+                            <button type="button" class="b sm send" id="submitComment">إرسال <svg class="ic"><use href="#i-send"/></svg></button>
+                        </div>
+                    </div>
+                    <div class="emoji-pop" id="emojiPop" hidden></div>
+                </div>
+
+                <div id="comments">
+                    <div class="no-comments"><svg class="ic xl"><use href="#i-message"/></svg><span>كن أول من يعلّق على هذا السكربت!</span></div>
+                </div>
+                <button type="button" class="cmt-load-more" id="cmtLoadMore" style="display:none">عرض المزيد</button>
+            </section>
+
+            <a class="ad-slot" href="https://omg10.com/4/11458024" target="_blank" rel="noopener">إعلان</a>
+
+        </main>
+
+        <aside class="side">
+            <div class="card game-card" id="gameCard">
+                <span class="gi"><svg class="ic xl"><use href="#i-gamepad"/></svg></span><small>الماب</small><b class="muted">جارٍ التحميل...</b>
+            </div>
+
+            <div class="card">
+                <h3><svg class="ic"><use href="#i-star"/></svg> التقييم</h3>
+                <div class="rating-top"><span class="num" id="ratingNum">—</span><span class="cnt" id="ratingCount">—</span></div>
+                <div class="star-row" id="starRow" data-locked="false">
+                    <button type="button" class="star" data-v="1" aria-label="نجمة واحدة"><svg class="ic"><use href="#i-star"/></svg></button>
+                    <button type="button" class="star" data-v="2" aria-label="نجمتان"><svg class="ic"><use href="#i-star"/></svg></button>
+                    <button type="button" class="star" data-v="3" aria-label="3 نجوم"><svg class="ic"><use href="#i-star"/></svg></button>
+                    <button type="button" class="star" data-v="4" aria-label="4 نجوم"><svg class="ic"><use href="#i-star"/></svg></button>
+                    <button type="button" class="star" data-v="5" aria-label="5 نجوم"><svg class="ic"><use href="#i-star"/></svg></button>
+                </div>
+                <div class="rate-hint" id="rateHint">اضغط على نجمة لتقييم السكربت</div>
+            </div>
+
+            <div class="card" id="relatedCard" hidden>
+                <h3><svg class="ic"><use href="#i-compass"/></svg> سكربتات مشابهة</h3>
+                <div id="relatedList"></div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+import { guardAgainstBanned } from "./auth-guard.js";
+import { watchVerified } from "./verified-badge.js";
+
+guardAgainstBanned();
+watchVerified();
+
+const $ = id => document.getElementById(id);
+const params   = new URLSearchParams(window.location.search);
+const scriptId = document.body.dataset.scriptId || params.get('id');
+
+// أيقونة SVG من الـ sprite اللي فوق
+const ic = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const emptyBox = (icon, text) => `<div class="no-comments">${ic(icon, 'xl')}<span>${text}</span></div>`;
+
+// ============================================================
+// استراتيجية التحميل (لتقليل استهلاك Supabase):
+//   • لو السكربت موجود في scripts-data.js → نرسمه فورًا، وبعدها نسحب
+//     الأرقام الحية بس (لايكات/تقييم/توثيق/رابط الماب) ≈ 200 بايت.
+//   • لو مش موجود (سكربت جديد لسه) → نسحب الصف بأعمدة محددة.
+//   • الصورة بتتسحب مرة واحدة وبتتخزن في المتصفح يوم كامل.
+//   • "السكربتات المشابهة" بتتحسب من الملف الثابت من غير أي طلب شبكة.
+//   • لو Supabase وقع أو رجّع 402 → نكمل من الملف الثابت.
+// ============================================================
+const STATIC = (scriptId && window.__SCRIPTS_DATA__) ? (window.__SCRIPTS_DATA__[scriptId] || null) : null;
+
+const META_COLS = 'id,title,code,description,category,author_name,uploader_id,created_at,rating,votes,likes_count,views,has_key,tags,is_verified,extra,hub_id';
+const LIVE_COLS = 'id,likes_count,views,rating,votes,is_verified,uploader_id,hub_id';
+// رابط الماب بيتسحب من extra->>map_url مباشرة (قيمة نصية صغيرة، مش الـ extra كله)
+const LIVE_MAP_COL = 'map_url:extra->>map_url';
+const IMG_COLUMN_SETS = ['image_url'];
+
+const META_KEY = 'scr2_' + scriptId + (STATIC ? '_live' : '_full');
+const META_TTL = 5 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+
+function cacheGet(store, key) {
+    try {
+        const c = JSON.parse(store.getItem(key));
+        if (c && Date.now() - c.t < c.ttl) return c;
+    } catch { /* تجاهل */ }
+    return null;
+}
+function cacheSet(store, key, d, ttl) {
+    try {
+        const s = JSON.stringify({ t: Date.now(), ttl, d });
+        if (s.length < 600000) store.setItem(key, s);
+    } catch { /* الكوتا ممتلئة أو التخزين ممنوع */ }
+}
+
+let currentAuthUser = null;
+let currentUserRow  = null;
+let scriptRow = null;
+let scriptVerified = false;
+let scriptUploaderId = null;
+let scriptTitleForNotif = 'سكربت';
+let hasLiked = false;
+let staticMode = false;
+
+const UNVERIFIED_WARNING = '--[[\n\tتحذير هذا السكربت ليس تم التحقق منه من قبل cCraft space يرجي الحظر منه\n]]\n\n';
+function withCopyWarning(code) { return scriptVerified ? code : (UNVERIFIED_WARNING + code); }
+
+const VERIFIED_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vgBadge" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><path d="M12 0l2.39 1.7 2.92-.2 1.29 2.6 2.6 1.29-.2 2.92L22.7 10.5 21 12l1.7 2.39-.2 2.92-2.6 1.29-1.29 2.6-2.92-.2L12 24l-2.39-1.7-2.92.2-1.29-2.6-2.6-1.29.2-2.92L1.3 13.5 3 12 1.3 9.61l.2-2.92 2.6-1.29 1.29-2.6 2.92.2L12 0z" fill="url(#vgBadge)"/><path d="M17 8.5l-6.2 7-3.3-3.2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+
+function getMapName(s)  { return s.map || (s.extra && s.extra.map) || null; }
+function getKeyValue(s) { return s.key || (s.extra && s.extra.key) || null; }
+
+// رابط الماب: بيقبل رابط Roblox كامل (https) أو Place ID رقم بس.
+// أي حاجة تانية بتتتجاهل عشان مفيش رابط مشبوه يتفتح من الزرار.
+function getMapUrl(s) {
+    const raw = s.map_url || s.place_id || (s.extra && (s.extra.map_url || s.extra.place_id)) || null;
+    if (!raw) return null;
+    const v = String(raw).trim();
+    if (/^\d{5,}$/.test(v)) return `https://www.roblox.com/games/${v}`;
+    try {
+        const u = new URL(v);
+        const host = u.hostname.toLowerCase();
+        if (u.protocol === 'https:' && (host === 'roblox.com' || host.endsWith('.roblox.com'))) return u.href;
+    } catch { /* رابط غير صالح */ }
+    return null;
+}
+
+function escHTML(s) { return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ---------- أدوات واجهة ----------
+let toastTimer;
+function toast(msg, kind = '') {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function requireLogin(msg = 'سجّل الدخول أولاً') {
+    toast(msg, 'warn');
+    setTimeout(() => { location.href = 'login.html'; }, 1100);
+}
+
+async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+        } catch { return false; }
+    }
+}
+
+function flashButton(btn, html) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = html;
+    btn.classList.add('ok');
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('ok'); }, 1800);
+}
+
+function applyAvatar(el, photoUrl, fallbackName) {
+    if (!el) return;
+    el.innerHTML = '';
+    el.textContent = '';
+    if (!photoUrl) {
+        el.textContent = (fallbackName || '؟').charAt(0).toUpperCase();
+        return;
+    }
+    const img = document.createElement('img');
+    img.src = photoUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.style.setProperty('width', '100%', 'important');
+    img.style.setProperty('height', '100%', 'important');
+    img.style.setProperty('max-width', 'none', 'important');
+    img.style.setProperty('object-fit', 'cover', 'important');
+    img.style.setProperty('object-position', 'center', 'important');
+    img.style.setProperty('display', 'block', 'important');
+    img.onerror = () => { img.remove(); el.textContent = (fallbackName || '؟').charAt(0).toUpperCase(); };
+    el.appendChild(img);
+}
+
+function timeAgoAr(ts) {
+    const diff = Date.now() - new Date(ts).getTime();
+    const m = Math.floor(diff/60000), h = Math.floor(diff/3600000), d = Math.floor(diff/86400000);
+    if (d >= 30) return new Date(ts).toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
+    if (d > 0) return `منذ ${d} يوم`;
+    if (h > 0) return `منذ ${h} ساعة`;
+    if (m > 0) return `منذ ${m} دقيقة`;
+    return 'الآن';
+}
+
+function publishedLabel(ts) {
+    if (!ts) return '—';
+    const d = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
+    return d >= 30 ? `نُشر في ${timeAgoAr(ts)}` : `نُشر ${timeAgoAr(ts)}`;
+}
+
+// ---------- المستخدم الحالي ----------
+// getSession بتقرا من التخزين المحلي (من غير طلب شبكة) عكس getUser
+let refreshing = null;
+async function refreshCurrentUser() {
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user || null;
+            if (user && currentAuthUser && currentAuthUser.id === user.id && currentUserRow) return;
+            currentAuthUser = user;
+            if (user) {
+                const { data } = await supabase.from('users').select('*').eq('auth_uid', user.id).maybeSingle();
+                currentUserRow = data || null;
+            } else {
+                currentUserRow = null;
+            }
+        } catch { /* نسيب الحالة زي ما هي */ }
+        finally { refreshing = null; }
+    })();
+    return refreshing;
+}
+
+function getMyDisplayName() {
+    if (!currentUserRow) return 'cCraft Space User';
+    return currentUserRow.username || currentUserRow.display_name || 'cCraft Space User';
+}
+
+async function notifyUser(recipientUserId, type, text) {
+    if (!recipientUserId || !currentUserRow || recipientUserId === currentUserRow.id) return;
+    try {
+        await supabase.from('notifications').insert({ user_id: recipientUserId, type, text, script_id: scriptId, read: false });
+    } catch { /* فشل الإشعار مش لازم يوقف باقي العملية */ }
+}
+
+supabase.auth.onAuthStateChange(async () => {
+    const prevId = currentAuthUser ? currentAuthUser.id : null;
+    await refreshCurrentUser();
+    const nowId = currentAuthUser ? currentAuthUser.id : null;
+    if (prevId === nowId) return;
+    refreshCommentBoxAvatar();
+    updateEditButton();
+    if (scriptRow && !staticMode) { renderComments(); refreshLikeButtonState(); }
+});
+
+// ============================================================
+// جلب البيانات
+// ============================================================
+async function fetchScriptData() {
+    const cached = cacheGet(sessionStorage, META_KEY);
+    if (cached) return cached.d;
+    try {
+        // لو عمود الرابط فشل لأي سبب، نجرب تاني بالأعمدة الأساسية بس
+        const colSets = STATIC ? [LIVE_COLS + ',' + LIVE_MAP_COL, LIVE_COLS] : [META_COLS];
+        let data = null, error = null;
+        for (const cols of colSets) {
+            ({ data, error } = await supabase.from('scripts').select(cols).eq('id', scriptId).maybeSingle());
+            if (!error) break;
+        }
+        if (error) return { state: 'error' };
+        if (!data)  return { state: 'missing' };
+        const result = { state: 'ok', row: data };
+        cacheSet(sessionStorage, META_KEY, result, META_TTL);
+        return result;
+    } catch { return { state: 'error' }; }
+}
+
+// null = فشل (مانخزنش)، '' = مفيش صورة، غير كده = رابط/بيانات الصورة
+async function fetchImageFromDB(id) {
+    for (const cols of IMG_COLUMN_SETS) {
+        try {
+            const { data, error, status } = await supabase.from('scripts').select(cols).eq('id', id).maybeSingle();
+            if (error) {
+                if (status === 400) continue; // العمود ده مش موجود — جرّب المجموعة اللي بعدها
+                return null;
+            }
+            return data ? (data.image_url || data.image_base64 || '') : '';
+        } catch { return null; }
+    }
+    return null;
+}
+
+async function loadImage(s, allowNetwork) {
+    let img = s.image_url || s.image_base64 || '';
+    if (!img) {
+        const key = 'sc_img_' + scriptId;
+        const c = cacheGet(localStorage, key);
+        if (c) {
+            img = c.d || '';
+        } else if (allowNetwork) {
+            const fetched = await fetchImageFromDB(scriptId);
+            if (fetched !== null) {
+                cacheSet(localStorage, key, fetched, fetched ? DAY : 60 * 60 * 1000);
+                img = fetched;
+            }
+        }
+    }
+    showImage(img);
+}
+
+function showImage(src) {
+    if (!src) return;
+    const img = $('scriptImage');
+    img.onerror = () => $('hero').classList.remove('has-img');
+    img.src = src;
+    $('hero').classList.add('has-img');
+}
+
+async function loadAuthorPhoto(uid) {
+    if (!uid) return null;
+    const key = 'sc_ph_' + uid;
+    const c = cacheGet(localStorage, key);
+    if (c) return c.d || null;
+    try {
+        const { data, error } = await supabase.from('public_profiles').select('photo_url').eq('id', uid).maybeSingle();
+        if (error) return null;
+        const url = data?.photo_url || '';
+        cacheSet(localStorage, key, url, DAY);
+        return url || null;
+    } catch { return null; }
+}
+
+// ============================================================
+// رسم الصفحة
+// ============================================================
+function setRow(row) {
+    scriptRow = row;
+    scriptVerified      = !!row.is_verified;
+    scriptUploaderId    = row.uploader_id || null;
+    scriptTitleForNotif = row.title || 'سكربت';
+    updateEditButton();
+}
+
+// زرار التعديل: بيظهر لصاحب السكربت بس
+function updateEditButton() {
+    const b = document.getElementById('editBtn');
+    if (!b) return;
+    const mine = !!(currentUserRow && scriptUploaderId && currentUserRow.id === scriptUploaderId && scriptId);
+    b.hidden = !mine;
+    if (mine) b.href = `edit-script.html?id=${encodeURIComponent(scriptId)}`;
+}
+
+function setLikes(n) {
+    $('hvLikes').textContent = n;
+    $('likeCount').textContent = n;
+}
+
+function renderLikeButton() {
+    const b = $('likeBtn');
+    b.classList.toggle('liked', hasLiked);
+    b.disabled = staticMode || hasLiked;
+    $('likeLabel').textContent = staticMode ? 'غير متاح' : (hasLiked ? 'أعجبك' : 'أعجبني');
+}
+
+function renderRating() {
+    const s = scriptRow;
+    const votes = s.votes || 0;
+    const avg = votes ? (s.rating / votes) : 0;
+    $('ratingNum').textContent = votes ? avg.toFixed(1) : '—';
+    $('ratingCount').textContent = votes ? `من ${votes} تقييم` : 'لا تقييمات بعد';
+    document.querySelectorAll('#starRow .star').forEach((st, i) => st.classList.toggle('on', i < Math.round(avg)));
+    const rated = !!localStorage.getItem('rated_' + scriptId);
+    $('starRow').dataset.locked = (rated || staticMode) ? 'true' : 'false';
+    $('rateHint').textContent = staticMode ? 'التقييم غير متاح مؤقتًا' : (rated ? 'شكرًا لتقييمك' : 'اضغط على نجمة لتقييم السكربت');
+}
+
+function renderRelated(cur) {
+    const wrap = $('relatedCard'), box = $('relatedList');
+    const data = window.__SCRIPTS_DATA__;
+    if (!data) { wrap.hidden = true; return; }
+    const norm = v => (v == null ? '' : String(v)).trim().toLowerCase();
+    const curMap = norm(getMapName(cur)), curCat = norm(cur.category);
+    const items = [];
+    for (const [id, s] of Object.entries(data)) {
+        if (id === scriptId || !s || !s.title) continue;
+        let score = 0;
+        if (curMap && norm(getMapName(s)) === curMap) score += 5;
+        if (curCat && norm(s.category) === curCat)    score += 2;
+        if (!score) continue;
+        score += Math.min(3, (s.likes_count || 0) * 0.1);
+        items.push({ id, s, score });
+    }
+    items.sort((a, b) => b.score - a.score);
+    const top = items.slice(0, 4);
+    if (!top.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    box.innerHTML = top.map(({ id, s }) => {
+        const m = getMapName(s);
+        return `<a class="rel" href="script.html?id=${encodeURIComponent(id)}">
+            <span class="rel-ic">${ic(m ? 'gamepad' : 'file-code')}</span>
+            <span class="rel-tx"><b>${escHTML(s.title)}</b><small>${escHTML(m || s.category || '')} — ${s.likes_count || 0} إعجاب</small></span>
+        </a>`;
+    }).join('');
+}
+
+function renderScript(s) {
+    const mapName  = getMapName(s);
+    const keyValue = getKeyValue(s);
+    const hasKey   = !!(s.has_key || keyValue);
+    const title    = s.title || 'سكربت';
+    const code     = s.code || '';
+    const lines    = code ? code.split('\n').length : 0;
+    const kb       = (code.length / 1024).toFixed(1);
+
+    $('title').textContent = title;
+    document.title = `${title} | CCRAFT SPACE`;
+    let md = document.getElementById('metaDesc');
+    if (!md) {
+        md = document.createElement('meta');
+        md.id = 'metaDesc';
+        md.name = 'description';
+        document.head.appendChild(md);
+    }
+    let d = (s.description || title).toString().replace(/\s+/g, ' ').trim();
+    if (d.length > 160) d = d.slice(0, 157) + '...';
+    md.content = d;
+    $('verifiedBadge').innerHTML = scriptVerified ? VERIFIED_SVG : '';
+    $('verifiedBadge').title = scriptVerified ? 'سكربت موثّق من الإدارة' : '';
+    $('heroFallbackIcon').innerHTML = ic(mapName ? 'gamepad' : 'file-code', 'hero-ic');
+
+    const chips = [];
+    if (!scriptVerified) chips.push(`<span class="chip warn">${ic('alert')} غير موثّق</span>`);
+    if (s.category) chips.push(`<span class="chip">${ic('folder')} ${escHTML(s.category)}</span>`);
+    chips.push(mapName ? `<span class="chip soft">${ic('map-pin')} ${escHTML(mapName)}</span>` : `<span class="chip">${ic('globe')} أي لعبة</span>`);
+    chips.push(hasKey ? `<span class="chip amber">${ic('lock')} يحتاج مفتاح</span>` : `<span class="chip green">${ic('unlock')} بدون مفتاح</span>`);
+    $('heroChips').innerHTML = chips.join('');
+
+    $('hvViews').textContent = s.views || 0;
+    setLikes(s.likes_count || 0);
+
+    const authorName = s.author_name || 'cCraft Space User';
+    $('authorName').textContent = authorName;
+    if (s.uploader_id) { $('authorName').dataset.vuid = s.uploader_id; delete $('authorName').dataset.vdone; }
+    $('scriptDate').textContent = publishedLabel(s.created_at);
+    if (!$('authorAvatar').firstChild) applyAvatar($('authorAvatar'), null, authorName);
+
+    // الكود
+    $('code').textContent = code || '-- لا يوجد كود';
+    $('codeMeta').textContent = `· ${lines} سطر · ${kb} KB`;
+    $('unverifiedBanner').hidden = scriptVerified;
+    $('keyCard').hidden = !keyValue;
+    if (keyValue) $('keyValue').textContent = keyValue;
+
+    // الوصف والتاجات
+    const descEl = $('description');
+    descEl.textContent = s.description || 'لا يوجد وصف لهذا السكربت.';
+    descEl.style.color = s.description ? '' : 'var(--c-dim)';
+
+    const tagsBox = $('tagsBox');
+    if (Array.isArray(s.tags) && s.tags.length) {
+        tagsBox.hidden = false;
+        tagsBox.innerHTML = s.tags.map(t => `<span class="chip soft">#${escHTML(t)}</span>`).join('');
+    } else {
+        tagsBox.hidden = true;
+    }
+
+    // زرار الدخول للماب: بيظهر بس لو السكربت لماب محدد وفيه رابط
+    const mapUrl  = mapName ? getMapUrl(s) : null;
+    const playBtn = $('playBtn');
+    playBtn.hidden = !mapUrl;
+    if (mapUrl) playBtn.href = mapUrl;
+
+    // الشريط الجانبي
+    const gc = $('gameCard');
+    gc.innerHTML = mapName
+        ? `<span class="gi">${ic('gamepad', 'xl')}</span><small>مخصص لماب</small><b>${escHTML(mapName)}</b>`
+        : `<span class="gi">${ic('globe', 'xl')}</span><small>الماب</small><b class="muted">يعمل على أي لعبة</b>`;
+
+    renderLikeButton();
+    renderRating();
+    renderRelated(s);
+}
+
+function showMissing() {
+    $('title').textContent = 'هذا السكربت غير موجود';
+    $('verifiedBadge').innerHTML = '';
+    $('heroChips').innerHTML = '';
+    $('heroFallbackIcon').innerHTML = ic('x-circle', 'hero-ic');
+    $('hero').classList.remove('has-img');
+    $('code').textContent = '-- السكربت غير موجود أو تم حذفه';
+    $('codeMeta').textContent = '';
+    $('description').textContent = '';
+    $('unverifiedBanner').hidden = true;
+    $('keyCard').hidden = true;
+    $('playBtn').hidden = true;
+    $('relatedCard').hidden = true;
+    ['copyBtn','likeBtn','rawBtn','shareBtn','reportBtn','copyInline','downloadBtn','jumpComments'].forEach(id => { $(id).disabled = true; });
+}
+
+function showLoadError() {
+    $('title').textContent = 'تعذّر تحميل السكربت الآن، حاول بعد شوية';
+    $('code').textContent = '-- تعذّر التحميل';
+    $('codeMeta').textContent = '';
+    $('description').textContent = '';
+}
+
+function applyStaticModeUI() {
+    renderLikeButton();
+    renderRating();
+    $('comments').innerHTML = emptyBox('alert', 'التعليقات غير متاحة مؤقتًا');
+    $('cmtLoadMore').style.display = 'none';
+    $('loginHint').classList.remove('show');
+    $('commentInput').disabled = true;
+    $('commentInput').placeholder = 'التعليقات غير متاحة مؤقتًا';
+    $('submitComment').disabled = true;
+    $('emojiBtn').disabled = true;
+}
+
+// بنشيل القيم الفاضية من الصف الحي عشان ما تمسحش قيم الملف الثابت
+function liveOnly(row) {
+    return Object.fromEntries(Object.entries(row).filter(([, v]) => v != null));
+}
+
+async function loadScript(result) {
+    if (result.state === 'missing') { showMissing(); return; }
+
+    if (result.state === 'error') {
+        if (!STATIC) { showLoadError(); return; }
+        staticMode = true;
+        setRow({ ...STATIC, id: scriptId });
+    } else {
+        setRow(STATIC ? { ...STATIC, ...liveOnly(result.row), id: scriptId } : result.row);
+    }
+
+    renderScript(scriptRow);
+    loadImage(scriptRow, !staticMode).catch(() => {});
+
+    // 👥 لو السكربت تابع لمجموعة: نعرض اسم المجموعة تحت اسم الناشر
+    if (scriptRow.hub_id) {
+        supabase.from('hubs').select('name, slug').eq('id', scriptRow.hub_id).maybeSingle().then(({ data: hub }) => {
+            if (!hub || !hub.name) return;
+            $('authorGroupName').textContent = hub.name; // textContent: آمن من XSS
+            $('authorGroup').href = `hub.html?slug=${encodeURIComponent(hub.slug)}`;
+            $('authorGroup').hidden = false;
+        }).catch(() => {});
+    }
+
+    if (!staticMode) {
+        const name = scriptRow.author_name || 'cCraft Space User';
+        loadAuthorPhoto(scriptUploaderId).then(photo => {
+            if (photo) applyAvatar($('authorAvatar'), photo, name);
+        }).catch(() => {});
+    }
+
+    if (staticMode) { applyStaticModeUI(); return; }
+
+    await refreshLikeButtonState();
+    refreshCommentBoxAvatar();
+    await loadComments();
+    subscribeToComments();
+
+    // لو الرابط فيه #comments نسحب المستخدم لقسم التعليقات
+    if (location.hash === '#comments') jumpToComments(false);
+}
+
+// ============================================================
+// لايك + تقييم
+// ============================================================
+async function refreshLikeButtonState() {
+    if (staticMode) { renderLikeButton(); return; }
+    hasLiked = false;
+    if (currentUserRow && scriptId) {
+        const { data } = await supabase.from('script_likes').select('script_id').eq('script_id', scriptId).eq('user_id', currentUserRow.id).maybeSingle();
+        hasLiked = !!data;
+    }
+    renderLikeButton();
+}
+
+async function onLikeClick() {
+    if (staticMode || !scriptRow) return;
+    if (!currentUserRow) { requireLogin('سجّل الدخول لإضافة إعجاب'); return; }
+    if (hasLiked) return;
+
+    const likeBtn = $('likeBtn');
+    likeBtn.disabled = true;
+
+    const { error: insertError } = await supabase.from('script_likes').insert({ script_id: scriptId, user_id: currentUserRow.id });
+    if (insertError) { likeBtn.disabled = false; toast('تعذّر تسجيل الإعجاب', 'err'); return; }
+
+    // العدّاد بيتحدّث تلقائيًا في قاعدة البيانات (trigger: sync_script_likes) بعد الـ insert.
+    // التحديث المباشر على scripts.likes_count كان بيترفض، فبنقرا الرقم الحقيقي بدله.
+    let newVal = (scriptRow.likes_count || 0) + 1;
+    try {
+        const { data: fresh } = await supabase.from('scripts').select('likes_count').eq('id', scriptId).maybeSingle();
+        if (fresh && typeof fresh.likes_count === 'number') newVal = fresh.likes_count;
+    } catch { /* نكمل بالقيمة المحسوبة محليًا */ }
+    scriptRow.likes_count = newVal;
+    try { sessionStorage.removeItem(META_KEY); } catch {}
+    // نحدّث أرقام صفحة السكربتات المخزّنة (sc_live) كمان
+    try {
+        const c = JSON.parse(sessionStorage.getItem('sc_live'));
+        const r = c && Array.isArray(c.d) ? c.d.find(x => x.id === scriptId) : null;
+        if (r) { r.likes_count = newVal; sessionStorage.setItem('sc_live', JSON.stringify(c)); }
+    } catch {}
+
+    hasLiked = true;
+    setLikes(newVal);
+    renderLikeButton();
+    toast('شكرًا على إعجابك');
+
+    notifyUser(scriptUploaderId, 'like', `👍 ${getMyDisplayName()} أعجب بسكربتك: ${scriptTitleForNotif}`);
+}
+
+async function onRate(v) {
+    if (staticMode || !scriptRow) return;
+    if (localStorage.getItem('rated_' + scriptId)) return;
+
+    const { data: cur, error } = await supabase.from('scripts').select('rating,votes').eq('id', scriptId).maybeSingle();
+    if (error || !cur) { toast('تعذّر التقييم، حاول تاني', 'err'); return; }
+
+    const newR = (cur.rating || 0) + v;
+    const newV = (cur.votes  || 0) + 1;
+    const { data: upd, error: upErr } = await supabase.from('scripts').update({ rating: newR, votes: newV }).eq('id', scriptId).select('id');
+    if (upErr || !upd || !upd.length) { toast('تعذّر حفظ التقييم', 'err'); return; }
+
+    scriptRow.rating = newR;
+    scriptRow.votes  = newV;
+    localStorage.setItem('rated_' + scriptId, 'true');
+    try { sessionStorage.removeItem(META_KEY); } catch {}
+    renderRating();
+    toast('شكرًا لتقييمك');
+}
+
+// ============================================================
+// التعليقات
+// ============================================================
+const COMMENTS_PAGE_SIZE = 5;
+let commentsVisible = COMMENTS_PAGE_SIZE;
+let topLevelComments = [];
+let repliesByParent = {};
+let commentSort = 'new';
+
+async function loadComments() {
+    const { data, error } = await supabase.from('comments').select('*').eq('script_id', scriptId).order('created_at', { ascending: true });
+    if (error || !data) return;
+
+    topLevelComments = data.filter(c => !c.parent_comment_id);
+    repliesByParent = {};
+    data.filter(c => c.parent_comment_id).forEach(r => { (repliesByParent[r.parent_comment_id] ||= []).push(r); });
+    renderComments();
+}
+
+function addReplyIfNew(row) {
+    const list = (repliesByParent[row.parent_comment_id] ||= []);
+    if (list.some(x => x.id === row.id)) return false;
+    list.push(row);
+    return true;
+}
+function addTopLevelIfNew(row) {
+    if (topLevelComments.some(c => c.id === row.id)) return false;
+    topLevelComments.push(row);
+    commentsVisible++;
+    return true;
+}
+
+function subscribeToComments() {
+    supabase
+        .channel(`comments-${scriptId}`)
+        .on('postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'comments', filter: `script_id=eq.${scriptId}` },
+            payload => {
+                const row = payload.new;
+                const added = row.parent_comment_id ? addReplyIfNew(row) : addTopLevelIfNew(row);
+                if (added) renderComments();
+            })
+        .subscribe();
+}
+
+function countAllComments() {
+    return topLevelComments.reduce((sum, c) => sum + 1 + (repliesByParent[c.id]?.length || 0), 0);
+}
+
+function sortComments(list) {
+    const arr = [...list];
+    if (commentSort === 'old') arr.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+    else if (commentSort === 'top') arr.sort((a,b) => ((b.likes_count||0)-(b.dislikes_count||0)) - ((a.likes_count||0)-(a.dislikes_count||0)));
+    else arr.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    return arr;
+}
+
+function buildAvatarEl(userId, name, photoUrl, sizeClass) {
+    const pic = document.createElement('div');
+    pic.className = sizeClass;
+    pic.onclick = () => { if (userId) location.href = `profile.html?uid=${userId}`; };
+    applyAvatar(pic, photoUrl, name);
+    return pic;
+}
+
+function commentVoteKey(id) { return `cvote_${scriptId}_${id}`; }
+
+async function voteComment(id, type) {
+    const storageKey = commentVoteKey(id);
+    if (localStorage.getItem(storageKey)) return;
+
+    const field = type === 'like' ? 'likes_count' : 'dislikes_count';
+    const { data: row } = await supabase.from('comments').select(field).eq('id', id).maybeSingle();
+    const newVal = (row?.[field] || 0) + 1;
+    await supabase.from('comments').update({ [field]: newVal }).eq('id', id);
+    localStorage.setItem(storageKey, type);
+    return newVal;
+}
+
+function renderComments() {
+    if (staticMode) return;
+    const commentsDiv = $('comments');
+    const loadMoreBtn = $('cmtLoadMore');
+    const sorted = sortComments(topLevelComments);
+    const total = countAllComments();
+
+    $('commentBadge').textContent = total;
+    $('commentTotal').textContent = total;
+
+    if (!sorted.length) {
+        commentsDiv.innerHTML = emptyBox('message', 'كن أول من يعلّق على هذا السكربت!');
+        loadMoreBtn.style.display = 'none';
+        return;
+    }
+
+    commentsDiv.innerHTML = '';
+    sorted.slice(0, commentsVisible).forEach(c => commentsDiv.appendChild(buildCommentRow(c)));
+
+    if (commentsVisible < sorted.length) {
+        loadMoreBtn.style.display = 'block';
+        loadMoreBtn.innerHTML = `${ic('chevron-down')} عرض المزيد (${sorted.length - commentsVisible} متبقي)`;
+    } else {
+        loadMoreBtn.style.display = 'none';
+    }
+}
+
+function buildCommentRow(c) {
+    const canDelete = currentUserRow && c.user_id === currentUserRow.id;
+    const votedAs = localStorage.getItem(commentVoteKey(c.id));
+
+    const row = document.createElement('div');
+    row.className = 'cmt-row';
+    row.appendChild(buildAvatarEl(c.user_id, c.author_name, c.avatar_url, 'cmt-pic'));
+
+    const main = document.createElement('div');
+    main.className = 'cmt-main';
+
+    const head = document.createElement('div');
+    head.className = 'cmt-head';
+
+    const userEl = document.createElement('span');
+    userEl.className = 'cmt-user';
+    userEl.textContent = c.author_name || 'cCraft Space User';
+    if (c.user_id) userEl.dataset.vuid = c.user_id;
+    userEl.onclick = () => { if (c.user_id) location.href = `profile.html?uid=${c.user_id}`; };
+    head.appendChild(userEl);
+
+    const whenEl = document.createElement('span');
+    whenEl.className = 'cmt-when';
+    whenEl.textContent = c.created_at ? timeAgoAr(c.created_at) : '';
+    head.appendChild(whenEl);
+
+    if (canDelete) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'cmt-del';
+        delBtn.innerHTML = `${ic('trash')} حذف`;
+        delBtn.onclick = async e => {
+            e.stopPropagation();
+            if (!confirm('متأكد إنك عايز تحذف تعليقك؟')) return;
+            await supabase.from('comments').delete().eq('id', c.id);
+            topLevelComments = topLevelComments.filter(x => x.id !== c.id);
+            delete repliesByParent[c.id];
+            renderComments();
+        };
+        head.appendChild(delBtn);
+    }
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'cmt-msg';
+    msgEl.textContent = c.text;
+
+    const actions = document.createElement('div');
+    actions.className = 'cmt-actions';
+
+    const likeBtn = document.createElement('button');
+    likeBtn.className = 'cmt-vote' + (votedAs === 'like' ? ' voted' : '');
+    likeBtn.innerHTML = `${ic('thumbs-up')} <span>${c.likes_count || 0}</span>`;
+    likeBtn.onclick = async () => {
+        if (!currentUserRow) { requireLogin(); return; }
+        const nv = await voteComment(c.id, 'like');
+        if (nv !== undefined) { c.likes_count = nv; renderComments(); }
+    };
+
+    const dislikeBtn = document.createElement('button');
+    dislikeBtn.className = 'cmt-vote' + (votedAs === 'dislike' ? ' voted' : '');
+    dislikeBtn.innerHTML = `${ic('thumbs-down')} <span>${c.dislikes_count || 0}</span>`;
+    dislikeBtn.onclick = async () => {
+        if (!currentUserRow) { requireLogin(); return; }
+        const nv = await voteComment(c.id, 'dislike');
+        if (nv !== undefined) { c.dislikes_count = nv; renderComments(); }
+    };
+
+    const replyBtn = document.createElement('button');
+    replyBtn.className = 'cmt-reply-toggle';
+    replyBtn.innerHTML = `${ic('reply')} رد`;
+
+    actions.appendChild(likeBtn);
+    actions.appendChild(dislikeBtn);
+    actions.appendChild(replyBtn);
+
+    const replyBox = document.createElement('div');
+    replyBox.className = 'reply-box';
+    replyBox.style.display = 'none';
+    const replyInput = document.createElement('input');
+    replyInput.type = 'text';
+    replyInput.maxLength = 300;
+    replyInput.placeholder = `الرد على ${c.author_name || 'cCraft Space User'}...`;
+    const replySend = document.createElement('button');
+    replySend.textContent = 'إرسال';
+    replyBox.appendChild(replyInput);
+    replyBox.appendChild(replySend);
+
+    replyBtn.onclick = () => {
+        if (!currentUserRow) { requireLogin('سجّل الدخول للرد'); return; }
+        replyBox.style.display = replyBox.style.display === 'none' ? 'flex' : 'none';
+        if (replyBox.style.display === 'flex') replyInput.focus();
+    };
+
+    async function sendReply() {
+        const text = replyInput.value.trim();
+        if (!text) return;
+        if (text.length > 300) { toast('الرد طويل جدًا (الحد الأقصى 300 حرف)', 'warn'); return; }
+        replySend.disabled = true;
+        const replierName = getMyDisplayName();
+        const replyData = {
+            script_id: scriptId,
+            parent_comment_id: c.id,
+            user_id: currentUserRow.id,
+            author_name: replierName,
+            avatar_url: currentUserRow.photo_url || null,
+            text,
+        };
+        try {
+            const { data: inserted, error } = await supabase.from('comments').insert(replyData).select().maybeSingle();
+            if (error) throw error;
+            notifyUser(c.user_id, 'reply', `↩️ ${replierName} ردّ على تعليقك في سكربت: ${scriptTitleForNotif}`);
+            if (inserted) addReplyIfNew(inserted);
+            replyInput.value = '';
+            replyBox.style.display = 'none';
+            renderComments();
+        } catch {
+            toast('تعذّر إرسال الرد، حاول تاني', 'err');
+        } finally {
+            replySend.disabled = false;
+        }
+    }
+    replySend.onclick = sendReply;
+    replyInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendReply(); });
+
+    main.appendChild(head);
+    main.appendChild(msgEl);
+    main.appendChild(actions);
+    main.appendChild(replyBox);
+
+    const replies = repliesByParent[c.id];
+    if (replies && replies.length) {
+        const repliesWrap = document.createElement('div');
+        repliesWrap.className = 'replies-list';
+        [...replies]
+            .sort((a,b) => new Date(a.created_at) - new Date(b.created_at))
+            .forEach(r => repliesWrap.appendChild(buildReplyRow(c, r)));
+        main.appendChild(repliesWrap);
+    }
+
+    row.appendChild(main);
+    return row;
+}
+
+function buildReplyRow(parentComment, r) {
+    const canDelete = currentUserRow && r.user_id === currentUserRow.id;
+
+    const row = document.createElement('div');
+    row.className = 'reply-row';
+    row.appendChild(buildAvatarEl(r.user_id, r.author_name, r.avatar_url, 'reply-pic'));
+
+    const main = document.createElement('div');
+    main.className = 'reply-main';
+
+    const head = document.createElement('div');
+    head.className = 'cmt-head';
+
+    const userEl = document.createElement('span');
+    userEl.className = 'cmt-user';
+    userEl.textContent = r.author_name || 'cCraft Space User';
+    if (r.user_id) userEl.dataset.vuid = r.user_id;
+    userEl.onclick = () => { if (r.user_id) location.href = `profile.html?uid=${r.user_id}`; };
+    head.appendChild(userEl);
+
+    const whenEl = document.createElement('span');
+    whenEl.className = 'cmt-when';
+    whenEl.textContent = r.created_at ? timeAgoAr(r.created_at) : '';
+    head.appendChild(whenEl);
+
+    if (canDelete) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'cmt-del';
+        delBtn.innerHTML = `${ic('trash')} حذف`;
+        delBtn.onclick = async e => {
+            e.stopPropagation();
+            if (!confirm('متأكد إنك عايز تحذف ردك؟')) return;
+            await supabase.from('comments').delete().eq('id', r.id);
+            repliesByParent[parentComment.id] = (repliesByParent[parentComment.id] || []).filter(x => x.id !== r.id);
+            renderComments();
+        };
+        head.appendChild(delBtn);
+    }
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'cmt-msg';
+    msgEl.textContent = r.text;
+
+    main.appendChild(head);
+    main.appendChild(msgEl);
+    row.appendChild(main);
+    return row;
+}
+
+function refreshCommentBoxAvatar() {
+    const el = $('cwAvatar');
+    $('loginHint').classList.toggle('show', !currentUserRow && !staticMode);
+    if (!currentUserRow) { el.innerHTML = ''; el.textContent = '؟'; return; }
+    applyAvatar(el, currentUserRow.photo_url, getMyDisplayName());
+}
+
+async function submitComment() {
+    if (staticMode) return;
+    if (!currentUserRow) { requireLogin('سجّل الدخول للتعليق'); return; }
+
+    const inp  = $('commentInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    if (text.length > 300) { toast('التعليق طويل جدًا (الحد الأقصى 300 حرف)', 'warn'); return; }
+
+    const btn = $('submitComment');
+    btn.disabled = true;
+    const origHTML = btn.innerHTML;
+    btn.textContent = '...';
+
+    const commenterName = getMyDisplayName();
+    const commentData = {
+        script_id: scriptId,
+        parent_comment_id: null,
+        user_id: currentUserRow.id,
+        author_name: commenterName,
+        avatar_url: currentUserRow.photo_url || null,
+        text,
+        likes_count: 0,
+        dislikes_count: 0,
+    };
+
+    try {
+        const { data: inserted, error } = await supabase.from('comments').insert(commentData).select().maybeSingle();
+        if (error) throw error;
+        if (inserted && addTopLevelIfNew(inserted)) renderComments();
+        notifyUser(scriptUploaderId, 'comment', `💬 ${commenterName} علّق على سكربتك: ${scriptTitleForNotif}`);
+        inp.value = '';
+        $('commentCharCount').textContent = '0';
+        toast('تم نشر تعليقك');
+    } catch {
+        toast('تعذّر إرسال التعليق، حاول تاني', 'err');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+    }
+}
+
+// ============================================================
+// الأزرار
+// ============================================================
+function jumpToComments(focusInput = true) {
+    const sec = $('commentsSection');
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (focusInput && !$('commentInput').disabled) setTimeout(() => $('commentInput').focus({ preventScroll: true }), 450);
+}
+
+async function copyScript() {
+    const code = scriptRow && scriptRow.code;
+    if (!code) { toast('لا يوجد كود لهذا السكربت', 'warn'); return; }
+    const ok = await copyText(withCopyWarning(code));
+    if (ok) {
+        flashButton($('copyBtn'), `${ic('check')} تم النسخ`);
+        flashButton($('copyInline'), `${ic('check')} تم`);
+        toast('تم نسخ السكربت');
+    } else {
+        toast('تعذّر النسخ، انسخ الكود يدويًا', 'err');
+    }
+}
+
+function downloadScript() {
+    const code = scriptRow && scriptRow.code;
+    if (!code) { toast('لا يوجد كود لهذا السكربت', 'warn'); return; }
+    const base = (scriptRow.title || 'script').replace(/[^\w\u0600-\u06FF\- ]+/g, '').trim().replace(/\s+/g, '_') || 'script';
+    const blob = new Blob([withCopyWarning(code)], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = base + '.lua';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('جارٍ تحميل الملف');
+}
+
+async function shareScript() {
+    const url = location.href.split('#')[0];
+    const title = (scriptRow && scriptRow.title) || 'سكربت';
+    if (navigator.share) {
+        try { await navigator.share({ title, text: `${title} — CCRAFT SPACE`, url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const ok = await copyText(url);
+    toast(ok ? 'تم نسخ رابط السكربت' : 'تعذّر نسخ الرابط', ok ? '' : 'err');
+}
+
+const EMOJIS = ['😀','😂','🤣','😍','😎','🥳','🤔','😅','😭','😡','👍','👎','🔥','💯','❤️','💜','⭐','🎮','⚡','✅','❌','🙏','👏','💀','🤝','🚀','🐛','🔑'];
+
+function bindUI() {
+    // أزرار الإجراءات
+    $('copyBtn').addEventListener('click', copyScript);
+    $('copyInline').addEventListener('click', copyScript);
+    $('downloadBtn').addEventListener('click', downloadScript);
+    $('shareBtn').addEventListener('click', shareScript);
+    $('jumpComments').addEventListener('click', () => jumpToComments(true));
+    $('rawBtn').addEventListener('click', () => { location.href = `raw.html?id=${encodeURIComponent(scriptId)}`; });
+    $('reportBtn').addEventListener('click', () => { location.href = `report.html?id=${encodeURIComponent(scriptId)}`; });
+    $('likeBtn').addEventListener('click', onLikeClick);
+
+    $('copyKeyBtn').addEventListener('click', async () => {
+        const k = scriptRow && getKeyValue(scriptRow);
+        if (!k) return;
+        const ok = await copyText(k);
+        if (ok) flashButton($('copyKeyBtn'), `${ic('check')} تم النسخ`);
+        else toast('تعذّر نسخ المفتاح', 'err');
+    });
+
+    // المؤلف
+    const goProfile = () => { if (scriptUploaderId) location.href = `profile.html?uid=${scriptUploaderId}`; };
+    $('authorAvatar').addEventListener('click', goProfile);
+    $('authorMeta').addEventListener('click', goProfile);
+    $('authorGroup').addEventListener('click', e => e.stopPropagation()); // الضغط على المجموعة يفتحها هي، مش البروفايل
+    $('viewProfileBtn').addEventListener('click', goProfile);
+
+    // الصورة
+    const closeLightbox = () => { $('lightbox').classList.remove('open'); document.body.style.overflow = ''; };
+    $('hero').addEventListener('click', e => {
+        if (!$('hero').classList.contains('has-img')) return;
+        if (e.target.closest('button, a')) return;
+        $('lightboxImg').src = $('scriptImage').src;
+        $('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    });
+    $('lightbox').addEventListener('click', closeLightbox);
+    $('lightboxImg').addEventListener('click', e => e.stopPropagation());
+    $('lightboxClose').addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    // النجوم
+    const starRow = $('starRow');
+    const stars = [...starRow.querySelectorAll('.star')];
+    stars.forEach(st => {
+        st.addEventListener('mouseenter', () => {
+            if (starRow.dataset.locked === 'true') return;
+            const v = parseInt(st.dataset.v);
+            stars.forEach(s => s.classList.toggle('hover', parseInt(s.dataset.v) <= v));
+        });
+        st.addEventListener('click', () => { if (starRow.dataset.locked !== 'true') onRate(parseInt(st.dataset.v)); });
+    });
+    starRow.addEventListener('mouseleave', () => stars.forEach(s => s.classList.remove('hover')));
+
+    // التعليقات
+    const input = $('commentInput');
+    input.addEventListener('input', () => { $('commentCharCount').textContent = input.value.length; });
+    input.addEventListener('keypress', e => { if (e.key === 'Enter') submitComment(); });
+    $('submitComment').addEventListener('click', submitComment);
+    $('cmtLoadMore').addEventListener('click', () => { commentsVisible += COMMENTS_PAGE_SIZE; renderComments(); });
+
+    // الإيموجي
+    const pop = $('emojiPop');
+    pop.innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
+    $('emojiBtn').addEventListener('click', e => { e.stopPropagation(); pop.hidden = !pop.hidden; });
+    pop.addEventListener('click', e => {
+        e.stopPropagation();
+        const btn = e.target.closest('button[data-e]');
+        if (!btn) return;
+        const emoji = btn.dataset.e;
+        const i = input.selectionStart ?? input.value.length;
+        const j = input.selectionEnd ?? i;
+        const next = input.value.slice(0, i) + emoji + input.value.slice(j);
+        if (next.length > 300) return;
+        input.value = next;
+        input.focus();
+        const pos = i + emoji.length;
+        input.setSelectionRange(pos, pos);
+        $('commentCharCount').textContent = input.value.length;
+    });
+    document.addEventListener('click', () => { pop.hidden = true; });
+
+    // الترتيب
+    const sortBtn = $('sortBtn'), sortMenu = $('sortMenu');
+    const SORT_LABELS = { new: 'الأحدث', old: 'الأقدم', top: 'الأكثر إعجابًا' };
+    sortBtn.addEventListener('click', e => { e.stopPropagation(); sortMenu.classList.toggle('open'); });
+    document.addEventListener('click', () => sortMenu.classList.remove('open'));
+    sortMenu.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            commentSort = btn.dataset.sort;
+            $('sortLabel').textContent = SORT_LABELS[commentSort];
+            sortMenu.classList.remove('open');
+            renderComments();
+        });
+    });
+}
+
+// ============================================================
+// نقطة البداية — لازم تبقى آخر حاجة في الملف
+// ============================================================
+// عدّ المشاهدة: بنادي دالة Supabase الآمنة (SECURITY DEFINER) اللي بتمنع التكرار
+// لنفس الزائر في نفس اليوم. التحديث المباشر على جدول scripts مرفوض بالـ RLS/trigger.
+async function trackView() {
+    try {
+        const { data, error } = await supabase.rpc('increment_script_view', { p_script_id: scriptId });
+        if (error) { console.warn('increment_script_view failed:', error.message); return; }
+        if (typeof data === 'number' || (typeof data === 'string' && data !== '')) {
+            const n = Number(data);
+            if (Number.isFinite(n)) {
+                if (scriptRow) scriptRow.views = n;
+                const el = document.getElementById('hvViews');
+                if (el) el.textContent = n;
+            }
+        }
+    } catch (e) { console.warn('trackView error:', e); }
+}
+
+async function init() {
+    if (!scriptId) { location.href = 'scripts.html'; return; }
+
+    bindUI();
+    trackView();
+
+    // رسم فوري من الملف الثابت (من غير أي طلب شبكة)
+    if (STATIC) {
+        setRow({ ...STATIC, id: scriptId });
+        renderScript(scriptRow);
+        loadImage(scriptRow, false).catch(() => {});
+    }
+
+    // المستخدم والسكربت مستقلين — نجيبهم مع بعض
+    const [, result] = await Promise.all([
+        refreshCurrentUser().catch(() => {}),
+        fetchScriptData()
+    ]);
+    refreshCommentBoxAvatar();
+    updateEditButton();
+    await loadScript(result);
+
+    // مهمة "استكشف السكربتات": بتتسجل للمستخدم المسجّل بس (الدالة مقفولة على الزوار)
+    if (currentUserRow) {
+        supabase.rpc('quest_track_view', { p_script_id: scriptId }).then(({ error }) => {
+            if (error) console.warn('quest_track_view failed:', error.message);
+        }).catch(() => {});
+    }
+}
+
+init();
+</script>
+</body>
+</html>

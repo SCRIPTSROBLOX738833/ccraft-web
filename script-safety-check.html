@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | فحص أمان السكربتات</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | فحص أمان السكربتات">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/script-safety-check">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/script-safety-check">
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+.sc-page { max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
+
+.sc-hero { text-align: center; padding: 40px 0 22px; }
+.sc-hero .hi { font-size: 2.6rem; display: block; margin-bottom: 10px; filter: drop-shadow(0 0 16px rgba(139,92,246,0.4)); }
+.sc-hero h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900;
+    background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+.sc-hero p { color: var(--text-muted); font-size: 0.86rem; line-height: 1.75; max-width: 460px; margin: 0 auto; }
+
+.search-card {
+    background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 22px;
+    padding: 24px; margin-bottom: 20px; animation: fadeIn 0.4s ease both;
+}
+.search-row { display: flex; gap: 8px; }
+.search-row input, .search-row textarea {
+    flex: 1; min-width: 0; background: rgba(0,0,0,0.28); border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 13px 16px; color: var(--text-main); font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem; outline: none; transition: var(--transition); direction: auto;
+}
+.search-row textarea { resize: vertical; min-height: 50px; max-height: 260px; line-height: 1.6; }
+.search-row input:focus, .search-row textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,92,246,0.12); }
+.search-row textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+[hidden] { display: none !important; }
+.search-row button {
+    flex-shrink: 0; background: var(--accent-gradient); color: white; border: none;
+    border-radius: 14px; padding: 13px 24px; font-family: 'Tajawal', sans-serif; font-weight: 800;
+    font-size: 0.88rem; cursor: pointer; margin: 0; transition: var(--transition);
+    box-shadow: 0 6px 16px rgba(139,92,246,0.3);
+}
+.search-row button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+.search-row button:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* ---- Result ---- */
+.result-box { margin-top: 18px; padding: 18px; border-radius: 14px; display: none; animation: fadeIn 0.3s ease both; }
+.result-box.show { display: block; }
+.result-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; margin-bottom: 6px; }
+.result-detail { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; }
+
+.result-box.unsafe { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.3); }
+.result-box.unsafe .result-title { color: var(--danger); }
+.result-box.safe   { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); }
+.result-box.safe .result-title { color: var(--success); }
+.result-box.unknown { background: rgba(192,132,252,0.07); border: 1px solid rgba(192,132,252,0.25); }
+.result-box.unknown .result-title { color: #c084fc; }
+
+.match-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+    background: rgba(0,0,0,0.2); border: 1px solid rgba(248,113,113,0.2); border-radius: 10px;
+    padding: 10px 14px; cursor: pointer; transition: var(--transition);
+}
+.match-item:hover { border-color: rgba(248,113,113,0.4); transform: none; filter: none; }
+.match-item .mi-name { font-size: 0.84rem; font-weight: 800; color: var(--text-main); }
+.match-item .mi-reason { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+
+/* ---- File upload ---- */
+.drop-zone {
+    margin-top: 12px; border: 1.5px dashed var(--border-color); border-radius: 14px; padding: 16px;
+    text-align: center; cursor: pointer; transition: var(--transition); background: rgba(255,255,255,0.015);
+}
+.drop-zone:hover, .drop-zone:focus-visible, .drop-zone.drag { border-color: var(--primary); background: rgba(139,92,246,0.07); outline: none; }
+.drop-zone i { font-size: 1.4rem; color: var(--primary); margin-bottom: 6px; display: block; }
+.dz-title { font-size: 0.86rem; font-weight: 800; }
+.dz-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+
+.file-chip {
+    margin-top: 12px; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px;
+}
+.file-chip > i { color: var(--primary); font-size: 1.1rem; }
+.fc-info { flex: 1; min-width: 0; }
+.fc-name { font-size: 0.84rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+.fc-meta { font-size: 0.72rem; color: var(--text-muted); direction: ltr; text-align: right; }
+.fc-remove { background: rgba(255,255,255,0.06); color: var(--text-main); border: none; border-radius: 10px; width: 32px; height: 32px; cursor: pointer; }
+.fc-remove:hover { background: rgba(248,113,113,0.2); color: var(--danger); }
+.privacy-note { margin-top: 12px; font-size: 0.74rem; color: var(--text-muted); line-height: 1.7; }
+.privacy-note i { color: var(--success); margin-left: 4px; }
+
+/* ---- Report ---- */
+.result-box.warn { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); }
+.result-box.warn .result-title { color: #fbbf24; }
+
+.meter-wrap { margin-top: 14px; }
+.meter-top { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 6px; }
+.meter { height: 9px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.meter-fill { height: 100%; width: 0; border-radius: 99px; transition: width 0.6s ease; }
+
+.stats-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.stat-chip { font-size: 0.72rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 99px; padding: 4px 11px; color: var(--text-muted); }
+.stat-chip b { color: var(--text-main); }
+
+.sec-title { margin: 18px 0 8px; font-size: 0.82rem; font-weight: 800; color: var(--text-main); }
+.finding {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-right-width: 4px;
+    border-radius: 12px; padding: 11px 14px; margin-bottom: 8px;
+}
+.finding.sev-critical { border-right-color: #ef4444; }
+.finding.sev-high { border-right-color: #f97316; }
+.finding.sev-medium { border-right-color: #fbbf24; }
+.finding.sev-low { border-right-color: #94a3b8; }
+.f-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f-title { font-size: 0.84rem; font-weight: 800; color: var(--text-main); }
+.f-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.7; margin-top: 4px; }
+.f-line { font-size: 0.7rem; color: var(--text-muted); margin-right: auto; }
+.sev-badge, .hid-badge { font-size: 0.66rem; font-weight: 800; border-radius: 99px; padding: 2px 9px; }
+.sev-badge.sev-critical { background: rgba(239,68,68,0.18); color: #f87171; }
+.sev-badge.sev-high { background: rgba(249,115,22,0.18); color: #fb923c; }
+.sev-badge.sev-medium { background: rgba(251,191,36,0.16); color: #fbbf24; }
+.sev-badge.sev-low { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+.hid-badge { background: rgba(192,132,252,0.16); color: #c084fc; }
+.code-snip {
+    margin-top: 7px; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 8px 10px; direction: ltr; text-align: left;
+    font-family: 'Fira Code', monospace; font-size: 0.7rem; color: #e2e8f0; overflow-x: auto; white-space: pre; max-width: 100%;
+}
+.more-btn { width: 100%; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 0.8rem; cursor: pointer; margin-bottom: 8px; }
+.url-item { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.72rem; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; }
+.url-item code { direction: ltr; font-family: 'Fira Code', monospace; color: #cbd5e1; word-break: break-all; flex: 1; min-width: 160px; text-align: left; }
+.report-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+.report-btn { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); border-radius: 12px; padding: 10px 18px; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 0.82rem; cursor: pointer; transition: var(--transition); }
+.report-btn:hover { background: var(--primary); color: #fff; }
+.engine-note { margin-top: 14px; font-size: 0.7rem; color: var(--text-muted); line-height: 1.7; }
+
+/* ---- Request add script ---- */
+.request-card {
+    background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 22px;
+    padding: 22px; margin-bottom: 20px; text-align: center; animation: fadeIn 0.4s ease both;
+}
+.request-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+.request-btn {
+    background: transparent; color: var(--primary); border: 1.5px solid var(--primary);
+    border-radius: 14px; padding: 12px 22px; font-family: 'Tajawal', sans-serif; font-weight: 800;
+    font-size: 0.86rem; cursor: pointer; transition: var(--transition);
+}
+.request-btn:hover:not(:disabled) { background: var(--primary); color: white; transform: translateY(-2px); }
+.request-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* ---- Modal ---- */
+.modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    align-items: center; justify-content: center; z-index: 999; padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+    background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px;
+    padding: 24px; width: 100%; max-width: 420px; animation: fadeIn 0.25s ease both;
+}
+.modal-box h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+.modal-box label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+.modal-box input, .modal-box textarea {
+    width: 100%; background: rgba(0,0,0,0.28); border: 1px solid var(--border-color);
+    border-radius: 12px; padding: 11px 14px; color: var(--text-main); font-family: 'Tajawal', sans-serif;
+    font-size: 0.86rem; outline: none; margin-bottom: 14px; direction: rtl; resize: vertical;
+}
+.modal-box input:focus, .modal-box textarea:focus { border-color: var(--primary); }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button {
+    flex: 1; border: none; border-radius: 12px; padding: 12px; font-family: 'Tajawal', sans-serif;
+    font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: var(--transition);
+}
+.modal-send { background: var(--accent-gradient); color: white; }
+.modal-cancel { background: rgba(255,255,255,0.06); color: var(--text-main); }
+.modal-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; display: none; }
+.modal-note.show { display: block; }
+
+.footer-note {
+    margin-top: 26px; font-size: 0.76rem; color: var(--text-muted); text-align: center;
+    line-height: 1.8; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 14px 18px;
+}
+
+@media (max-width: 500px) {
+    .search-row { flex-direction: column; }
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button onclick="location.href='scripts.html'"><i class="fa-solid fa-scroll" aria-hidden="true"></i> السكربتات</button>
+    <button class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</header>
+
+<div class="sc-page">
+
+    <div class="sc-hero">
+        <span class="hi"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+        <h1>فحص أمان السكربتات</h1>
+        <p>اكتب اسم السكربت، أو ألصق الكود، أو ارفع الملف نفسه — وهنحلل الكود بمحرك كشف ذكي (ويبهوك، لوجرز، سرقة كوكي وأيتمز، كود متخبّي…) ونقارنه كمان ببلاغات إدارة CCRAFT SPACE.</p>
+    </div>
+<h3>نصيحه علي السريع : سكربتات ماب mm2 االي تجمد التريد كلها تسرق
+سكربتات الي علي تيك توك بنسبه كبيره تسرق</h3>
+
+    <div class="search-card">
+        <div class="search-row">
+            <textarea id="scriptInput" rows="2" placeholder="اسم السكربت، أو ألصق الكود هنا... (Enter = فحص، Shift+Enter = سطر جديد)" autocomplete="off" spellcheck="false"></textarea>
+            <button id="checkBtn"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> فحص</button>
+        </div>
+
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="رفع ملف سكربت">
+            <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+            <div class="dz-title">أو ارفع ملف السكربت للفحص</div>
+            <div class="dz-sub">اسحب الملف هنا أو اضغط للاختيار — .lua / .luau / .txt — لحد 2MB</div>
+            <input type="file" id="fileInput" accept=".lua,.luau,.txt,.text,.json,.rbxs,text/plain" hidden>
+        </div>
+
+        <div class="file-chip" id="fileChip" hidden>
+            <i class="fa-solid fa-file-code" aria-hidden="true"></i>
+            <div class="fc-info">
+                <div class="fc-name" id="fcName"></div>
+                <div class="fc-meta" id="fcMeta"></div>
+            </div>
+            <button class="fc-remove" id="fcRemove" title="إزالة الملف" aria-label="إزالة الملف"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="privacy-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> الفحص بيحصل على جهازك — الكود والملف <b>مبيتبعتوش</b> لأي سيرفر.</div>
+
+        <div class="result-box" id="result">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-detail" id="resultDetail"></div>
+            <div class="match-list" id="matchList"></div>
+            <div id="reportArea" hidden>
+                <div class="meter-wrap">
+                    <div class="meter-top"><span>درجة الخطورة</span><span id="meterVal">0 / 100</span></div>
+                    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+                </div>
+                <div class="stats-row" id="statsRow"></div>
+                <div id="findingsBox"></div>
+                <div id="urlsBox"></div>
+                <div class="report-actions" id="reportActions" hidden>
+                    <button class="report-btn" id="reportAdminBtn"><i class="fa-solid fa-flag" aria-hidden="true"></i> ابلّغ الإدارة عن الملف ده</button>
+                </div>
+                <div class="engine-note">التحليل ساكن (الكود مبيتشغّلش أبدًا) وبيعتمد على الأنماط — ممكن يغلط في الاتجاهين، فاعتبره مساعد مش حكم نهائي.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="request-card">
+        <p>مش لاقي السكربت اللي بتدور عليه؟ ابعت طلب لإدارة CCRAFT SPACE عشان يضيفوه أو يفحصوه.</p>
+        <button class="request-btn" id="openRequestBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> طلب إضافة سكربت</button>
+    </div>
+
+    <p class="footer-note">
+        نتيجة "لم يتم الإبلاغ عنه" معناها إن الإدارة لسه ما حذّرتش منه — مش شهادة أمان 100%.
+        دايمًا حمّل من مصادر موثوقة، وخلي عندك حماية على جهازك، وابلغ الإدارة لو شكيت في أي سكربت.
+    </p>
+
+</div>
+
+<div class="modal-overlay" id="requestModal">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-plus" aria-hidden="true"></i> طلب إضافة سكربت</h3>
+        <label for="reqName">اسم السكربت</label>
+        <input type="text" id="reqName" placeholder="اكتب اسم السكربت هنا...">
+        <label for="reqNote">ملاحظة (اختياري)</label>
+        <textarea id="reqNote" rows="3" placeholder="لينك السكربت، سبب الشك، أو أي تفاصيل تانية..."></textarea>
+        <div class="modal-actions">
+            <button class="modal-send" id="sendRequestBtn">إرسال للإدارة</button>
+            <button class="modal-cancel" id="cancelRequestBtn">إلغاء</button>
+        </div>
+        <div class="modal-note" id="requestNote"></div>
+    </div>
+</div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+import { analyzeScript } from "./script-analyzer.js";
+
+function normalize(name) {
+    return (name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+function toKey(normalizedName) {
+    return normalizedName.replace(/[.#$[\]/]/g, '_');
+}
+function escapeHTML(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ============================================================
+   🧬 نفس منطق تشابه الكود المستخدم في لوحة الأدمن (وقت النشر)
+   عشان الفحص العام يكتشف كود قريب من كود ضار معروف، مش بس
+   مطابقة حرفية 100%
+   ============================================================ */
+function normalizeCode(code){
+  return (code||'')
+    .toLowerCase()
+    .replace(/--\[\[[\s\S]*?\]\]/g,'')
+    .replace(/--.*$/gm,'')
+    .replace(/["'][^"']*["']/g,'"s"')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function bigrams(s){
+  const out=new Set();
+  for(let i=0;i<s.length-1;i++)out.add(s.slice(i,i+2));
+  return out;
+}
+function similarity(a,b){
+  if(!a||!b)return 0;
+  if(a===b)return 1;
+  const A=bigrams(a),B=bigrams(b);
+  if(!A.size||!B.size)return 0;
+  let inter=0;
+  A.forEach(g=>{if(B.has(g))inter++;});
+  return (2*inter)/(A.size+B.size);
+}
+
+const UNSAFE_SIMILARITY_THRESHOLD = 0.82; // ⚠️ نفس القيمة بالظبط المستخدمة في الأدمن
+
+// كود مقابل اسم: لو النص فيه سطر جديد أو طوله كبير أو فيه كلمات كود شائعة، نعامله كـ"كود"
+function looksLikeCode(text){
+  const t = (text||'').trim();
+  if (!t) return false;
+  if (t.includes('\n')) return true;
+  if (t.length > 60) return true;
+  return /loadstring|function\s*\(|local\s+\w+\s*=|game\s*:|require\s*\(/i.test(t);
+}
+
+// ⚠️ نفس منطق isSimpleLoader بتاع الأدمن بالظبط — لازم نكشف الـ loaders
+// البسيطة (سطر واحد لـ 3 أسطر) لأن normalizeCode بيمسح أي لينك جوه
+// علامات تنصيص ويستبدله بـ "s"، فلو قارنّا الكود المُطبّع لأي 2 loader
+// هيطلعوا متطابقين 100% حتى لو اللينكات مختلفة تمامًا — ده باگ لازم نتفاداه
+function isSimpleLoader(code){
+  const c=(code||'').trim();
+  const lines=c.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length||lines.length>3) return false;
+  const loaderLine=/^(local\s+\w+\s*=\s*)?loadstring\s*\(\s*game\s*:\s*HttpGet\s*\(\s*['"][^'"]+['"]\s*(,\s*(true|false))?\s*\)\s*\)\s*\(\s*\)$/i;
+  const keyLine=/^(local\s+)?\w+\s*=\s*['"][^'"]*['"]$/;
+  return lines.every(l=>loaderLine.test(l)||keyLine.test(l)) && lines.some(l=>loaderLine.test(l));
+}
+
+function extractLoaderUrl(code){
+  const m=(code||'').match(/HttpGet\s*\(\s*['"]([^'"]+)['"]/i);
+  return m?m[1]:null;
+}
+
+async function checkCodeAgainstSignatures(code){
+  const { data: sigs, error } = await supabase
+      .from('unsafe_code_signatures')
+      .select('name, code, reason');
+
+  if (error || !sigs) return { blocked:false, score:0 };
+
+  // 🔗 لو السكربت loader بسيط، قارن اللينك نفسه مباشرة (مش الكود المُطبّع)
+  if (isSimpleLoader(code)) {
+    const url = extractLoaderUrl(code);
+    if (!url) return { blocked:false, score:0 };
+
+    for (const sig of sigs) {
+      if (!isSimpleLoader(sig.code || '')) continue;
+      const sigUrl = extractLoaderUrl(sig.code || '');
+      if (sigUrl && sigUrl.trim().toLowerCase() === url.trim().toLowerCase()) {
+        return { blocked:true, matchName:sig.name, reason:sig.reason, score:1 };
+      }
+    }
+    // لينك مختلف عن أي loader مسجّل = مش معروف، مش بالضرورة آمن
+    return { blocked:false, score:0 };
+  }
+
+  // كود عادي (مش loader بسيط) → قارن بالتشابه زي ما هو
+  const norm = normalizeCode(code);
+  let best = 0, bestName = null, bestReason = null;
+  for (const sig of sigs) {
+    if (isSimpleLoader(sig.code || '')) continue; // متقارنش كود عادي بـ loader
+    const sc = similarity(norm, normalizeCode(sig.code || ''));
+    if (sc > best) { best = sc; bestName = sig.name; bestReason = sig.reason; }
+  }
+
+  if (best >= UNSAFE_SIMILARITY_THRESHOLD) {
+    return { blocked:true, matchName:bestName, reason:bestReason, score:best };
+  }
+  return { blocked:false, score:best };
+}
+
+function showResult(type, data, matches) {
+    const result = document.getElementById('result');
+    const title   = document.getElementById('resultTitle');
+    const detail  = document.getElementById('resultDetail');
+    const matchList = document.getElementById('matchList');
+
+    result.className = `result-box show ${type}`;
+    matchList.innerHTML = '';
+    document.getElementById('reportArea').hidden = true;
+
+    if (type === 'unsafe') {
+        title.textContent = 'غير آمن — احذر';
+        detail.textContent = (data && data.reason) ? data.reason : 'تم الإبلاغ عن هذا السكربت من قبل إدارة CCRAFT SPACE.';
+    } else if (type === 'unknown' && matches && matches.length) {
+        title.textContent = `لقينا ${matches.length} سكربت شبيه محذّر منه`;
+        detail.textContent = 'اتأكد إن اللي هتحمّله مش نفس دول:';
+        matches.forEach(m => {
+            const item = document.createElement('div');
+            item.className = 'match-item';
+            item.innerHTML = `<div class="mi-name"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${escapeHTML(m.original_name)}</div><div class="mi-reason">${escapeHTML(m.reason || 'تم الإبلاغ عنه')}</div>`;
+            matchList.appendChild(item);
+        });
+    } else {
+        title.textContent = 'ℹ️ لم يتم الإبلاغ عنه';
+        detail.textContent = 'مفيش بلاغات عليه من الإدارة لحد دلوقتي — لسه برضه خلي بالك ودايمًا افحص الكود لو تقدر.';
+    }
+}
+
+async function checkScript() {
+    const input = document.getElementById('scriptInput');
+    const btn   = document.getElementById('checkBtn');
+    const rawText = loadedFile ? loadedFile.text : input.value;
+
+    if (!rawText.trim()) { input.focus(); return; }
+
+    btn.disabled = true; btn.textContent = '⏳ بيفحص...';
+
+    try {
+        // 🧠 كود (ملصوق أو ملف مرفوع): تحليل ذكي للسلوك + مقارنة بالتواقيع المعروفة
+        if (loadedFile || looksLikeCode(rawText)) {
+            await runCodeCheck(rawText);
+            btn.disabled = false; btn.textContent = 'فحص';
+            return;
+        }
+
+        const normalized = normalize(rawText);
+        const key = toKey(normalized);
+
+        // تطابق دقيق أول باستخدام script_key
+        const { data: exactMatch, error: exactErr } = await supabase
+            .from('unsafe_scripts')
+            .select('original_name, reason')
+            .eq('script_key', key)
+            .maybeSingle();
+
+        if (exactErr) throw exactErr;
+
+        if (exactMatch) {
+            showResult('unsafe', exactMatch);
+        } else {
+            // بحث جزئي لو مفيش تطابق دقيق (بس لو النص مش كود طويل، عشان ilike ميبقاش عبيط)
+            let partial = [];
+            if (!looksLikeCode(rawText)) {
+                const { data, error: partialErr } = await supabase
+                    .from('unsafe_scripts')
+                    .select('original_name, reason')
+                    .ilike('original_name', `%${rawText.trim()}%`)
+                    .limit(10);
+                if (partialErr) throw partialErr;
+                partial = data || [];
+            }
+            showResult('unknown', null, partial);
+        }
+    } catch (err) {
+        console.error(err);
+        showResult('unknown', null, []);
+    }
+
+    btn.disabled = false; btn.textContent = 'فحص';
+}
+
+/* ============================================================
+   📂 رفع الملفات + 🧠 التقرير الذكي
+   كل حاجة بتحصل جوه المتصفح — مفيش رفع لأي سيرفر
+   ============================================================ */
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+let loadedFile = null;     // { name, size, text, hash }
+let lastReport = null;     // آخر تقرير (للإبلاغ للإدارة)
+
+const dropZone   = document.getElementById('dropZone');
+const fileInput  = document.getElementById('fileInput');
+const fileChip   = document.getElementById('fileChip');
+const scriptInput = document.getElementById('scriptInput');
+
+function fmtBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+async function sha256Hex(buf) {
+    try {
+        const h = await crypto.subtle.digest('SHA-256', buf);
+        return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return ''; }
+}
+
+function showFileError(msg) {
+    showResult('unknown', null, []);
+    document.getElementById('resultTitle').textContent = 'مش قادرين نفحص الملف ده';
+    document.getElementById('resultDetail').textContent = msg;
+}
+
+async function loadFile(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) { showFileError('الملف أكبر من 2MB. لو السكربت فعلًا كبير، ألصق الجزء المشكوك فيه بس.'); return; }
+    if (file.size === 0) { showFileError('الملف فاضي.'); return; }
+
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const head = bytes.subarray(0, 8000);
+    const isBinary = head.includes(0) || (bytes[0] === 0x1b && bytes[1] === 0x4c);
+    const text = new TextDecoder(isBinary ? 'latin1' : 'utf-8').decode(buf);
+    const hash = await sha256Hex(buf);
+
+    loadedFile = { name: file.name, size: file.size, text, hash };
+    document.getElementById('fcName').textContent = file.name;
+    document.getElementById('fcMeta').textContent = `${fmtBytes(file.size)}${hash ? ' · SHA-256: ' + hash.slice(0, 16) + '…' : ''}`;
+    fileChip.hidden = false;
+    dropZone.hidden = true;
+    scriptInput.value = '';
+    scriptInput.disabled = true;
+    scriptInput.placeholder = 'الملف جاهز للفحص — اضغط "فحص"';
+    checkScript();
+}
+
+function clearFile() {
+    loadedFile = null;
+    fileInput.value = '';
+    fileChip.hidden = true;
+    dropZone.hidden = false;
+    scriptInput.disabled = false;
+    scriptInput.placeholder = 'اسم السكربت، أو ألصق الكود هنا... (Enter = فحص، Shift+Enter = سطر جديد)';
+    document.getElementById('result').className = 'result-box';
+    lastReport = null;
+}
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
+['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('drag'); }));
+dropZone.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+document.getElementById('fcRemove').addEventListener('click', clearFile);
+
+const SEV_LABEL = { critical: 'خطير جدًا', high: 'عالي', medium: 'متوسط', low: 'ملاحظة' };
+const TAG_LABEL = { 'ip-url': 'IP مباشر', 'shortener': 'لينك مختصر', 'bad-tld': 'دومين مشبوه', 'discord-cdn': 'مرفق ديسكورد', 'free-host': 'استضافة مجانية', 'paste-host': 'Paste' };
+const LEVEL_UI = {
+    danger:     { box: 'unsafe',  color: '#ef4444' },
+    suspicious: { box: 'warn',    color: '#f59e0b' },
+    low:        { box: 'unknown', color: '#a78bfa' },
+    opaque:     { box: 'unknown', color: '#a78bfa' },
+    clean:      { box: 'safe',    color: '#4ade80' },
+};
+const FINDINGS_PREVIEW = 6;
+
+function findingHTML(f) {
+    const sev = ['critical', 'high', 'medium', 'low'].includes(f.sev) ? f.sev : 'low';
+    return `<div class="finding sev-${sev}">
+        <div class="f-head">
+            <span class="sev-badge sev-${sev}">${SEV_LABEL[sev]}</span>
+            <span class="f-title">${escapeHTML(f.title)}</span>
+            ${f.hidden ? '<span class="hid-badge">كان متخبّي</span>' : ''}
+            ${f.line ? `<span class="f-line">سطر ${Number(f.line)}</span>` : ''}
+        </div>
+        <div class="f-desc">${escapeHTML(f.desc)}</div>
+        ${f.snippet ? `<pre class="code-snip">${escapeHTML(f.snippet)}</pre>` : ''}
+    </div>`;
+}
+
+function renderReport(report, sig) {
+    const ui = LEVEL_UI[report.level] || LEVEL_UI.low;
+    const blocked = !!(sig && sig.blocked);
+    const boxType = blocked ? 'unsafe' : ui.box;
+
+    showResult(boxType, null, []);
+    const title  = document.getElementById('resultTitle');
+    const detail = document.getElementById('resultDetail');
+
+    if (blocked) {
+        title.textContent = 'غير آمن — مطابق لكود ضار معروف';
+        detail.textContent = `الكود ده مطابق بنسبة ${Math.round(sig.score * 100)}% لكود ضار معروف باسم "${sig.matchName}"` +
+            (sig.reason ? ` — ${sig.reason}` : '') + `. وتحليل السلوك: ${report.verdict.title}.`;
+    } else {
+        title.textContent = report.verdict.title;
+        detail.textContent = report.verdict.text +
+            (report.level === 'opaque' && report.opaqueReasons.length ? ` (السبب: ${report.opaqueReasons.join('، ')})` : '');
+    }
+
+    document.getElementById('reportArea').hidden = false;
+
+    // الدرجة
+    const score = blocked ? Math.max(report.score, 90) : report.score;
+    document.getElementById('meterVal').textContent = `${score} / 100`;
+    const fill = document.getElementById('meterFill');
+    fill.style.background = blocked ? '#ef4444' : ui.color;
+    fill.style.width = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = score + '%'; }));
+
+    // إحصائيات
+    const st = report.stats || {};
+    const chips = [
+        `<span class="stat-chip">أسطر: <b>${Number(st.lines || 0)}</b></span>`,
+        `<span class="stat-chip">الحجم: <b>${fmtBytes(Number(st.chars || 0))}</b></span>`,
+        `<span class="stat-chip">لينكات: <b>${report.urls.length}</b></span>`,
+    ];
+    if (report.counts.critical) chips.push(`<span class="stat-chip">خطير جدًا: <b>${report.counts.critical}</b></span>`);
+    if (report.counts.high)     chips.push(`<span class="stat-chip">عالي: <b>${report.counts.high}</b></span>`);
+    if (report.counts.medium)   chips.push(`<span class="stat-chip">متوسط: <b>${report.counts.medium}</b></span>`);
+    if (loadedFile && loadedFile.hash) chips.push(`<span class="stat-chip">SHA-256: <b style="font-family:'Fira Code',monospace;direction:ltr;display:inline-block">${escapeHTML(loadedFile.hash.slice(0, 12))}…</b></span>`);
+    document.getElementById('statsRow').innerHTML = chips.join('');
+
+    // المؤشرات
+    const box = document.getElementById('findingsBox');
+    if (!report.findings.length) {
+        box.innerHTML = '';
+    } else {
+        const first = report.findings.slice(0, FINDINGS_PREVIEW).map(findingHTML).join('');
+        const rest  = report.findings.slice(FINDINGS_PREVIEW).map(findingHTML).join('');
+        box.innerHTML = `<div class="sec-title">اللي لقيناه (${report.findings.length})</div>${first}` +
+            (rest ? `<div id="moreFindings" hidden>${rest}</div><button class="more-btn" id="moreBtn">عرض الباقي (${report.findings.length - FINDINGS_PREVIEW})</button>` : '');
+        const moreBtn = document.getElementById('moreBtn');
+        if (moreBtn) moreBtn.addEventListener('click', () => {
+            document.getElementById('moreFindings').hidden = false;
+            moreBtn.remove();
+        });
+    }
+
+    // اللينكات
+    const urlsBox = document.getElementById('urlsBox');
+    if (report.urls.length) {
+        urlsBox.innerHTML = `<div class="sec-title">اللينكات الموجودة في الكود</div>` + report.urls.map(u =>
+            `<div class="url-item"><code>${escapeHTML(u.url)}</code>` +
+            u.tags.map(t => `<span class="sev-badge sev-medium">${escapeHTML(TAG_LABEL[t] || t)}</span>`).join('') +
+            (u.hidden ? '<span class="hid-badge">كان متخبّي</span>' : '') + `</div>`).join('');
+    } else {
+        urlsBox.innerHTML = '';
+    }
+
+    // زرار الإبلاغ
+    lastReport = { report, blocked, sig };
+    document.getElementById('reportActions').hidden = !(blocked || report.level === 'danger' || report.level === 'suspicious');
+}
+
+async function runCodeCheck(code) {
+    const report = analyzeScript(code);
+    let sig = { blocked: false, score: 0 };
+    try { sig = await checkCodeAgainstSignatures(code); } catch (e) { console.error(e); }
+    renderReport(report, sig);
+}
+
+document.getElementById('reportAdminBtn').addEventListener('click', () => {
+    if (!lastReport) return;
+    const r = lastReport.report;
+    const top = r.findings.slice(0, 6).map(f => '• ' + f.title).join('\n');
+    modalPrefill = {
+        name: loadedFile ? loadedFile.name : 'كود ملصوق (فحص تلقائي)',
+        note: `فحص تلقائي: ${r.verdict.title} — درجة ${r.score}/100\n${top}` +
+              (loadedFile && loadedFile.hash ? `\nSHA-256: ${loadedFile.hash}` : '') +
+              (lastReport.blocked ? `\nمطابق لتوقيع معروف: ${lastReport.sig.matchName}` : ''),
+    };
+    openModal();
+});
+
+/* ---- Request-to-add-script modal ---- */
+let modalPrefill = null;
+const modal        = document.getElementById('requestModal');
+const openBtn       = document.getElementById('openRequestBtn');
+const cancelBtn      = document.getElementById('cancelRequestBtn');
+const sendBtn        = document.getElementById('sendRequestBtn');
+const reqNameInput  = document.getElementById('reqName');
+const reqNoteInput  = document.getElementById('reqNote');
+const requestNote   = document.getElementById('requestNote');
+
+function openModal() {
+    modal.classList.add('show');
+    requestNote.className = 'modal-note';
+    requestNote.textContent = '';
+    const isCodeLike = looksLikeCode(document.getElementById('scriptInput').value || '');
+    reqNameInput.value = modalPrefill ? modalPrefill.name : (isCodeLike ? '' : (document.getElementById('scriptInput').value || ''));
+    reqNoteInput.value = modalPrefill ? modalPrefill.note : '';
+    modalPrefill = null;
+    reqNameInput.focus();
+}
+function closeModal() {
+    modal.classList.remove('show');
+}
+
+openBtn.addEventListener('click', openModal);
+cancelBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+async function sendRequest() {
+    const name = reqNameInput.value.trim();
+    const note = reqNoteInput.value.trim();
+
+    if (!name) { reqNameInput.focus(); return; }
+
+    sendBtn.disabled = true; sendBtn.textContent = '⏳ بيترسل...';
+
+    try {
+        // لو المستخدم مسجل دخول، نربط الطلب بحسابه (اختياري)
+        let requestedBy = null;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+            const { data: row } = await supabase
+                .from('users')
+                .select('id')
+                .eq('auth_uid', user.id)
+                .maybeSingle();
+            if (row) requestedBy = row.id;
+        }
+
+        const { error } = await supabase.from('script_requests').insert({
+            script_name: name,
+            note: note || null,
+            status: 'pending',
+            requested_by: requestedBy,
+        });
+
+        if (error) throw error;
+
+        requestNote.className = 'modal-note show';
+        requestNote.style.color = 'var(--success)';
+        requestNote.textContent = 'اتبعت الطلب للإدارة، هيتراجع قريب.';
+        setTimeout(closeModal, 1400);
+    } catch (err) {
+        console.error(err);
+        requestNote.className = 'modal-note show';
+        requestNote.style.color = 'var(--danger)';
+        requestNote.textContent = 'حصل خطأ وإحنا بنبعت الطلب، جرّب تاني.';
+    }
+
+    sendBtn.disabled = false; sendBtn.textContent = 'إرسال للإدارة';
+}
+
+sendBtn.addEventListener('click', sendRequest);
+
+document.getElementById('checkBtn').addEventListener('click', checkScript);
+document.getElementById('scriptInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); checkScript(); }
+});
+</script>
+</body>
+</html>

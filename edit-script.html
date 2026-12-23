@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>تعديل سكربت | CCRAFT SPACE</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    html, body { overflow-x: hidden; }
+    .wrap { max-width: 800px; margin: 0 auto; padding: 24px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .top-bar h1 { font-size: 1.35rem; font-weight: 900; margin: 0; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .back-link { color: var(--text-muted); font-size: 0.85rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .back-link:hover { color: var(--primary); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; margin-bottom: 18px; }
+    .card h2 { font-size: 1rem; font-weight: 900; margin: 0 0 4px; }
+    .card .sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; }
+    .card input[type=text], .card textarea, .card select { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
+    .card textarea { resize: vertical; }
+    #scriptCode { font-family: 'Fira Code', monospace; direction: ltr; text-align: left; font-size: 0.82rem; min-height: 220px; }
+    .code-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: -6px; }
+
+    .toggle-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .toggle-row button { background: rgba(255,255,255,0.04); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 50px; padding: 9px 18px; font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .toggle-row button.active { background: var(--primary-dim); color: var(--primary); border-color: rgba(139,92,246,0.45); }
+
+    .tag-row { display: flex; gap: 8px; }
+    .tag-row input { margin-bottom: 0 !important; }
+    .tag-row button { white-space: nowrap; }
+    #tagsPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag-chip { background: var(--primary-dim); color: var(--primary); border-radius: 50px; padding: 5px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+
+    .verified-note { display: none; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; border-radius: 12px; padding: 12px 14px; font-size: 0.8rem; line-height: 1.7; margin-bottom: 14px; }
+    .verified-note.show { display: block; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    #saveBtn { background: var(--accent-gradient); color: #fff; border: none; border-radius: 50px; padding: 14px 34px; font-family: inherit; font-weight: 900; font-size: 0.95rem; cursor: pointer; box-shadow: 0 8px 20px rgba(139,92,246,0.3); }
+    #saveBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ghost-btn { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 50px; padding: 14px 28px; font-family: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+
+    #notice { display: none; text-align: center; padding: 50px 20px; }
+    #notice.show { display: block; }
+    #notice i { font-size: 2.6rem; color: var(--text-muted); margin-bottom: 14px; display: block; }
+    #notice p { color: var(--text-muted); margin-bottom: 20px; line-height: 1.8; }
+    #formArea { display: none; }
+    #formArea.show { display: block; }
+    #loading { text-align: center; color: var(--text-muted); padding: 60px 0; }
+
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(13,14,28,0.97); border: 1px solid var(--border-color); color: #fff; padding: 12px 22px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 9999; max-width: 90vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { border-color: rgba(248,113,113,0.6); color: #fca5a5; }
+    #toast.ok { border-color: rgba(74,222,128,0.5); color: #86efac; }
+  </style>
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <h1><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> تعديل السكربت</h1>
+    <a class="back-link" id="backLink" href="index.html"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> رجوع</a>
+  </div>
+
+  <div id="loading"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> جارٍ التحميل...</div>
+
+  <div id="notice">
+    <i class="fa-solid fa-lock" aria-hidden="true" id="noticeIcon"></i>
+    <p id="noticeText"></p>
+    <a class="ghost-btn" id="noticeBtn" href="index.html">الرجوع للرئيسية</a>
+  </div>
+
+  <form id="formArea" autocomplete="off">
+    <div class="card">
+      <h2>المعلومات الأساسية</h2>
+      <div class="sub">دي اللي بتظهر لزوار الموقع</div>
+      <input type="text" id="scriptTitle" maxlength="60" placeholder="عنوان السكربت" required>
+      <textarea id="scriptDescription" rows="3" maxlength="2000" placeholder="وصف السكربت" required></textarea>
+      <select id="category" required>
+        <option value="game">Game Scripts</option>
+        <option value="admin">Admin Scripts</option>
+        <option value="ai">AI &amp; NPCs</option>
+      </select>
+    </div>
+
+    <div class="card" id="hubCard" style="display:none">
+      <h2>النشر باسم</h2>
+      <div class="sub">اختار السكربت يتبع حسابك ولا مجموعة إنت عضو فيها. لو اخترت مجموعة هيظهر باسمك وتحته اسم المجموعة.</div>
+      <select id="publishAs"></select>
+    </div>
+
+    <div class="card">
+      <h2>كود السكربت</h2>
+      <div class="sub">أقصى حد 1000 سطر</div>
+      <div class="verified-note" id="verifiedNote">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        السكربت ده موثّق حاليًا. لو غيّرت الكود، علامة التوثيق هتتشال ويحتاج مراجعة تاني من الإدارة.
+      </div>
+      <textarea id="scriptCode" rows="12" spellcheck="false" required></textarea>
+      <div class="code-meta" id="codeMeta"></div>
+    </div>
+
+    <div class="card">
+      <h2>تفاصيل إضافية</h2>
+      <div class="sub">اختيارية</div>
+
+      <div class="toggle-row">
+        <button type="button" id="noKeyBtn" class="active"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> بدون مفتاح</button>
+        <button type="button" id="yesKeyBtn"><i class="fa-solid fa-key" aria-hidden="true"></i> يحتاج مفتاح</button>
+      </div>
+      <input type="text" id="scriptKey" maxlength="300" placeholder="اكتب المفتاح هنا..." style="display:none">
+
+      <div class="tag-row">
+        <input type="text" id="tagInput" maxlength="40" placeholder="اكتب تاج واضغط Enter">
+        <button type="button" class="ghost-btn" id="addTagBtn" style="padding:10px 20px">إضافة</button>
+      </div>
+      <div id="tagsPreview"></div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="saveBtn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ التعديلات</button>
+      <a class="ghost-btn" id="cancelBtn" href="index.html">إلغاء</a>
+    </div>
+  </form>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+  import { supabase } from "./supabase-config.js";
+  import { guardAgainstBanned } from "./auth-guard.js";
+
+  guardAgainstBanned(supabase);
+
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const scriptId = params.get('id');
+
+  let dbUser = null;
+  let scriptRow = null;
+  let originalCode = '';
+  let hasKey = false;
+  let scriptTags = [];
+  let originalHubId = null;   // المجموعة الحالية للسكربت (null = على حسابه)
+  let hubCardShown = false;
+
+  function toast(msg, kind) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'show ' + (kind || '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.className = ''; }, 3800);
+  }
+
+  function showNotice(icon, text, btnText, btnHref) {
+    $('loading').style.display = 'none';
+    $('formArea').classList.remove('show');
+    $('noticeIcon').className = 'fa-solid ' + icon;
+    $('noticeText').textContent = text;
+    $('noticeBtn').textContent = btnText || 'الرجوع للرئيسية';
+    $('noticeBtn').href = btnHref || 'index.html';
+    $('notice').classList.add('show');
+  }
+
+  const escP = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // ---------- المفتاح ----------
+  function setHasKey(v) {
+    hasKey = v;
+    $('yesKeyBtn').classList.toggle('active', v);
+    $('noKeyBtn').classList.toggle('active', !v);
+    $('scriptKey').style.display = v ? 'block' : 'none';
+  }
+  $('noKeyBtn').addEventListener('click', () => setHasKey(false));
+  $('yesKeyBtn').addEventListener('click', () => setHasKey(true));
+
+  // ---------- التاجات ----------
+  function renderTags() {
+    $('tagsPreview').innerHTML = scriptTags.map((t, i) =>
+      `<span class="tag-chip" data-i="${i}">#${escP(t)} <i class="fa-solid fa-xmark" aria-hidden="true"></i></span>`).join('');
+    $('tagsPreview').querySelectorAll('.tag-chip').forEach(el => {
+      el.addEventListener('click', () => { scriptTags.splice(parseInt(el.dataset.i, 10), 1); renderTags(); });
+    });
+  }
+  function addTag() {
+    const val = $('tagInput').value.trim().replace(/^#/, '');
+    if (val && !scriptTags.includes(val) && scriptTags.length < 8) { scriptTags.push(val); renderTags(); }
+    $('tagInput').value = '';
+    $('tagInput').focus();
+  }
+  $('addTagBtn').addEventListener('click', addTag);
+  $('tagInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } });
+
+  // ---------- عدّاد الأسطر ----------
+  function updateCodeMeta() {
+    const code = $('scriptCode').value;
+    const lines = code ? code.split(/\r?\n/).length : 0;
+    $('codeMeta').textContent = `${lines} سطر`;
+    $('codeMeta').style.color = lines > 1000 ? '#f87171' : '';
+    $('verifiedNote').classList.toggle('show', !!scriptRow?.is_verified && code.trim() !== originalCode.trim());
+  }
+  $('scriptCode').addEventListener('input', updateCodeMeta);
+
+  // ---------- النشر باسم (حسابي / مجموعة) ----------
+  async function loadHubChoice(row) {
+    originalHubId = row.hub_id || null;
+    let hubs = [];
+    try {
+      const { data: ms } = await supabase.from('hub_members').select('hub_id').eq('user_id', dbUser.id).eq('status', 'active');
+      const ids = new Set((ms || []).map(m => m.hub_id));
+      if (originalHubId) ids.add(originalHubId);
+      if (ids.size) {
+        const { data: hs } = await supabase.from('hubs').select('id, name, is_suspended').in('id', [...ids]);
+        hubs = hs || [];
+      }
+    } catch (e) { /* لو فشل التحميل نخفي الكارت ومنغيّرش حاجة */ }
+
+    const known = new Set(hubs.map(h => h.id));
+    if (!hubs.length && !originalHubId) return; // مفيش مجموعات خالص: مفيش اختيار
+
+    const sel = $('publishAs');
+    sel.innerHTML = '';
+    const add = (value, text, disabled) => {
+      const o = document.createElement('option');
+      o.value = value; o.textContent = text; o.disabled = !!disabled; // textContent: آمن من XSS
+      sel.appendChild(o);
+    };
+    add('me', 'حسابي الشخصي');
+    hubs.forEach(h => add(h.id, 'مجموعة: ' + h.name, h.is_suspended && h.id !== originalHubId));
+    if (originalHubId && !known.has(originalHubId)) add(originalHubId, 'المجموعة الحالية (غير متاحة)');
+    sel.value = originalHubId || 'me';
+    $('hubCard').style.display = '';
+    hubCardShown = true;
+  }
+
+  // ---------- تحميل ----------
+  async function init() {
+    if (!scriptId) { showNotice('fa-circle-question', 'مفيش سكربت محدد للتعديل.'); return; }
+    $('backLink').href = `script.html?id=${encodeURIComponent(scriptId)}`;
+    $('cancelBtn').href = `script.html?id=${encodeURIComponent(scriptId)}`;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { showNotice('fa-right-to-bracket', 'لازم تسجّل الدخول عشان تعدّل السكربت.', 'تسجيل الدخول', 'login.html'); return; }
+
+    const { data: me } = await supabase.from('users').select('*').eq('auth_uid', user.id).maybeSingle();
+    if (!me) { showNotice('fa-right-to-bracket', 'لازم تسجّل الدخول عشان تعدّل السكربت.', 'تسجيل الدخول', 'login.html'); return; }
+    dbUser = me;
+
+    const { data: row, error } = await supabase.from('scripts').select('*').eq('id', scriptId).maybeSingle();
+    if (error || !row) { showNotice('fa-ghost', 'السكربت ده مش موجود.'); return; }
+    if (row.uploader_id !== dbUser.id) {
+      showNotice('fa-lock', 'مينفعش تعدّل إلا السكربتات اللي إنت نشرتها.', 'فتح السكربت', `script.html?id=${encodeURIComponent(scriptId)}`);
+      return;
+    }
+    scriptRow = row;
+    originalCode = row.code || '';
+
+    $('scriptTitle').value = row.title || '';
+    $('scriptDescription').value = row.description || '';
+    const sel = $('category');
+    if (row.category && ![...sel.options].some(o => o.value === row.category)) {
+      const o = document.createElement('option');
+      o.value = row.category; o.textContent = row.category;
+      sel.appendChild(o);
+    }
+    sel.value = row.category || 'game';
+    $('scriptCode').value = originalCode;
+
+    const k = row.extra && row.extra.key ? String(row.extra.key) : '';
+    $('scriptKey').value = k;
+    setHasKey(!!row.has_key || !!k);
+
+    scriptTags = Array.isArray(row.tags) ? row.tags.filter(t => typeof t === 'string').slice(0, 8) : [];
+    renderTags();
+    updateCodeMeta();
+    await loadHubChoice(row);
+
+    $('loading').style.display = 'none';
+    $('formArea').classList.add('show');
+  }
+
+  // ---------- حفظ ----------
+  $('formArea').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!scriptRow || !dbUser) return;
+
+    const title = $('scriptTitle').value.trim();
+    const description = $('scriptDescription').value.trim();
+    const category = $('category').value;
+    const code = $('scriptCode').value.trim();
+    const key = $('scriptKey').value.trim();
+
+    if (!title || !description || !code || !category) { toast('كل الحقول الأساسية مطلوبة', 'err'); return; }
+    if (hasKey && !key) { toast('اكتب المفتاح أو اختار "بدون مفتاح"', 'err'); return; }
+
+    const codeChanged = code !== originalCode.trim();
+    if (codeChanged && scriptRow.is_verified) {
+      if (!confirm('تعديل الكود هيشيل علامة التوثيق من السكربت ويحتاج مراجعة تاني. تكمّل؟')) return;
+    }
+
+    // نحافظ على باقي حقول extra (الماب، pending_review...) ونغيّر المفتاح بس
+    const extra = { ...(scriptRow.extra || {}) };
+    if (hasKey && key) extra.key = key; else delete extra.key;
+
+    const update = {
+      title, description, category,
+      has_key: hasKey,
+      tags: scriptTags.length ? scriptTags : null,
+      extra: Object.keys(extra).length ? extra : null,
+    };
+    if (codeChanged) update.code = code;
+
+    // النشر باسم: نبعت hub_id بس لو اتغيّر (السيرفر بيتأكد إنك عضو نشط في المجموعة)
+    if (hubCardShown) {
+      const pick = $('publishAs').value;
+      const newHubId = pick === 'me' ? null : pick;
+      if (newHubId !== originalHubId) update.hub_id = newHubId;
+    }
+
+    const btn = $('saveBtn');
+    btn.disabled = true;
+    const label = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> جارٍ الحفظ...';
+
+    try {
+      const { data, error } = await supabase.from('scripts').update(update).eq('id', scriptId).eq('uploader_id', dbUser.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('مفيش صلاحية لتعديل السكربت ده');
+      // نمسح كاش صفحة السكربت عشان التعديل (والمجموعة) يظهر فورًا
+      try { ['_full', '_live'].forEach(k => sessionStorage.removeItem('scr2_' + scriptId + k)); sessionStorage.removeItem('sc_live'); } catch (e) {}
+      toast('اتحفظت التعديلات ✅', 'ok');
+      setTimeout(() => { location.href = `script.html?id=${encodeURIComponent(scriptId)}`; }, 900);
+    } catch (err) {
+      console.error(err);
+      toast(err && err.message ? err.message : 'حصل خطأ أثناء الحفظ، حاول تاني.', 'err');
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  });
+
+  init().catch(err => { console.error(err); showNotice('fa-triangle-exclamation', 'حصل خطأ أثناء التحميل، حاول تاني.'); });
+</script>
+</body>
+</html>

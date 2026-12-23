@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+<title>تسجيل الدخول أو إنشاء حساب | CCRAFT SPACE</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="تسجيل الدخول أو إنشاء حساب | CCRAFT SPACE">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+<style>
+    #googleLoginBtn {
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: bold;
+        font-size: 15px;
+        margin-top: 10px;
+        width: 100%;
+        transition: opacity 0.3s;
+    }
+    #googleLoginBtn:hover {
+        opacity: 0.9;
+    }
+    #googleLoginBtn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+    #msg {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        display: none;
+    }
+    .error-msg {
+        background-color: #ffebee;
+        color: #c62828;
+        display: block !important;
+    }
+    .login-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 12px;
+        line-height: 1.7;
+    }
+    .or-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0 8px;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+    .or-divider::before, .or-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.12);
+    }
+    .email-box input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        margin-top: 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.05);
+        color: inherit;
+        font-size: 15px;
+        direction: ltr;
+        text-align: left;
+    }
+    .email-box input:focus { outline: none; border-color: #7c3aed; }
+    #otpCode { letter-spacing: 8px; text-align: center; font-weight: bold; font-size: 20px; }
+    .email-box button {
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: #fff;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 15px;
+        margin-top: 10px;
+        width: 100%;
+    }
+    .email-box button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .email-box .link-btn {
+        background: none;
+        border: none;
+        color: #a78bfa;
+        font-size: 0.82rem;
+        font-weight: normal;
+        margin-top: 6px;
+        text-decoration: underline;
+    }
+    #otpStep { display: none; }
+    .ok-msg { background-color: #e8f5e9; color: #2e7d32; display: block !important; }
+    .captcha-wrap {
+        display: flex;
+        justify-content: center;
+        margin-top: 12px;
+        min-height: 78px;
+        direction: ltr;
+        overflow: hidden;
+    }
+</style>
+<script type="module" src="visit-tracker.js"></script>
+<script src="https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHcaptchaLoad" async defer></script>
+</head>
+<body>
+
+<div id="authContainer">
+    <h1>تسجيل الدخول إلى CCRAFT SPACE</h1>
+    <p>هذه الصفحة خاصة بحسابات موقع CCRAFT SPACE فقط</p>
+
+    <div id="mainForms">
+    <button id="googleLoginBtn">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#ffffff"/>
+            <path d="M2 17L12 22L22 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        الدخول بحساب Google
+    </button>
+
+    <div class="or-divider">أو بالإيميل</div>
+
+    <div class="email-box">
+        <div id="emailStep">
+            <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" inputmode="email" maxlength="254">
+            <button id="sendCodeBtn" type="button">ابعتلي كود التحقق</button>
+        </div>
+        <div id="otpStep">
+            <p class="login-hint" id="otpHint"></p>
+            <input type="text" id="otpCode" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+            <button id="verifyCodeBtn" type="button">تأكيد والدخول</button>
+            <button id="resendBtn" class="link-btn" type="button" disabled>إعادة إرسال الكود</button>
+            <button id="changeEmailBtn" class="link-btn" type="button">تغيير الإيميل</button>
+        </div>
+
+        <!-- التحقق البشري (hCaptcha): لازم يتحل قبل إرسال أو إعادة إرسال الكود -->
+        <div class="captcha-wrap" id="captchaBox"></div>
+
+        <div class="or-divider">أو بالباسورد</div>
+        <div id="pwStep">
+            <input type="email" id="pwEmail" placeholder="your@email.com" autocomplete="email" inputmode="email" maxlength="254">
+            <input type="password" id="pwInput" placeholder="الباسورد (8 حروف على الأقل)" autocomplete="current-password" minlength="8" maxlength="72">
+            <button id="pwLoginBtn" type="button">دخول بالباسورد</button>
+            <button id="pwSignupBtn" class="link-btn" type="button">معندكش حساب؟ إنشاء حساب بالباسورد</button>
+            <button id="pwForgotBtn" class="link-btn" type="button">نسيت الباسورد؟</button>
+        </div>
+    </div>
+
+    <p class="login-hint">
+        أول ما تسجّل دخول هتحتاج تختار اسم مستخدم فريد — حسابك ما يتفعّلش
+        على الموقع غير بعد اختيار الاسم.
+    </p>
+    </div>
+
+    <!-- تعيين باسورد جديد (بعد الضغط على رابط استعادة الباسورد من الإيميل) -->
+    <div id="recoveryStep" class="email-box" style="display:none">
+        <h2>اختار باسورد جديد</h2>
+        <input type="password" id="newPwInput" placeholder="الباسورد الجديد (8 حروف على الأقل)" autocomplete="new-password" minlength="8" maxlength="72">
+        <button id="newPwBtn" type="button">حفظ الباسورد</button>
+    </div>
+
+    <p id="msg"></p>
+    <button id="privacy" class="nav-button" onclick="location.href='privacy.html'">سياسة الخصوصية</button>
+    <button id="home" class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCountry } from "./visit-tracker.js";
+import { SUPABASE_URL, SUPABASE_KEY as SUPABASE_ANON_KEY } from "./supabase-keys.js";
+
+
+// ده المفتاح العام (Site Key) بتاع hCaptcha، مش الـ Secret. الـ Secret محطوط في Supabase بس.
+const HCAPTCHA_SITE_KEY = "790a58ce-2578-4e94-8822-5e1e9a92a25a";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let redirecting = false;
+
+const googleLoginBtn = document.getElementById("googleLoginBtn");
+const msg = document.getElementById("msg");
+const authContainer = document.getElementById("authContainer");
+
+function showMessage(text, isError = true) {
+    msg.textContent = text;
+    msg.className = isError ? "error-msg" : "";
+    msg.style.display = "block";
+}
+
+function isPlaceholderName(name) {
+    return !name || !name.trim() || /^c?craft\s*space\s*user/i.test(name.trim());
+}
+
+async function findExistingRow(user) {
+    let { data: row } = await supabase
+        .from("users")
+        .select("id, is_banned, username")
+        .eq("auth_uid", user.id)
+        .maybeSingle();
+    if (row) return row;
+
+    // ما نربطش حساب موجود بالإيميل غير لو الإيميل متأكَّد (حماية من تسجيل بالباسورد بإيميل شخص تاني)
+    if (user.email && user.email_confirmed_at) {
+        const { data: byEmail } = await supabase
+            .from("users")
+            .select("id, is_banned, username")
+            .eq("email", user.email)
+            .is("auth_uid", null)
+            .maybeSingle();
+
+        if (byEmail) {
+            await supabase.from("users").update({ auth_uid: user.id }).eq("id", byEmail.id);
+            return byEmail;
+        }
+    }
+
+    return null;
+}
+
+// وضع استعادة الباسورد: لو الصفحة اتفتحت من رابط الإيميل، منكمّلش دخول عادي
+let recoveryMode = /(?:^|[#&])type=recovery(?:&|$)/.test(location.hash);
+
+async function handleUser(user) {
+    if (recoveryMode) return;
+    if (!user) {
+        localStorage.removeItem("currentUser");
+        return;
+    }
+
+    try {
+        const row = await findExistingRow(user);
+
+        if (row?.is_banned === true) {
+            await supabase.auth.signOut();
+            localStorage.removeItem("currentUser");
+            showMessage("حسابك محظور من CCRAFT SPACE. لو ده خطأ، تواصل مع الإدارة.");
+            return;
+        }
+
+        if (!row || isPlaceholderName(row.username)) {
+            redirecting = true;
+            location.href = "profile.html";
+            return;
+        }
+
+        localStorage.setItem("currentUser", user.id);
+
+        // دولة الدخول: من /cdn-cgi/trace (كلاودفلير). لو مش معروفة (XX) منكتبش فوق دولة قديمة معروفة.
+        const loginCountry = await Promise.race([getCountry(), new Promise(r => setTimeout(() => r("XX"), 2500))]);
+        const loginUpdate = { last_login: new Date().toISOString() };
+        if (loginCountry && loginCountry !== "XX") loginUpdate.country = loginCountry;
+        await supabase.from("users").update(loginUpdate).eq("id", row.id);
+
+        showLoggedInView(row.username);
+    } catch (e) {
+        console.error(e);
+        showMessage("حصل خطأ أثناء تسجيل الدخول، جرب تاني.");
+    }
+}
+
+function showLoggedInView(username){
+    if (redirecting) return;
+    authContainer.innerHTML = `
+        <h2>مرحبا بك ${username}!</h2>
+        <button id="logoutBtn">تسجيل خروج</button>
+        <button onclick="location.href='index.html'">الصفحة الرئيسية</button>
+    `;
+    const logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.addEventListener("click", async ()=>{
+        try{
+            await supabase.auth.signOut();
+            window.location.reload();
+        }catch(e){
+            alert("حدث خطأ أثناء تسجيل الخروج");
+        }
+    });
+}
+
+function showRecoveryForm() {
+    recoveryMode = true;
+    document.getElementById("mainForms").style.display = "none";
+    document.getElementById("recoveryStep").style.display = "block";
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") { showRecoveryForm(); return; }
+    handleUser(session?.user ?? null);
+});
+
+supabase.auth.getSession().then(({ data: { session } }) => {
+    if (recoveryMode) { showRecoveryForm(); return; }
+    handleUser(session?.user ?? null);
+});
+
+// ===== الدخول بالإيميل + كود تحقق (OTP) =====
+const emailInput = document.getElementById("emailInput");
+const sendCodeBtn = document.getElementById("sendCodeBtn");
+const emailStep = document.getElementById("emailStep");
+const otpStep = document.getElementById("otpStep");
+const otpHint = document.getElementById("otpHint");
+const otpCode = document.getElementById("otpCode");
+const verifyCodeBtn = document.getElementById("verifyCodeBtn");
+const resendBtn = document.getElementById("resendBtn");
+const changeEmailBtn = document.getElementById("changeEmailBtn");
+const captchaBox = document.getElementById("captchaBox");
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const RESEND_SECONDS = 60;
+let pendingEmail = "";
+let resendTimer = null;
+
+// ===== hCaptcha =====
+let captchaWidgetId = null;
+
+function renderCaptcha() {
+    if (captchaWidgetId !== null || !window.hcaptcha) return;
+    try {
+        captchaWidgetId = window.hcaptcha.render(captchaBox, {
+            sitekey: HCAPTCHA_SITE_KEY,
+            theme: "dark"
+        });
+    } catch (e) {
+        console.error("hCaptcha render error:", e);
+    }
+}
+
+// السكربت الخارجي بينادي الدالة دي أول ما يخلص تحميل
+window.onHcaptchaLoad = renderCaptcha;
+// ولو اتحمل قبل ما الموديول ده يشتغل
+if (window.hcaptcha) renderCaptcha();
+
+function getCaptchaToken() {
+    if (!window.hcaptcha || captchaWidgetId === null) return "";
+    return window.hcaptcha.getResponse(captchaWidgetId) || "";
+}
+
+function resetCaptcha() {
+    // التوكن بيتستخدم مرة واحدة بس، فلازم يتصفّر بعد كل محاولة
+    if (window.hcaptcha && captchaWidgetId !== null) {
+        try { window.hcaptcha.reset(captchaWidgetId); } catch (e) {}
+    }
+}
+
+function showOk(text) {
+    msg.textContent = text;
+    msg.className = "ok-msg";
+    msg.style.display = "block";
+}
+
+function otpErrorText(error, stage = "verify") {
+    const code = error?.code || "";
+    const m = (error?.message || "").toLowerCase();
+    if (code === "captcha_failed" || m.includes("captcha")) {
+        return "فشل التحقق البشري. حدّث الصفحة أو حل الكابتشا تاني وجرب.";
+    }
+    if (code === "over_email_send_rate_limit" || m.includes("rate limit") || error?.status === 429) {
+        return "طلبات كتير في وقت قصير. استنى شوية وجرب تاني.";
+    }
+    if (stage === "send") {
+        if (code === "email_address_invalid" || m.includes("invalid")) return "الإيميل ده غير صالح.";
+        if (code === "signup_disabled") return "التسجيل بالإيميل غير متاح حالياً.";
+        return "تعذر إرسال الكود: " + (error?.message || code || "خطأ غير معروف");
+    }
+    if (code === "otp_expired" || m.includes("expired")) return "الكود انتهت صلاحيته. اطلب كود جديد.";
+    if (m.includes("invalid") || m.includes("token")) return "الكود غلط. اتأكد منه وجرب تاني.";
+    return "حصل خطأ: " + (error?.message || code || "غير معروف");
+}
+
+function startResendCountdown() {
+    clearInterval(resendTimer);
+    let left = RESEND_SECONDS;
+    resendBtn.disabled = true;
+    resendBtn.textContent = `إعادة إرسال الكود (${left})`;
+    resendTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+            clearInterval(resendTimer);
+            resendBtn.disabled = false;
+            resendBtn.textContent = "إعادة إرسال الكود";
+        } else {
+            resendBtn.textContent = `إعادة إرسال الكود (${left})`;
+        }
+    }, 1000);
+}
+
+async function sendCode(email) {
+    if (HCAPTCHA_SITE_KEY.startsWith("PUT_YOUR")) {
+        showMessage("لسه ما اتحطش Site Key الخاص بـ hCaptcha في الكود.");
+        return;
+    }
+
+    const captchaToken = getCaptchaToken();
+    if (!captchaToken) {
+        showMessage("أكمل التحقق البشري (الكابتشا) الأول.");
+        return;
+    }
+
+    sendCodeBtn.disabled = true;
+    resendBtn.disabled = true;
+    try {
+        const { error } = await supabase.auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: true, captchaToken }
+        });
+        if (error) throw error;
+        pendingEmail = email;
+        emailStep.style.display = "none";
+        otpStep.style.display = "block";
+        otpHint.textContent = `بعتنا كود تحقق على ${email} — شوف صندوق الوارد أو الـ Spam.`;
+        otpCode.value = "";
+        otpCode.focus();
+        startResendCountdown();
+        showOk("اتبعت الكود على الإيميل.");
+    } catch (error) {
+        console.error("OTP send error:", error);
+        showMessage(otpErrorText(error, "send"));
+        // لو في خطأ والعدّاد مش شغال، رجّع زرار الإعادة يشتغل
+        if (otpStep.style.display === "block" && !resendTimer) resendBtn.disabled = false;
+    } finally {
+        sendCodeBtn.disabled = false;
+        resetCaptcha();
+    }
+}
+
+sendCodeBtn.addEventListener("click", () => {
+    const email = emailInput.value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) {
+        showMessage("اكتب إيميل صحيح.");
+        return;
+    }
+    sendCode(email);
+});
+
+emailInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendCodeBtn.click();
+});
+
+resendBtn.addEventListener("click", () => {
+    if (pendingEmail && !resendBtn.disabled) sendCode(pendingEmail);
+});
+
+changeEmailBtn.addEventListener("click", () => {
+    clearInterval(resendTimer);
+    pendingEmail = "";
+    otpStep.style.display = "none";
+    emailStep.style.display = "block";
+    msg.style.display = "none";
+    resetCaptcha();
+    emailInput.focus();
+});
+
+async function verifyCode() {
+    const token = otpCode.value.replace(/\s/g, "");
+    if (!/^\d{6,8}$/.test(token)) {
+        showMessage("اكتب الكود الرقمي اللي وصلك على الإيميل.");
+        return;
+    }
+    verifyCodeBtn.disabled = true;
+    try {
+        const { error } = await supabase.auth.verifyOtp({
+            email: pendingEmail,
+            token,
+            type: "email"
+        });
+        if (error) throw error;
+        // onAuthStateChange بيكمل: ban check ← اختيار الاسم في profile.html ← تسجيل الدخول
+    } catch (error) {
+        console.error("OTP verify error:", error);
+        showMessage(otpErrorText(error, "verify"));
+    } finally {
+        verifyCodeBtn.disabled = false;
+    }
+}
+
+verifyCodeBtn.addEventListener("click", verifyCode);
+otpCode.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") verifyCode();
+});
+
+// ===== الدخول بالإيميل + باسورد (Supabase Auth) =====
+const pwEmail = document.getElementById("pwEmail");
+const pwInput = document.getElementById("pwInput");
+const pwLoginBtn = document.getElementById("pwLoginBtn");
+const pwSignupBtn = document.getElementById("pwSignupBtn");
+const pwForgotBtn = document.getElementById("pwForgotBtn");
+const newPwInput = document.getElementById("newPwInput");
+const newPwBtn = document.getElementById("newPwBtn");
+
+const PW_MIN = 8, PW_MAX = 72; // 72 = حد bcrypt اللي Supabase بيستخدمه
+
+function pwErrorText(error) {
+    const code = error?.code || "";
+    const m = (error?.message || "").toLowerCase();
+    if (code === "captcha_failed" || m.includes("captcha")) return "فشل التحقق البشري. حل الكابتشا تاني وجرب.";
+    if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || error?.status === 429) {
+        return "طلبات كتير في وقت قصير. استنى شوية وجرب تاني.";
+    }
+    if (code === "invalid_credentials" || m.includes("invalid login")) return "الإيميل أو الباسورد غلط.";
+    if (code === "email_not_confirmed" || m.includes("not confirmed")) return "أكّد الإيميل الأول من الرسالة اللي وصلتلك.";
+    if (code === "weak_password" || m.includes("password")) return "الباسورد ضعيف أو غير مقبول. استخدم 8 حروف على الأقل وخلّيه صعب.";
+    if (code === "signup_disabled") return "إنشاء حسابات جديدة غير متاح حالياً.";
+    if (code === "same_password") return "اختار باسورد مختلف عن القديم.";
+    return "حصل خطأ: " + (error?.message || code || "غير معروف");
+}
+
+function readPwForm(needPassword = true) {
+    const email = pwEmail.value.trim().toLowerCase();
+    const password = pwInput.value;
+    if (!EMAIL_RE.test(email)) { showMessage("اكتب إيميل صحيح."); return null; }
+    if (needPassword && (password.length < PW_MIN || password.length > PW_MAX)) {
+        showMessage(`الباسورد لازم يكون من ${PW_MIN} لـ ${PW_MAX} حرف.`);
+        return null;
+    }
+    const captchaToken = getCaptchaToken();
+    if (!captchaToken) { showMessage("أكمل التحقق البشري (الكابتشا) الأول."); return null; }
+    return { email, password, captchaToken };
+}
+
+pwLoginBtn.addEventListener("click", async () => {
+    const f = readPwForm();
+    if (!f) return;
+    pwLoginBtn.disabled = true;
+    try {
+        const { error } = await supabase.auth.signInWithPassword({
+            email: f.email, password: f.password, options: { captchaToken: f.captchaToken }
+        });
+        if (error) throw error;
+        // onAuthStateChange بيكمل: ban check ← اختيار الاسم ← تسجيل الدخول
+    } catch (error) {
+        console.error("Password login error:", error);
+        showMessage(pwErrorText(error));
+    } finally {
+        pwLoginBtn.disabled = false;
+        resetCaptcha();
+    }
+});
+
+pwSignupBtn.addEventListener("click", async () => {
+    const f = readPwForm();
+    if (!f) return;
+    pwSignupBtn.disabled = true;
+    try {
+        const { data, error } = await supabase.auth.signUp({
+            email: f.email,
+            password: f.password,
+            options: { captchaToken: f.captchaToken, emailRedirectTo: location.origin + "/login.html" }
+        });
+        if (error) throw error;
+        if (data?.session) return; // التأكيد مش مطلوب: onAuthStateChange هيكمل
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            showMessage("الإيميل ده مسجّل قبل كده. سجّل دخول، أو اضغط «نسيت الباسورد؟».");
+            return;
+        }
+        showOk(`بعتنا رسالة تأكيد على ${f.email} — اضغط على الرابط اللي فيها وبعدين سجّل دخول.`);
+    } catch (error) {
+        console.error("Password signup error:", error);
+        showMessage(pwErrorText(error));
+    } finally {
+        pwSignupBtn.disabled = false;
+        resetCaptcha();
+    }
+});
+
+pwForgotBtn.addEventListener("click", async () => {
+    const f = readPwForm(false);
+    if (!f) return;
+    pwForgotBtn.disabled = true;
+    try {
+        const { error } = await supabase.auth.resetPasswordForEmail(f.email, {
+            redirectTo: location.origin + "/login.html",
+            captchaToken: f.captchaToken
+        });
+        if (error) throw error;
+        showOk("لو الإيميل ده مسجّل، هيوصلك رابط لاختيار باسورد جديد.");
+    } catch (error) {
+        console.error("Password reset error:", error);
+        showMessage(pwErrorText(error));
+    } finally {
+        pwForgotBtn.disabled = false;
+        resetCaptcha();
+    }
+});
+
+pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") pwLoginBtn.click(); });
+
+async function saveNewPassword() {
+    const password = newPwInput.value;
+    if (password.length < PW_MIN || password.length > PW_MAX) {
+        showMessage(`الباسورد لازم يكون من ${PW_MIN} لـ ${PW_MAX} حرف.`);
+        return;
+    }
+    newPwBtn.disabled = true;
+    try {
+        const { data, error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        recoveryMode = false;
+        history.replaceState(null, "", location.pathname);
+        document.getElementById("recoveryStep").style.display = "none";
+        document.getElementById("mainForms").style.display = "";
+        showOk("اتغيّر الباسورد.");
+        handleUser(data?.user ?? null);
+    } catch (error) {
+        console.error("Update password error:", error);
+        showMessage(pwErrorText(error));
+    } finally {
+        newPwBtn.disabled = false;
+    }
+}
+
+newPwBtn.addEventListener("click", saveNewPassword);
+newPwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") saveNewPassword(); });
+
+googleLoginBtn.addEventListener("click", async () => {
+    try {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+                redirectTo: window.location.href
+            }
+        });
+        if (error) throw error;
+    } catch (error) {
+        console.error("Google Login Error:", error);
+        showMessage("فشل تسجيل الدخول عبر جوجل: " + error.message);
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root {
+    --sb-w: 258px;
+    --topbar-h: 56px;
+    --s0: #07080f;
+    --s1: #0d0f1e;
+    --s2: #111422;
+    --s3: #161929;
+    --bg: rgba(13,15,30,0.95);
+    --border: rgba(255,255,255,0.06);
+    --glow: rgba(139,92,246,0.18);
+    --accent: #8b5cf6;
+    --cyan: #a855f7;
+    --hi: #f0f0ff;
+    --mid: #7878a0;
+    --lo: #3e3e58;
+    --red: #f87171;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --tr: all 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Tajawal',sans-serif;background:var(--s0);color:var(--hi);min-height:100vh;overflow-x:hidden;}
+
+/* ═══ LOGIN ═══ */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 60% 60% at 30% 20%,rgba(139,92,246,0.1) 0%,transparent 70%),
+  radial-gradient(ellipse 50% 50% at 80% 80%,rgba(168,85,247,0.05) 0%,transparent 70%),var(--s0);padding:20px;}
+.login-box{background:rgba(13,15,30,0.92);border:1px solid var(--glow);border-radius:22px;
+  padding:44px 38px;width:100%;max-width:400px;text-align:center;
+  backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.05);
+  animation:loginIn 0.5s cubic-bezier(0.22,1,0.36,1) both;position:relative;overflow:hidden;}
+@keyframes loginIn{from{opacity:0;transform:translateY(20px) scale(0.97)}to{opacity:1;transform:none}}
+.login-box::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,0.6),transparent);}
+.login-box .lk{font-size:2.8rem;margin-bottom:12px;display:block;filter:drop-shadow(0 0 14px rgba(139,92,246,0.5));}
+.login-box h1{font-size:1.65rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.login-box p{color:var(--mid);font-size:0.83rem;margin-bottom:24px;}
+.login-box input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;color:var(--hi);font-family:'Tajawal',sans-serif;font-size:0.9rem;outline:none;
+  direction:rtl;transition:var(--tr);margin-bottom:9px;}
+.login-box input:focus{border-color:rgba(139,92,246,0.45);box-shadow:0 0 0 3px rgba(139,92,246,0.08);}
+.login-box input::placeholder{color:var(--lo);}
+#loginBtn{width:100%;margin-top:4px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;
+  border:none;border-radius:12px;padding:13px;font-size:0.92rem;font-weight:800;
+  font-family:'Tajawal',sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(124,58,237,0.4);transition:var(--tr);}
+#loginBtn:hover{box-shadow:0 12px 30px rgba(124,58,237,0.55);transform:translateY(-1px);}
+#loginError{color:var(--red);font-size:0.8rem;margin-top:10px;min-height:18px;}
+
+.login-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--lo);font-size:0.72rem;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+#googleLoginBtn{width:100%;background:rgba(255,255,255,0.04);color:var(--hi);
+  border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.88rem;font-weight:700;
+  font-family:'Tajawal',sans-serif;cursor:pointer;transition:var(--tr);
+  display:flex;align-items:center;justify-content:center;gap:10px;}
+#googleLoginBtn:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.16);transform:translateY(-1px);}
+#googleLoginBtn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* ═══ LAYOUT ═══ */
+#adminPanel{display:none;}
+.admin-layout{display:flex;min-height:100vh;}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{width:var(--sb-w);background:var(--s1);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;
+  z-index:50;overflow-y:auto;overflow-x:hidden;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--glow);border-radius:2px;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:11px;position:relative;}
+.sb-logo::after{content:'';position:absolute;bottom:0;left:18%;right:18%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,0.4),transparent);}
+.logo-icon{width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,#7c3aed,#9333ea);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+  box-shadow:0 4px 14px rgba(124,58,237,0.4);}
+.sb-logo-txt h2{font-size:0.85rem;font-weight:900;color:var(--hi);letter-spacing:0.5px;}
+.sb-logo-txt p{font-size:0.62rem;color:var(--lo);margin-top:1px;}
+.sb-nav{flex:1;padding:8px 9px;display:flex;flex-direction:column;gap:1px;}
+.nav-sec{font-size:0.56rem;font-weight:900;color:var(--lo);text-transform:uppercase;letter-spacing:2px;padding:10px 9px 4px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;
+  cursor:pointer;color:var(--mid);font-weight:700;font-size:0.84rem;
+  border:1px solid transparent;background:none;width:100%;text-align:right;
+  font-family:'Tajawal',sans-serif;margin:0;transition:var(--tr);position:relative;}
+.nav-item:hover{background:rgba(139,92,246,0.07);color:var(--hi);transform:none;filter:none;}
+.nav-item.active{background:linear-gradient(135deg,rgba(124,58,237,0.18),rgba(168,85,247,0.05));
+  color:#a78bfa;border-color:rgba(139,92,246,0.22);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:20%;bottom:20%;
+  width:3px;background:linear-gradient(to bottom,#8b5cf6,#a855f7);border-radius:2px 0 0 2px;}
+.nav-icon{font-size:0.9rem;flex-shrink:0;width:17px;text-align:center;}
+.nav-badge{margin-right:auto;background:#7c3aed;color:white;font-size:0.57rem;
+  font-weight:900;padding:2px 6px;border-radius:50px;min-width:17px;text-align:center;line-height:1.4;}
+.nav-badge.red{background:var(--red);}
+.sb-footer{padding:10px 9px;border-top:1px solid var(--border);}
+.admin-user-mini{display:flex;align-items:center;gap:9px;background:rgba(139,92,246,0.07);
+  border:1px solid rgba(139,92,246,0.14);border-radius:11px;padding:9px 11px;margin-bottom:7px;}
+.admin-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#9333ea);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.8rem;color:white;flex-shrink:0;}
+#adminLogoutBtn{width:100%;background:rgba(248,113,113,0.07);color:var(--red);
+  border:1px solid rgba(248,113,113,0.16);border-radius:9px;padding:8px;
+  font-size:0.8rem;font-weight:800;margin:0;font-family:'Tajawal',sans-serif;cursor:pointer;transition:var(--tr);}
+#adminLogoutBtn:hover{background:var(--red);color:white;transform:none;filter:none;}
+
+/* ═══ MAIN ═══ */
+.admin-main{flex:1;margin-right:var(--sb-w);max-width:calc(100vw - var(--sb-w));display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);
+  background:rgba(7,8,15,0.88);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);display:flex;align-items:center;padding:0 26px;gap:14px;flex-shrink:0;}
+.sb-toggle-btn{display:none;background:none;border:none;color:var(--hi);font-size:1.3rem;cursor:pointer;padding:4px;margin:0;}
+#pageTitle{font-size:1.05rem;font-weight:900;flex:1;}
+.topbar-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);border-radius:50px;padding:5px 12px 5px 5px;}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:45;}
+.sidebar-backdrop.show{display:block;}
+
+.main-content{padding:22px 26px 60px;flex:1;}
+.section{display:none;animation:secIn 0.35s ease both;}
+.section.active{display:block;}
+@keyframes secIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ═══ STATS ═══ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px;}
+.stat-box{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;
+  text-align:center;transition:var(--tr);}
+.stat-box:hover{border-color:rgba(139,92,246,0.25);transform:translateY(-2px);}
+.s-icon{font-size:1.3rem;display:block;margin-bottom:6px;}
+.s-num{font-size:1.6rem;font-weight:900;display:block;background:linear-gradient(135deg,#a78bfa,#a855f7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.s-label{font-size:0.68rem;color:var(--lo);font-weight:700;margin-top:2px;}
+
+/* ═══ PANEL CARD ═══ */
+.panel-card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;}
+.pc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.pc-title{font-size:0.88rem;font-weight:900;color:var(--hi);}
+
+/* ═══ SEARCH ═══ */
+.search-bar{margin-bottom:12px;}
+.search-bar input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:11px 16px;color:var(--hi);font-family:'Tajawal',sans-serif;font-size:0.86rem;outline:none;
+  direction:rtl;transition:var(--tr);}
+.search-bar input:focus{border-color:rgba(139,92,246,0.35);}
+
+/* ═══ TABLE ═══ */
+.table-wrap{overflow-x:auto;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{text-align:right;padding:11px 14px;font-size:0.68rem;font-weight:800;color:var(--lo);
+  text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.data-table td{padding:11px 14px;font-size:0.82rem;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(139,92,246,0.02);}
+.t-title{font-weight:800;color:var(--hi);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.t-cat{background:rgba(139,92,246,0.1);color:#a78bfa;padding:2px 9px;border-radius:50px;font-size:0.68rem;font-weight:800;}
+.t-icon{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--s3);}
+.t-actions{display:flex;gap:4px;flex-wrap:wrap;}
+.t-btn{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;
+  padding:5px 10px;font-size:0.72rem;font-weight:700;color:var(--mid);cursor:pointer;
+  font-family:'Tajawal',sans-serif;margin:0;transition:var(--tr);white-space:nowrap;}
+.t-btn:hover{border-color:rgba(139,92,246,0.3);color:var(--hi);transform:none;filter:none;}
+.t-btn.del:hover{border-color:rgba(248,113,113,0.4);color:var(--red);}
+.t-btn.edit:hover{border-color:rgba(192,132,252,0.4);color:#c084fc;}
+.t-btn.ban:hover,.t-btn.unban:hover{border-color:rgba(74,222,128,0.4);color:var(--green);}
+.empty-row td{text-align:center;color:var(--lo);padding:30px !important;}
+.status-pill{padding:3px 10px;border-radius:50px;font-size:0.68rem;font-weight:800;}
+.status-pill.on{background:rgba(74,222,128,0.1);color:var(--green);}
+.status-pill.off{background:rgba(248,113,113,0.1);color:var(--red);}
+.banned-badge{background:rgba(248,113,113,0.1);color:var(--red);padding:2px 9px;border-radius:50px;font-size:0.68rem;font-weight:800;}
+
+/* ═══ FIELD GROUP ═══ */
+.field-group{margin-bottom:12px;}
+.field-label{display:block;font-size:0.72rem;font-weight:800;color:var(--lo);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.field-group input,.field-group textarea,.field-group select{
+  width:100%;background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:10px;
+  padding:10px 13px;color:var(--hi);font-family:'Tajawal',sans-serif;font-size:0.86rem;outline:none;
+  direction:rtl;transition:var(--tr);}
+.field-group input:focus,.field-group textarea:focus,.field-group select:focus{border-color:rgba(139,92,246,0.35);}
+.field-group textarea{resize:vertical;min-height:90px;}
+.field-group select option{background:#1a1a2e;}
+.code-field{font-family:'Fira Code',monospace !important;direction:ltr !important;text-align:left !important;font-size:0.8rem !important;min-height:180px;}
+.char-counter{color:var(--lo);font-weight:700;}
+.char-counter.warn{color:var(--yellow);}
+
+/* ═══ PUBLISH LAYOUT ═══ */
+.publish-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start;}
+.map-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;}
+.map-mini-btn{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:9px;
+  padding:8px 6px;text-align:center;font-size:0.7rem;font-weight:700;color:var(--mid);cursor:pointer;
+  transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:3px;}
+.map-mini-btn:hover{border-color:rgba(139,92,246,0.3);}
+.map-mini-btn.selected{background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.4);color:#a78bfa;}
+.mi-icon{font-size:1.05rem;}
+.img-upload-zone{border:2px dashed var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;
+  transition:var(--tr);position:relative;overflow:hidden;}
+.img-upload-zone:hover{border-color:rgba(139,92,246,0.35);}
+.img-upload-zone.has-img{border-style:solid;padding:0;}
+.img-upload-zone img{width:100%;max-height:180px;object-fit:cover;display:none;border-radius:12px;}
+.img-upload-zone.has-img img{display:block;}
+.img-upload-zone.has-img .img-ph{display:none;}
+.ip-icon{font-size:1.8rem;display:block;margin-bottom:6px;}
+.ip-text{font-size:0.78rem;color:var(--mid);font-weight:700;}
+.ip-limit{font-size:0.65rem;color:var(--lo);margin-top:4px;}
+.preview-card{background:rgba(139,92,246,0.04);}
+.preview-title{font-weight:900;color:var(--hi);font-size:0.9rem;margin-bottom:6px;}
+.preview-meta{font-size:0.75rem;color:var(--mid);}
+.pub-submit-btn{width:100%;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:none;
+  border-radius:12px;padding:13px;font-size:0.9rem;font-weight:900;cursor:pointer;
+  font-family:'Tajawal',sans-serif;box-shadow:0 8px 20px rgba(124,58,237,0.35);transition:var(--tr);}
+.pub-submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124,58,237,0.5);filter:none;}
+.pub-submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* ═══ CONTROL CARDS ═══ */
+.control-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:14px;}
+.control-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.control-card h4{font-size:0.8rem;font-weight:900;color:var(--hi);margin-bottom:10px;}
+.ctrl-row{display:flex;gap:6px;margin-bottom:6px;}
+.ctrl-row input,.ctrl-row select{flex:1;background:rgba(0,0,0,0.25);border:1px solid var(--border);
+  border-radius:9px;padding:9px 11px;color:var(--hi);font-family:'Tajawal',sans-serif;font-size:0.82rem;
+  outline:none;direction:rtl;min-width:0;}
+.ctrl-btn{border:none;border-radius:9px;padding:9px 16px;font-size:0.78rem;font-weight:800;cursor:pointer;
+  font-family:'Tajawal',sans-serif;margin:0;white-space:nowrap;transition:var(--tr);}
+.ctrl-btn.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1400;}
+.ctrl-btn.red{background:linear-gradient(135deg,#ef4444,#b91c1c);color:white;}
+.ctrl-btn.purple{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;}
+.ctrl-btn:hover{transform:translateY(-1px);filter:brightness(1.08);}
+
+/* ═══ SETTINGS ═══ */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.setting-item{background:var(--s2);border:1px solid var(--border);border-radius:13px;
+  padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:var(--tr);}
+.setting-item:hover{border-color:rgba(139,92,246,0.18);}
+.si-label{font-size:0.86rem;font-weight:800;color:var(--hi);margin-bottom:2px;}
+.si-desc{font-size:0.68rem;color:var(--lo);}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#1a1a2e;border-radius:50px;cursor:pointer;transition:0.25s;border:1px solid rgba(255,255,255,0.06);}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:2px;bottom:2px;background:#3a3a52;border-radius:50%;transition:0.25s;}
+.toggle input:checked + .toggle-slider{background:rgba(124,58,237,0.28);border-color:rgba(124,58,237,0.45);}
+.toggle input:checked + .toggle-slider::before{background:#a78bfa;transform:translateX(20px);}
+
+/* ═══ CHAT ═══ */
+#chatContainer{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;margin-bottom:4px;}
+#chatContainer::-webkit-scrollbar{width:3px;}
+#chatContainer::-webkit-scrollbar-thumb{background:var(--glow);border-radius:2px;}
+.chat-msg{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:11px;
+  padding:9px 11px;display:flex;align-items:flex-start;gap:8px;
+  transition:var(--tr);animation:secIn 0.3s ease both;}
+.chat-msg:hover{border-color:rgba(139,92,246,0.16);}
+.msg-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#9333ea);
+  display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:900;color:white;flex-shrink:0;}
+.msg-body{flex:1;min-width:0;}
+.msg-user{font-size:0.72rem;font-weight:800;color:#a78bfa;margin-bottom:2px;}
+.msg-text{font-size:0.83rem;color:var(--hi);line-height:1.5;word-break:break-word;}
+.msg-time{font-size:0.6rem;color:var(--lo);margin-top:2px;}
+.msg-actions{display:flex;gap:3px;flex-shrink:0;}
+
+/* ═══ ANNOUNCE ═══ */
+.ann-item{background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.16);
+  border-radius:11px;padding:11px 15px;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:9px;margin-bottom:7px;animation:secIn 0.3s ease both;}
+.ann-item p{color:var(--hi);font-size:0.85rem;margin:0;flex:1;}
+.ann-time{color:var(--lo);font-size:0.62rem;white-space:nowrap;font-family:'Fira Code',monospace;}
+
+/* ═══ REPORTS ═══ */
+.reports-filter{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap;}
+.rf-tab{padding:5px 13px;border-radius:50px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);color:var(--lo);font-size:0.73rem;font-weight:800;
+  cursor:pointer;font-family:'Tajawal',sans-serif;margin:0;transition:var(--tr);}
+.rf-tab:hover{border-color:rgba(139,92,246,0.22);color:var(--mid);transform:none;filter:none;}
+.rf-tab.active{background:rgba(139,92,246,0.1);color:#a78bfa;border-color:rgba(139,92,246,0.28);}
+.report-item{background:var(--s2);border:1px solid var(--border);border-radius:13px;
+  padding:15px;margin-bottom:9px;animation:secIn 0.3s ease both;transition:var(--tr);position:relative;}
+.report-item:hover{border-color:rgba(139,92,246,0.18);}
+.report-item.status-pending{border-right:3px solid var(--red);}
+.report-item.status-reviewed{border-right:3px solid var(--yellow);}
+.report-item.status-resolved{border-right:3px solid var(--green);}
+.ri-header{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px;flex-wrap:wrap;}
+.ri-reason{background:rgba(248,113,113,0.09);color:var(--red);border:1px solid rgba(248,113,113,0.18);
+  border-radius:50px;padding:2px 9px;font-size:0.65rem;font-weight:800;white-space:nowrap;}
+.ri-script{font-size:0.86rem;font-weight:800;color:var(--hi);flex:1;}
+.ri-meta{font-size:0.68rem;color:var(--lo);margin-bottom:9px;font-family:'Fira Code',monospace;}
+.ri-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:50px;font-size:0.62rem;font-weight:800;}
+.ri-status.pending{background:rgba(248,113,113,0.08);color:var(--red);}
+.ri-status.reviewed{background:rgba(251,191,36,0.08);color:var(--yellow);}
+.ri-status.resolved{background:rgba(74,222,128,0.08);color:var(--green);}
+.ri-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;}
+.ri-details{display:none;background:rgba(0,0,0,0.22);border:1px solid var(--border);
+  border-radius:8px;padding:9px 12px;font-size:0.8rem;color:var(--mid);margin-bottom:9px;line-height:1.6;}
+.ri-details.show{display:block;}
+.reply-box{display:none;margin-top:9px;background:rgba(139,92,246,0.05);
+  border:1px solid rgba(139,92,246,0.16);border-radius:9px;padding:11px;}
+.reply-box.show{display:block;}
+.reply-box textarea{width:100%;min-height:65px;background:rgba(0,0,0,0.28);
+  border:1px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--hi);
+  font-family:'Tajawal',sans-serif;font-size:0.84rem;resize:vertical;outline:none;
+  direction:rtl;margin-bottom:7px;}
+.reply-box textarea:focus{border-color:rgba(139,92,246,0.32);}
+.ri-existing-reply{background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.16);
+  border-radius:8px;padding:8px 12px;font-size:0.8rem;color:var(--mid);margin-top:7px;line-height:1.6;}
+.ri-existing-reply strong{color:var(--green);display:block;margin-bottom:2px;}
+
+/* ═══ BAN LIST ═══ */
+.ban-reason-cell{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mid);font-size:0.78rem;}
+.ban-expiry{font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:50px;white-space:nowrap;}
+.ban-expiry.perm{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.18);}
+.ban-expiry.temp{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.22);}
+.ban-expiry.expired{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.18);}
+.ban-count-pill{background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.18);
+  border-radius:50px;padding:2px 9px;font-size:0.68rem;font-weight:800;white-space:nowrap;}
+.link-warn{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:var(--red);
+  border-radius:9px;padding:8px 11px;font-size:0.72rem;line-height:1.6;margin-bottom:12px;}
+.ban-history-item{border-bottom:1px solid var(--border);padding:9px 0;font-size:0.8rem;color:var(--mid);}
+.ban-history-item:last-child{border-bottom:none;}
+.ban-history-item b{color:var(--hi);}
+.email-block-row{display:flex;gap:7px;margin-bottom:12px;}
+.email-block-row input{flex:1;}
+
+/* ═══ LOG ═══ */
+.log-entry{display:flex;align-items:center;gap:9px;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.025);font-size:0.8rem;}
+.log-entry:last-child{border-bottom:none;}
+.le-icon{font-size:0.9rem;flex-shrink:0;width:22px;text-align:center;}
+.le-text{flex:1;color:var(--mid);}
+.le-time{font-size:0.6rem;color:var(--lo);font-family:'Fira Code',monospace;white-space:nowrap;}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(12px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:18px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--s2);border:1px solid rgba(139,92,246,0.28);border-radius:18px;
+  padding:24px;width:100%;max-width:500px;animation:secIn 0.3s ease both;
+  position:relative;overflow:hidden;}
+.modal-box::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,0.5),transparent);}
+.modal-box h3{font-size:0.95rem;font-weight:900;margin-bottom:16px;color:var(--hi);}
+.modal-actions{display:flex;gap:8px;margin-top:10px;}
+#saveEditBtn{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:none;
+  border-radius:11px;padding:10px 22px;margin:0;cursor:pointer;font-family:'Tajawal',sans-serif;
+  font-weight:800;box-shadow:0 5px 16px rgba(124,58,237,0.3);transition:var(--tr);}
+#saveEditBtn:hover{box-shadow:0 8px 22px rgba(124,58,237,0.45);}
+#cancelEditBtn{background:rgba(255,255,255,0.04);color:var(--mid);border:1px solid var(--border);
+  border-radius:11px;padding:10px 16px;margin:0;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:800;}
+
+/* ═══ TOAST ═══ */
+.admin-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(55px);
+  background:var(--s2);border:1px solid var(--glow);border-radius:50px;
+  padding:9px 20px;font-size:0.8rem;font-weight:800;color:var(--hi);
+  z-index:999;transition:transform 0.32s cubic-bezier(0.175,0.885,0.32,1.275);
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);pointer-events:none;white-space:nowrap;}
+.admin-toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ═══ PRIMARY BUTTON ═══ */
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:none;
+  border-radius:11px;padding:11px 22px;font-family:'Tajawal',sans-serif;font-weight:800;
+  font-size:0.88rem;cursor:pointer;box-shadow:0 6px 18px rgba(124,58,237,0.32);transition:var(--tr);}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(124,58,237,0.48);transform:translateY(-1px);}
+
+/* ═══ SAFETY ═══ */
+.safety-hint { font-size: 0.78rem; color: var(--lo); margin-bottom: 14px; line-height: 1.7; }
+.safety-danger-note { font-size: 0.68rem; color: var(--red); margin-top: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+
+/* ═══ ANALYTICS / API USAGE ═══ */
+.s-sub{display:block;font-size:0.62rem;color:var(--mid);margin-top:4px;line-height:1.5;}
+.an-up{color:var(--green);font-weight:800;} .an-down{color:var(--red);font-weight:800;}
+.an-title{font-size:0.92rem;font-weight:900;margin:20px 0 10px;color:var(--hi);}
+.an-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.an-periods,.an-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.an-pill{background:var(--s2);border:1px solid var(--border);color:var(--mid);border-radius:999px;padding:6px 13px;font-family:'Tajawal',sans-serif;font-size:0.74rem;font-weight:800;cursor:pointer;transition:var(--tr);}
+.an-pill:hover{color:var(--hi);border-color:rgba(139,92,246,0.35);} .an-pill.on{background:rgba(139,92,246,0.18);color:#c4b5fd;border-color:rgba(139,92,246,0.5);}
+.an-auto{font-size:0.72rem;color:var(--mid);display:flex;align-items:center;gap:5px;cursor:pointer;} .an-auto input{accent-color:var(--accent);}
+.an-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px;}
+.an-grid .an-card{margin-bottom:0;} .an-wide{grid-column:1/-1;}
+.an-card-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:12px;}
+.an-card-h h3{font-size:0.86rem;font-weight:900;} .an-card-h small{font-size:0.64rem;color:var(--lo);}
+.an-chart-wrap{position:relative;direction:ltr;} .an-svg{width:100%;height:auto;display:block;overflow:visible;}
+.an-ax{fill:var(--mid);font-size:9px;font-family:'Tajawal',sans-serif;}
+.an-guide{position:absolute;top:10px;bottom:26px;width:1px;background:rgba(255,255,255,0.18);display:none;pointer-events:none;}
+.an-tt{position:absolute;top:0;display:none;pointer-events:none;background:#1b1e33;border:1px solid rgba(139,92,246,0.4);border-radius:10px;padding:7px 10px;font-size:0.7rem;white-space:nowrap;z-index:5;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.an-tt b{display:block;margin-bottom:3px;color:var(--hi);} .an-tt i,.an-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:5px;}
+.an-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:0.68rem;color:var(--mid);margin-bottom:6px;}
+.an-hbars{display:flex;flex-direction:column;gap:7px;}
+.an-hrow{display:grid;grid-template-columns:minmax(70px,32%) 1fr auto;align-items:center;gap:8px;font-size:0.74rem;}
+.an-hlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hi);}
+.an-htrack{height:8px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;} .an-hfill{height:100%;border-radius:99px;}
+.an-hval{font-weight:800;color:var(--hi);white-space:nowrap;} .an-hval small{font-weight:500;color:var(--mid);font-size:0.62rem;}
+.an-sub{font-size:0.7rem;font-weight:800;color:var(--mid);margin:14px 0 8px;}
+.an-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .an-mini div{background:rgba(255,255,255,0.03);border-radius:10px;padding:9px;text-align:center;}
+.an-mini b{display:block;font-size:1.05rem;font-weight:900;color:#c4b5fd;} .an-mini span{font-size:0.6rem;color:var(--mid);}
+.an-list>div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.78rem;} .an-list small{color:var(--mid);}
+.an-empty,.an-loading{color:var(--mid);text-align:center;padding:26px 10px;font-size:0.82rem;}
+.an-warn{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);color:#fcd34d;border-radius:12px;padding:10px 14px;font-size:0.76rem;margin-bottom:12px;line-height:1.7;}
+.an-info{background:rgba(168,85,247,0.06);border-color:rgba(168,85,247,0.25);color:#d8b4fe;margin-top:4px;}
+.an-endlist>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:9px 0;border-bottom:1px solid var(--border);font-size:0.78rem;}
+.an-endlist code,.an-note code{font-family:'Fira Code',monospace;direction:ltr;unicode-bidi:embed;font-size:0.72rem;color:#a78bfa;} .an-endlist span{color:var(--mid);}
+.an-note{margin-top:12px;font-size:0.72rem;color:var(--mid);line-height:1.8;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+@media(max-width:760px){.an-grid{grid-template-columns:1fr;} .an-toolbar{flex-direction:column;align-items:stretch;}}
+@media(max-width:900px){:root{--sb-w:210px;} .publish-layout{grid-template-columns:1fr;}}
+@media(max-width:640px){
+  .sidebar{transform:translateX(100%);transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);
+    box-shadow:0 0 44px rgba(0,0,0,0.55);}
+  .sidebar.open{transform:translateX(0);}
+  .admin-main{margin-right:0;max-width:100vw;}
+  .main-content{padding:14px 12px 60px;} .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .control-grid,.settings-grid{grid-template-columns:1fr;}
+  .sb-toggle-btn{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen">
+    <div class="login-box">
+        <span class="lk">🛡️</span>
+        <h1>لوحة الإدارة</h1>
+        <p>CCRAFT SPACE — للأدمن فقط</p>
+        <input type="email"    id="email"    placeholder="البريد الإلكتروني">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button id="loginBtn">⚡ دخول</button>
+        <div class="login-divider"><span>أو</span></div>
+        <button id="googleLoginBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0">
+                <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.5 0-14 4.1-17.7 10.7z"/>
+                <path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 35 26.9 36 24 36c-5.2 0-9.6-3.4-11.2-8.1l-6.6 5.1C9.9 39.8 16.4 44 24 44z"/>
+                <path fill="#6d28d9" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.7l6.6 5.6C39.9 37.3 44 31.4 44 24c0-1.3-.1-2.7-.4-3.5z"/>
+            </svg>
+            تسجيل الدخول بجوجل
+        </button>
+        <p id="loginError"></p>
+    </div>
+</div>
+
+<!-- ═══════════ ADMIN PANEL ═══════════ -->
+<div id="adminPanel">
+<div class="admin-layout">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<aside class="sidebar">
+    <div class="sb-logo">
+        <div class="logo-icon">⚡</div>
+        <div class="sb-logo-txt"><h2>CCRAFT ADMIN</h2><p>Control Panel v3 — Supabase</p></div>
+    </div>
+    <nav class="sb-nav">
+        <div class="nav-sec">الرئيسية</div>
+        <button class="nav-item active" data-section="overview"><span class="nav-icon">📊</span> نظرة عامة</button>
+        <button class="nav-item" data-section="analytics"><span class="nav-icon">📈</span> الإحصائيات</button>
+
+        <div class="nav-sec">المحتوى</div>
+        <button class="nav-item" data-section="scripts"><span class="nav-icon">📜</span> السكربتات <span class="nav-badge" id="scriptsBadge">0</span></button>
+        <button class="nav-item" data-section="publish"><span class="nav-icon">📤</span> نشر سكربت</button>
+        <button class="nav-item" data-section="script-requests"><span class="nav-icon">🧾</span> طلبات السكربتات <span class="nav-badge red" id="scriptReqBadge" style="display:none">0</span></button>
+        <button class="nav-item" data-section="sb-import"><span class="nav-icon">📥</span> استيراد ScriptBlox <span class="nav-badge red" id="sbImportBadge" style="display:none">0</span></button>
+
+        <div class="nav-sec">المجتمع</div>
+        <button class="nav-item" data-section="users"><span class="nav-icon">👥</span> المستخدمون <span class="nav-badge" id="usersBadge">0</span></button>
+        <button class="nav-item" data-section="points-ctrl"><span class="nav-icon">⭐</span> النقاط</button>
+        <button class="nav-item" data-section="codes"><span class="nav-icon">🎟️</span> أكواد النقاط <span class="nav-badge" id="codesBadge">0</span></button>
+        <button class="nav-item" data-section="badges-ctrl"><span class="nav-icon">🏅</span> البادجات</button>
+        <button class="nav-item" data-section="chat"><span class="nav-icon">💬</span> الشات</button>
+
+        <div class="nav-sec">الإدارة</div>
+        <button class="nav-item" data-section="safety"><span class="nav-icon">🛡️</span> فحص الأمان <span class="nav-badge" id="safetyBadge">0</span></button>
+        <button class="nav-item" data-section="reports"><span class="nav-icon">🚩</span> البلاغات <span class="nav-badge red" id="reportsBadge" style="display:none">0</span></button>
+        <button class="nav-item" data-section="ban-list"><span class="nav-icon">🚫</span> قائمة الحظر <span class="nav-badge red" id="banListBadge" style="display:none">0</span></button>
+        <button class="nav-item" data-section="verify-scripts"><span class="nav-icon">✅</span> التحقق من السكربتات <span class="nav-badge red" id="verifyBadge" style="display:none">0</span></button>
+        <button class="nav-item" data-section="announce"><span class="nav-icon">📢</span> الإعلانات</button>
+        <button class="nav-item" data-section="settings"><span class="nav-icon">⚙️</span> الإعدادات</button>
+        <button class="nav-item" data-section="log"><span class="nav-icon">📋</span> سجل الأنشطة</button>
+
+        <div class="nav-sec">المطورون</div>
+        <button class="nav-item" data-section="api-usage"><span class="nav-icon">🔌</span> استخدام الـ API</button>
+        <button class="nav-item" data-section="api-keys"><span class="nav-icon">🔑</span> مفاتيح API <span class="nav-badge" id="apiKeysBadge">0</span></button>
+    </nav>
+    <div class="sb-footer">
+        <div class="admin-user-mini">
+            <div class="admin-avatar" id="sideAvatar">A</div>
+            <div style="min-width:0">
+                <div style="font-size:0.7rem;font-weight:800;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sideEmail">—</div>
+                <div style="font-size:0.58rem;color:#a78bfa">✅ أدمن</div>
+            </div>
+        </div>
+        <button id="adminLogoutBtn">🚪 تسجيل خروج</button>
+    </div>
+</aside>
+
+<main class="admin-main">
+    <div class="topbar">
+        <button class="sb-toggle-btn" id="sbToggleBtn" type="button" aria-label="فتح القائمة">☰</button>
+        <h1 id="pageTitle">📊 نظرة عامة</h1>
+        <div class="topbar-pill" title="متصلون الآن (آخر دقيقتين)"><span class="online-dot"></span><span style="font-size:0.76rem;font-weight:800"><span id="onlineNow">—</span> متصل</span></div>
+        <div class="topbar-pill">
+            <div class="admin-avatar" id="topAvatar" style="width:24px;height:24px;font-size:0.7rem">A</div>
+            <span style="color:var(--mid);font-size:0.76rem" id="topEmail">—</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+    <!-- ─── OVERVIEW ─── -->
+    <div class="section active" id="sec-overview">
+        <div class="stats-grid">
+            <div class="stat-box"><span class="s-icon">📜</span><span class="s-num" id="st-scripts">0</span><span class="s-label">سكربت</span></div>
+            <div class="stat-box"><span class="s-icon">👥</span><span class="s-num" id="st-users">0</span><span class="s-label">مستخدم</span></div>
+            <div class="stat-box"><span class="s-icon">👍</span><span class="s-num" id="st-likes">0</span><span class="s-label">لايك</span></div>
+            <div class="stat-box"><span class="s-icon">⭐</span><span class="s-num" id="st-pts">0</span><span class="s-label">نقطة</span></div>
+            <div class="stat-box"><span class="s-icon">🏅</span><span class="s-num" id="st-badges">0</span><span class="s-label">بادج</span></div>
+            <div class="stat-box"><span class="s-icon">💬</span><span class="s-num" id="st-msgs">0</span><span class="s-label">رسالة</span></div>
+            <div class="stat-box"><span class="s-icon">🛡️</span><span class="s-num" id="st-unsafe">0</span><span class="s-label">سكربت خطر</span></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">📜 آخر السكربتات</div></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>العنوان</th><th>القسم</th><th>المؤلف</th><th>👍</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">👥 آخر المستخدمين</div></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>المستخدم</th><th>النقاط</th><th>البادجات</th><th>السكربتات</th></tr></thead><tbody id="recentUsersBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── SCRIPTS ─── -->
+    <div class="section" id="sec-scripts">
+        <div class="search-bar"><input type="text" id="scriptSearch" placeholder="🔍 ابحث في السكربتات..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>العنوان</th><th>القسم</th><th>المؤلف</th><th>👍</th><th>⭐</th><th>إجراءات</th></tr></thead><tbody id="fullScriptsBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── PUBLISH ─── -->
+    <div class="section" id="sec-publish">
+        <div class="publish-layout">
+            <div class="pub-main">
+                <div class="panel-card">
+                    <div class="pc-head"><div class="pc-title">✍️ معلومات السكربت</div></div>
+                    <div class="field-group"><label class="field-label">العنوان</label><input type="text" id="newTitle" placeholder="اسم السكربت..." maxlength="80"></div>
+                    <div class="field-group"><label class="field-label">الكود <span class="char-counter" id="codeCounter" style="font-size:0.6rem;margin-right:6px">0 حرف</span></label><textarea id="newCode" class="code-field" placeholder="-- الصق كود Lua هنا..."></textarea></div>
+                    <div class="field-group"><label class="field-label">الوصف</label><textarea id="newDesc" placeholder="وصف مختصر للسكربت..."></textarea></div>
+                    <div class="field-group"><label class="field-label">القسم</label>
+                        <select id="newCategory">
+                            <option value="">اختر القسم</option>
+                            <option value="game">🎮 Game Scripts</option>
+                            <option value="admin">🛡️ Admin Scripts</option>
+                            <option value="ai">🤖 AI & NPCs</option>
+                            <option value="سكربت من الادارة">👑 سكربت من الإدارة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="pc-head"><div class="pc-title">🗺️ الماب</div></div>
+                    <div class="map-mini-grid" id="mapGrid">
+                        <div class="map-mini-btn no-map selected" data-map=""><span class="mi-icon">🌐</span>أي ماب</div>
+                        <div class="map-mini-btn" data-map="Jailbreak"><span class="mi-icon">🚔</span>Jailbreak</div>
+                        <div class="map-mini-btn" data-map="Adopt Me"><span class="mi-icon">🏡</span>Adopt Me</div>
+                        <div class="map-mini-btn" data-map="Bloxburg"><span class="mi-icon">🏗️</span>Bloxburg</div>
+                        <div class="map-mini-btn" data-map="Brookhaven"><span class="mi-icon">🌆</span>Brookhaven</div>
+                        <div class="map-mini-btn" data-map="Arsenal"><span class="mi-icon">🔫</span>Arsenal</div>
+                        <div class="map-mini-btn" data-map="Bedwars"><span class="mi-icon">🛏️</span>Bedwars</div>
+                        <div class="map-mini-btn" data-map="Doors"><span class="mi-icon">🚪</span>Doors</div>
+                        <div class="map-mini-btn" data-map="Da Hood"><span class="mi-icon">🏙️</span>Da Hood</div>
+                    </div>
+                    <input type="text" id="customMapInput" placeholder="أو اكتب اسم الماب يدوياً..." style="margin-top:7px;background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:9px;padding:8px 12px;color:var(--hi);font-family:Tajawal,sans-serif;font-size:0.83rem;outline:none;width:100%;transition:var(--tr);">
+                </div>
+            </div>
+            <div class="pub-aside">
+                <div class="panel-card">
+                    <div class="pc-head"><div class="pc-title">🖼️ صورة السكربت</div></div>
+                    <div class="img-upload-zone" id="pubUploadZone">
+                        <img id="pubImgPreview" alt="preview">
+                        <div class="img-ph">
+                            <span class="ip-icon">🖼️</span>
+                            <p class="ip-text">اسحب أو اضغط للاختيار</p>
+                            <p class="ip-limit">PNG · JPG · حد أقصى 12MB</p>
+                        </div>
+                    </div>
+                    <input type="file" id="pubImgInput" accept="image/*" style="display:none">
+                    <div style="font-size:0.68rem;color:var(--lo);margin-top:5px" id="pubImgStatus"></div>
+                    <div id="pubImgActions" style="display:none;margin-top:6px;display:flex;gap:6px">
+                        <button class="t-btn edit" onclick="changePubImg()">🔄 تغيير</button>
+                        <button class="t-btn del"  onclick="removePubImg()">🗑️ حذف</button>
+                    </div>
+                </div>
+                <div class="panel-card preview-card" id="pubPreview" style="display:none">
+                    <div class="pc-head"><div class="pc-title">👁️ معاينة</div></div>
+                    <div class="preview-title" id="previewTitle">—</div>
+                    <div class="preview-meta" id="previewMeta"></div>
+                </div>
+                <button class="pub-submit-btn" id="addScriptBtn">📤 نشر السكربت</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SCRIPT REQUESTS ─── -->
+    <div class="section" id="sec-script-requests">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🧾 طلبات إضافة سكربتات من المستخدمين</div></div>
+            <div class="safety-hint">
+                طلبات بعتها المستخدمون من صفحة "فحص أمان السكربتات" العامة عشان يطلبوا إضافة أو فحص سكربت معين.
+                راجع الطلب، وابعت السكربت من قسم "نشر سكربت" لو حابب، وبعدين علّمه "تم" أو احذفه.
+            </div>
+        </div>
+        <div class="search-bar"><input type="text" id="scriptReqSearch" placeholder="🔍 ابحث في طلبات السكربتات..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>اسم السكربت المطلوب</th><th>ملاحظة</th><th>تاريخ الطلب</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="scriptReqBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── SCRIPTBLOX IMPORT ─── -->
+    <div class="section" id="sec-sb-import">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">📥 استيراد سكربتات من ScriptBlox</div></div>
+            <div class="safety-hint">
+                البوت بيجيب أحدث السكربتات وأكثرها تفاعلاً من ScriptBlox API ويحطها هنا "قيد المراجعة" فقط — مفيش نشر تلقائي أبداً.
+                راجع كل سكربت وشوف الكود، وبعدين "✅ نشر" (بيتفحص تلقائياً بنفس نظام تشابه الكود المستخدم في النشر العادي) أو "❌ رفض".
+                نفس عملية الاستيراد دي بتحصل تلقائيًا مرة يوميًا من سيرفر خارجي — الزرار هنا بس لتشغيلها يدويًا وقت ما تحب.
+            </div>
+            <button class="btn-primary" id="sbImportNowBtn">📥 استيراد الآن</button>
+            <span id="sbImportStatus" style="font-size:0.76rem;color:var(--lo);margin-right:10px"></span>
+        </div>
+
+        <div class="search-bar"><input type="text" id="sbImportSearch" placeholder="🔍 ابحث في طلبات الاستيراد..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>العنوان</th><th>اللعبة</th><th>مفتاح؟</th><th>المصدر</th><th>تاريخ الاستيراد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="sbImportBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── USERS ─── -->
+    <div class="section" id="sec-users">
+        <div class="search-bar"><input type="text" id="userSearch" placeholder="🔍 ابحث عن مستخدم (بالاسم)..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>المستخدم</th><th>السكربتات</th><th>النقاط</th><th>البادجات</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── SAFETY ─── -->
+    <div class="section" id="sec-safety">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">⚠️ إضافة سكربت للقائمة الغير آمنة</div></div>
+            <div class="safety-hint">
+                السكربتات اللي بتتضاف هنا بتظهر تحذير عليها لأي حد يفحصها من صفحة "فحص أمان السكربتات" العامة (safety-check.html).
+                اكتب اسم السكربت زي ما هو منشور بالظبط عشان الفحص يلاقيه صح.
+            </div>
+            <div class="field-group"><label class="field-label">اسم السكربت</label><input type="text" id="unsafeScriptName" placeholder="اسم السكربت بالظبط..."></div>
+            <div class="field-group"><label class="field-label">السبب</label><textarea id="unsafeScriptReason" placeholder="مثال: بيسرق بيانات تسجيل الدخول..." style="min-height:70px"></textarea></div>
+            <button class="btn-primary" id="addUnsafeBtn">⚠️ إضافة للقائمة</button>
+        </div>
+
+        <div class="search-bar"><input type="text" id="unsafeSearch" placeholder="🔍 ابحث في القائمة الغير آمنة..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>اسم السكربت</th><th>السبب</th><th>تاريخ الإبلاغ</th><th>إجراءات</th></tr></thead><tbody id="unsafeBody"></tbody></table></div>
+        </div>
+
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🧬 نماذج كود غير آمن (لمنع النشر تلقائياً)</div></div>
+            <div class="safety-hint">
+                ألصق هنا كود سكربت معروف أنه ضار. عند نشر سكربت جديد يشبه أحد هذه النماذج بنسبة عالية، يُرفض نشره تلقائياً.
+                سكربتات بسيطة من نوع <code>loadstring(game:HttpGet("رابط"))()</code> فقط (بدون كود إضافي) تُستثنى من هذا الفحص تلقائياً لأنها غالباً لودرات عادية.
+            </div>
+            <div class="field-group"><label class="field-label">اسم/وصف مختصر</label><input type="text" id="unsafeCodeName" placeholder="مثال: سكربت سرقة الحسابات..."></div>
+            <div class="field-group"><label class="field-label">الكود</label><textarea id="unsafeCodeSample" class="code-field" placeholder="-- الصق الكود الضار هنا..."></textarea></div>
+            <div class="field-group"><label class="field-label">السبب</label><textarea id="unsafeCodeReason" placeholder="مثال: بيسرق التوكن ويبعته لسيرفر خارجي..." style="min-height:60px"></textarea></div>
+            <button class="btn-primary" id="addUnsafeCodeBtn">🧬 إضافة النموذج</button>
+        </div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>الاسم</th><th>السبب</th><th>تاريخ الإضافة</th><th>إجراءات</th></tr></thead><tbody id="unsafeCodeBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── POINTS ─── -->
+    <div class="section" id="sec-points-ctrl">
+        <div class="control-grid">
+            <div class="control-card"><h4>➕ إضافة نقاط</h4><div class="ctrl-row"><input type="text" id="pts-email" placeholder="اسم المستخدم"></div><div class="ctrl-row"><input type="number" id="pts-amount" placeholder="العدد" min="1"><button class="ctrl-btn gold" onclick="addPointsToUser()">إضافة</button></div></div>
+            <div class="control-card"><h4>➖ خصم نقاط</h4><div class="ctrl-row"><input type="text" id="pts-remove-email" placeholder="اسم المستخدم"></div><div class="ctrl-row"><input type="number" id="pts-remove-amount" placeholder="العدد" min="1"><button class="ctrl-btn red" onclick="removePointsFromUser()">خصم</button></div></div>
+            <div class="control-card"><h4>🎁 نقاط للجميع</h4><div class="ctrl-row"><input type="number" id="pts-all-amount" placeholder="عدد النقاط" min="1"><button class="ctrl-btn gold" onclick="addPointsToAll()">منح</button></div><div style="font-size:0.65rem;color:var(--lo);margin-top:4px">يضيف لكل المستخدمين المسجلين</div></div>
+            <div class="control-card"><h4>🔄 إعادة تعيين</h4><div class="ctrl-row"><input type="text" id="pts-reset-email" placeholder="اسم المستخدم"><button class="ctrl-btn red" onclick="resetUserPoints()">إعادة</button></div></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">⭐ أكثر المستخدمين نقاطاً</div></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>المستخدم</th><th>النقاط</th><th>الدعوات</th></tr></thead><tbody id="topPointsBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── REDEEM CODES ─── -->
+    <div class="section" id="sec-codes">
+        <div class="control-grid">
+            <div class="control-card">
+                <h4>🎟️ إنشاء كود جديد</h4>
+                <div class="ctrl-row"><input type="text" id="code-new-text" placeholder="الكود (مثال: WELCOME2026)" style="direction:ltr;text-align:left"></div>
+                <div class="ctrl-row"><input type="number" id="code-new-points" placeholder="عدد النقاط" min="1"><button class="ctrl-btn gold" onclick="createRedeemCode()">إنشاء</button></div>
+                <div style="font-size:0.65rem;color:var(--lo);margin-top:4px">كل مستخدم يقدر يستخدم الكود مرة واحدة بس، لكن نفس الكود ممكن يستخدمه أي عدد من المستخدمين.</div>
+            </div>
+        </div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>الكود</th><th>النقاط</th><th>عدد الاستخدامات</th><th>تاريخ الإنشاء</th><th>إجراءات</th></tr></thead><tbody id="codesBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── BADGES ─── -->
+    <div class="section" id="sec-badges-ctrl">
+        <div class="control-grid">
+            <div class="control-card">
+                <h4>🏅 منح بادج</h4>
+                <div class="ctrl-row"><input type="text" id="badge-email" placeholder="اسم المستخدم"></div>
+                <div class="ctrl-row">
+                    <select id="badge-select">
+                        <option value="">اختر البادج</option>
+                        <optgroup label="سكربتات"><option value="first_script">🚀 الانطلاقة</option><option value="five_scripts">📦 مجموعة</option><option value="ten_scripts">💎 محترف</option></optgroup>
+                        <optgroup label="لايكات"><option value="first_like">👍 محبوب</option><option value="ten_likes">🔥 مشهور</option><option value="fifty_likes">⭐ نجم</option><option value="hundred_likes">👑 أسطورة</option></optgroup>
+                        <optgroup label="نقاط"><option value="pts_first">🌱 أول خطوة</option><option value="pts_50">💫 صاعد</option><option value="pts_150">🌟 مؤثر</option><option value="pts_500">💥 قائد</option><option value="pts_1000">🔮 أسطورة الإحالة</option></optgroup>
+                        <optgroup label="إحالة"><option value="ref_1">🤝 مُضيف</option><option value="ref_5">📣 داعية</option><option value="ref_20">🌐 موسع المجتمع</option></optgroup>
+                        <optgroup label="بادجات خاصة">
+                            <option value="og_member">🌟 أول المستخدمين</option>
+                            <option value="og">🏆 OG — عضو أصلي</option>
+                            <option value="founder">🔱 مؤسس</option>
+                            <option value="pioneer">🚀 رائد</option>
+                            <option value="admin_choice">👑 اختيار الأدمن</option>
+                            <option value="verified">✅ موثّق</option>
+                            <option value="vip">💎 VIP</option>
+                            <option value="moderator">🛡️ مراقب</option>
+                            <option value="legend">🌟 أسطورة</option>
+                            <option value="creator">🎨 منشئ محتوى</option>
+                            <option value="partner">🤝 شريك</option>
+                        </optgroup>
+                    </select>
+                    <button class="ctrl-btn purple" onclick="grantBadge()">منح</button>
+                </div>
+            </div>
+            <div class="control-card"><h4>🗑️ سحب بادج</h4><div class="ctrl-row"><input type="text" id="badge-remove-email" placeholder="اسم المستخدم"></div><div class="ctrl-row"><input type="text" id="badge-remove-id" placeholder="ID البادج (مثال: veteran)"><button class="ctrl-btn red" onclick="revokeBadge()">سحب</button></div></div>
+            <div class="control-card"><h4>🧹 مسح كل البادجات</h4><div class="ctrl-row"><input type="text" id="badge-clear-email" placeholder="اسم المستخدم"><button class="ctrl-btn red" onclick="clearAllBadges()">مسح</button></div><div style="font-size:0.65rem;color:var(--red);margin-top:4px">⚠️ لا يمكن التراجع</div></div>
+            <div class="control-card"><h4>🎯 بادج للجميع</h4><div class="ctrl-row"><select id="badge-all-select"><option value="veteran">🎖️ مخضرم</option><option value="first_script">🚀 الانطلاقة</option></select><button class="ctrl-btn purple" onclick="grantBadgeToAll()">للجميع</button></div></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🏅 أكثر المستخدمين بادجات</div></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>المستخدم</th><th>عدد البادجات</th><th>آخر بادج</th></tr></thead><tbody id="topBadgesBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ─── CHAT ─── -->
+    <div class="section" id="sec-chat">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">💬 رسائل الشات</div></div>
+            <div id="chatContainer"></div>
+        </div>
+    </div>
+
+    <!-- ─── ANNOUNCE ─── -->
+    <div class="section" id="sec-announce">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">📢 إرسال إعلان</div></div>
+            <div class="field-group"><textarea id="annText" placeholder="اكتب نص الإعلان هنا..." style="min-height:90px"></textarea></div>
+            <button class="btn-primary" id="sendAnnBtn">📢 إرسال</button>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">📋 سجل الإعلانات</div></div>
+            <div id="annHistory"></div>
+        </div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div class="section" id="sec-settings">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">⚙️ إعدادات الموقع</div></div>
+            <div class="settings-grid">
+                <div class="setting-item"><div class="setting-info"><div class="si-label">🔒 وضع الصيانة</div><div class="si-desc">يمنع المستخدمين من الدخول</div></div><label class="toggle"><input type="checkbox" id="toggle-maintenance"><span class="toggle-slider"></span></label></div>
+                <div class="setting-item"><div class="setting-info"><div class="si-label">📤 السماح بالنشر</div><div class="si-desc">يسمح لليوزرز بنشر سكربتات</div></div><label class="toggle"><input type="checkbox" id="toggle-publish" checked><span class="toggle-slider"></span></label></div>
+                <div class="setting-item"><div class="setting-info"><div class="si-label">💬 الشات العام</div><div class="si-desc">تفعيل أو تعطيل الشات</div></div><label class="toggle"><input type="checkbox" id="toggle-chat" checked><span class="toggle-slider"></span></label></div>
+                <div class="setting-item"><div class="setting-info"><div class="si-label">🎁 نظام الإحالة</div><div class="si-desc">كسب النقاط بالدعوة</div></div><label class="toggle"><input type="checkbox" id="toggle-referral" checked><span class="toggle-slider"></span></label></div>
+                <div class="setting-item"><div class="setting-info"><div class="si-label">👍 نظام اللايكات</div><div class="si-desc">السماح بلايك السكربتات</div></div><label class="toggle"><input type="checkbox" id="toggle-likes" checked><span class="toggle-slider"></span></label></div>
+                <div class="setting-item"><div class="setting-info"><div class="si-label">🔖 تسجيل جديد</div><div class="si-desc">السماح بإنشاء حسابات</div></div><label class="toggle"><input type="checkbox" id="toggle-register" checked><span class="toggle-slider"></span></label></div>
+            </div>
+            <div style="margin-top:14px"><button class="btn-primary" id="saveSettingsBtn">💾 حفظ الإعدادات</button></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🔑 إضافة أدمن جديد</div></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <input type="text" id="newAdminUid" placeholder="اسم المستخدم (username) للحساب الجديد" style="flex:1;background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--hi);font-family:Tajawal,sans-serif;outline:none;margin:0;min-width:200px">
+                <button onclick="addNewAdmin()" class="btn-primary" style="padding:9px 18px">➕ إضافة</button>
+            </div>
+            <div style="font-size:0.65rem;color:var(--lo);margin-top:6px">لازم يكون عندهم حساب على الموقع (username) الأول، وبعدين ضيفهم أدمن من هنا.</div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🔒 أدوات الخصوصية</div></div>
+            <div class="safety-hint">
+                هذا الزرار بيحذف نهائيًا حقل الإيميل (<code>email</code>) المخزّن مع كل مستخدم حاليًا في قاعدة البيانات. بعد الحذف:
+                <br>• ما فيش مكان في الموقع هيعرض إيميل أي مستخدم بعد كده.
+                <br>• البحث عن مستخدم في هذه اللوحة (حظر، نقاط، بادجات...) لازم يتم باسم المستخدم (username).
+                <br>• العملية دي لمرة واحدة على كل المستخدمين الحاليين — أي حساب جديد يتسجل من الآن أصلًا مبيتخزنش له إيميل.
+            </div>
+            <div class="safety-danger-note">⚠️ لا يمكن التراجع عن هذا الإجراء بعد تنفيذه.</div>
+            <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <button class="btn-primary" style="background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 6px 18px rgba(239,68,68,0.32)" id="purgeEmailsBtn" onclick="purgeAllStoredEmails()">🗑️ حذف كل الإيميلات المخزّنة الآن</button>
+                <span id="purgeEmailsStatus" style="font-size:0.78rem;color:var(--lo)"></span>
+            </div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+                <div class="si-label" style="margin-bottom:6px">🧹 مسح كل أسماء المستخدمين الحالية</div>
+                <div class="safety-hint">
+                    هذا الزرار بيمسح <code>username</code> المحفوظ لكل المستخدمين دفعة واحدة. بعد المسح، أول ما أي مستخدم يفتح <code>profile.html</code> أو يسجل دخول، هيظهر له فورًا فورم إجباري "اختر اسم مستخدم" من غير ما يقدر يتخطاه — وحسابه هيتحط عليه علامة "حساب جديد" لحد ما يختار اسم.
+                </div>
+                <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <button class="btn-primary" style="background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 6px 18px rgba(239,68,68,0.32)" id="resetUsernamesBtn" onclick="resetAllUsernames()">🧹 مسح كل الأسماء الآن</button>
+                    <span id="resetUsernamesStatus" style="font-size:0.78rem;color:var(--lo)"></span>
+                </div>
+            </div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+                <div class="si-label" style="margin-bottom:6px">🔄 تحديث أسماء مؤلفي السكربتات القديمة</div>
+                <div class="safety-hint">
+                    سكربتات قديمة كانت اتنشرت وقت ما اسم المؤلف كان بيتخزن من بادئة الإيميل بدل اسم المستخدم الحقيقي. الزرار ده بيمر على كل السكربتات، وبيجيب اسم المستخدم الحالي (username) لصاحب كل سكربت من <code>uploader_id</code> ويحدّث حقل <code>author_name</code> بيه — أو "cCraft Space User" لو المؤلف لسه ما اختارش اسم.
+                    <br>السكربتات اللي مالهاش <code>uploader_id</code> محفوظ (قديمة جدًا) هتتسيب زي ما هي لأنه مفيش طريقة مضمونة نلاقي صاحبها.
+                </div>
+                <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <button class="btn-primary" id="fixAuthorsBtn" onclick="fixOldScriptAuthors()">🔄 تحديث أسماء المؤلفين الآن</button>
+                    <span id="fixAuthorsStatus" style="font-size:0.78rem;color:var(--lo)"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ─── VERIFY SCRIPTS ─── -->
+    <div class="section" id="sec-verify-scripts">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">✅ طلبات التحقق المنتظرة</div></div>
+            <div style="font-size:0.78rem;color:var(--lo);margin-bottom:14px">مستخدمون طلبوا توثيق سكربتاتهم. الموافقة توثّق <strong>كل</strong> سكربتات المستخدم دفعة واحدة، وتظهر بشارة ✅ موثوق في قائمة السكربتات.</div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>المستخدم</th><th>عدد السكربتات</th><th>السبب</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="verifyBody"></tbody></table></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">🖊️ توثيق يدوي باسم المستخدم</div></div>
+            <div style="font-size:0.78rem;color:var(--lo);margin-bottom:14px">وثّق مستخدم مباشرة باسمه من غير ما يكون بعت طلب — هيوثّق كل سكربتاته الحالية فورًا.</div>
+            <div class="ctrl-row"><input type="text" id="manual-verify-email" placeholder="اسم المستخدم" style="flex:1;background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--hi);font-family:Tajawal,sans-serif;outline:none;margin:0"><button class="ctrl-btn gold" onclick="manualVerifyByEmail()">✅ توثيق</button></div>
+            <div id="manual-verify-msg" style="font-size:0.72rem;margin-top:8px;min-height:16px"></div>
+        </div>
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">✅ السكربتات الموثوقة</div></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>السكربت</th><th>المستخدم</th><th>تاريخ التوثيق</th><th>إجراء</th></tr></thead><tbody id="verifiedBody"></tbody></table></div>
+        </div>
+    </div>
+    <!-- ─── REPORTS ─── -->
+    <div class="section" id="sec-reports">
+        <div class="reports-filter">
+            <button class="rf-tab active" onclick="filterReports(this,'all')">🚩 الكل</button>
+            <button class="rf-tab" onclick="filterReports(this,'pending')">🔴 جديد</button>
+            <button class="rf-tab" onclick="filterReports(this,'reviewed')">🟡 مراجعة</button>
+            <button class="rf-tab" onclick="filterReports(this,'resolved')">✅ محلول</button>
+        </div>
+        <div id="reportsContainer"><div style="text-align:center;padding:36px;color:var(--lo)">⏳ جارٍ التحميل...</div></div>
+    </div>
+
+    <!-- ─── BAN LIST ─── -->
+    <div class="section" id="sec-ban-list">
+        <div class="reports-filter">
+            <button class="rf-tab active" onclick="filterBanTab(this,'users')">👤 المستخدمون المحظورون</button>
+            <button class="rf-tab" onclick="filterBanTab(this,'emails')">✉️ الإيميلات المحظورة مسبقًا</button>
+        </div>
+
+        <!-- Banned users tab -->
+        <div id="banUsersTab">
+            <div class="search-bar"><input type="text" id="banSearch" placeholder="🔍 ابحث بالاسم أو السبب..."></div>
+            <div class="panel-card" style="padding:0;overflow:hidden">
+                <div class="table-wrap"><table class="data-table">
+                    <thead><tr><th>المستخدم</th><th>السبب</th><th>بواسطة</th><th>تاريخ الحظر</th><th>المدة</th><th>مرات الحظر</th><th>إجراءات</th></tr></thead>
+                    <tbody id="banListBody"></tbody>
+                </table></div>
+            </div>
+        </div>
+
+        <!-- Blocked emails tab -->
+        <div id="banEmailsTab" style="display:none">
+            <div class="panel-card">
+                <div class="pc-head"><div class="pc-title">✉️ حظر إيميل مباشرة (قبل ما يعمل حساب)</div></div>
+                <div class="link-warn">⚠️ الفيتشر دي مفيدة بس للحسابات القديمة المرحّلة اللي لسه معاها إيميل مخزّن — الحسابات الجديدة أصلًا مبيتخزنش لها إيميل، فحظر الإيميل مش هيأثر عليهم.</div>
+                <div class="email-block-row">
+                    <input type="email" id="newBlockEmail" placeholder="الإيميل المراد حظره">
+                    <input type="text" id="newBlockReason" placeholder="السبب" style="flex:1">
+                    <button class="btn-primary" id="addBlockEmailBtn" style="white-space:nowrap">🚫 حظر</button>
+                </div>
+            </div>
+            <div class="panel-card" style="padding:0;overflow:hidden">
+                <div class="table-wrap"><table class="data-table">
+                    <thead><tr><th>الإيميل</th><th>السبب</th><th>بواسطة</th><th>التاريخ</th><th>إجراءات</th></tr></thead>
+                    <tbody id="blockedEmailsBody"></tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── LOG ─── -->
+    <div class="section" id="sec-log">
+        <div class="panel-card">
+            <div class="pc-head"><div class="pc-title">📋 سجل أنشطة الأدمن</div></div>
+            <div id="activityLog"></div>
+        </div>
+    </div>
+
+    <!-- ─── ANALYTICS ─── -->
+    <div class="section" id="sec-analytics"><div id="anRoot"><div class="an-loading">⏳ جارٍ التحميل...</div></div></div>
+
+    <!-- ─── API USAGE ─── -->
+    <div class="section" id="sec-api-usage"><div id="apiuRoot"><div class="an-loading">⏳ جارٍ التحميل...</div></div></div>
+
+    <!-- ─── API KEYS ─── -->
+    <div class="section" id="sec-api-keys">
+        <div class="search-bar"><input type="text" id="apiKeysSearch" placeholder="🔍 ابحث باسم المستخدم أو تسمية المفتاح..."></div>
+        <div class="panel-card" style="padding:0;overflow:hidden">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>المفتاح</th><th>المستخدم</th><th>التسمية</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>آخر استخدام</th><th>إجراءات</th></tr></thead><tbody id="apiKeysBody"></tbody></table></div>
+        </div>
+    </div>
+
+    </div><!-- end main-content -->
+</main>
+</div>
+</div>
+
+<!-- Edit Modal (Scripts) -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <h3>✏️ تعديل السكربت</h3>
+        <input type="hidden" id="editId">
+        <div class="field-group"><label class="field-label">العنوان</label><input type="text" id="editTitle"></div>
+        <div class="field-group"><label class="field-label">الكود</label><textarea id="editCode" class="code-field" style="min-height:110px"></textarea></div>
+        <div class="field-group"><label class="field-label">الوصف</label><textarea id="editDesc" style="min-height:55px"></textarea></div>
+        <div class="field-group"><label class="field-label">القسم</label><select id="editCategory"><option value="game">🎮 Game</option><option value="admin">🛡️ Admin</option><option value="ai">🤖 AI</option><option value="سكربت من الادارة">👑 من الإدارة</option></select></div>
+        <div class="modal-actions">
+            <button id="saveEditBtn">💾 حفظ</button>
+            <button id="cancelEditBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal (Unsafe Script) -->
+<div class="modal-overlay" id="editUnsafeModal">
+    <div class="modal-box">
+        <h3>✏️ تعديل بلاغ السكربت</h3>
+        <input type="hidden" id="editUnsafeId">
+        <div class="field-group"><label class="field-label">اسم السكربت</label><input type="text" id="editUnsafeName" disabled style="opacity:0.6"></div>
+        <div class="field-group"><label class="field-label">السبب</label><textarea id="editUnsafeReason" style="min-height:70px"></textarea></div>
+        <div class="modal-actions">
+            <button id="saveUnsafeEditBtn">💾 حفظ</button>
+            <button id="cancelUnsafeEditBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Publish Account Modal (ScriptBlox Import) -->
+<div class="modal-overlay" id="publishAccountModal">
+    <div class="modal-box">
+        <h3>📤 نشر السكربت باسم حساب</h3>
+        <input type="hidden" id="publishImportId">
+        <p style="color:var(--mid);font-size:0.8rem;margin-bottom:10px">لازم تختار حساب مسجل في الموقع — السكربت هيتنشر باسمه. مفيش حساب مسجل = مفيش نشر.</p>
+        <div class="field-group">
+            <label class="field-label">الحساب المسجل</label>
+            <select id="publishAccountSelect"></select>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmPublishBtn">✅ نشر</button>
+            <button id="cancelPublishBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Ban Modal -->
+<div class="modal-overlay" id="banModal">
+    <div class="modal-box">
+        <h3>🚫 حظر مستخدم</h3>
+        <input type="hidden" id="banUid">
+        <p style="color:var(--mid);font-size:0.8rem;margin-bottom:12px" id="banTargetLabel"></p>
+        <div class="field-group"><label class="field-label">سبب الحظر</label><textarea id="banReasonInput" placeholder="اكتب سبب الحظر..." style="min-height:65px"></textarea></div>
+        <div class="field-group"><label class="field-label">مدة الحظر</label>
+            <select id="banDurationInput">
+                <option value="1">يوم واحد</option>
+                <option value="7">أسبوع</option>
+                <option value="30">شهر</option>
+                <option value="permanent" selected>دائم</option>
+            </select>
+        </div>
+        <div class="setting-item" style="margin-bottom:6px">
+            <div><div class="si-label" style="font-size:0.78rem">حظر الإيميل كمان</div><div class="si-desc">لو الحساب معاه إيميل مخزّن (حسابات قديمة بس)</div></div>
+            <label class="toggle"><input type="checkbox" id="banEmailToo" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmBanBtn">🚫 تأكيد الحظر</button>
+            <button id="cancelBanBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Unban Modal -->
+<div class="modal-overlay" id="unbanModal">
+    <div class="modal-box">
+        <h3>✅ رفع الحظر</h3>
+        <input type="hidden" id="unbanUid">
+        <p style="color:var(--mid);font-size:0.8rem;margin-bottom:12px" id="unbanTargetLabel"></p>
+        <div class="field-group"><label class="field-label">سبب رفع الحظر (اختياري)</label><textarea id="unbanReasonInput" placeholder="مثلاً: تم التواصل وتوضيح سوء الفهم..." style="min-height:55px"></textarea></div>
+        <div class="modal-actions">
+            <button id="confirmUnbanBtn">✅ تأكيد رفع الحظر</button>
+            <button id="cancelUnbanBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Ban History Modal -->
+<div class="modal-overlay" id="banHistoryModal">
+    <div class="modal-box">
+        <h3>🕒 سجل الحظر</h3>
+        <div id="banHistoryList"></div>
+        <div class="modal-actions"><button id="closeBanHistoryBtn">إغلاق</button></div>
+    </div>
+</div>
+
+<div class="admin-toast" id="adminToast"></div>
+
+<script type="module">
+/* ============================================================
+   CCRAFT SPACE — Admin Panel (Supabase version)
+   ============================================================
+   ⚠️ فيتشر تطبيقات APK اتشالت بالكامل من هنا (الميزة اتحذفت من
+   الموقع عمومًا).
+
+   ⚠️ جدولين جداد لازم تتعملوا في Supabase الأول (راجع
+   admin_extra_tables.sql): script_requests, banned_emails.
+
+   ⚠️ "uid" في كل الكود ده معناه users.id (uuid داخلي)، مش
+   auth_uid (Supabase Auth). البحث بالإيميل اتحول للبحث بالـ
+   username لأن الحسابات الجديدة مالهاش إيميل مخزّن أصلًا.
+
+   ⚠️ تسجيل الدخول بجوجل بقى Redirect-based (زي أي صفحة تانية في
+   المشروع) مش Popup — الصفحة هتتنقل لجوجل وترجع تاني، مش هينفع
+   تستنى نتيجة فورية جوه onclick زي Firebase popup.
+   ============================================================ */
+
+import { supabase } from './supabase-config.js';
+
+let allScripts={}, allUsers={}, allUnsafe={}, allUnsafeCode={}, allCodes={},
+    allScriptRequests={}, allScriptImports={}, allBannedEmails={}, allReports={}, allApiKeys={},
+    chatLoaded=false, adminUserId=null, adminUsername='أدمن', currentFilter='all';
+
+const sectionTitles={overview:'📊 نظرة عامة',analytics:'📈 الإحصائيات','api-usage':'🔌 استخدام الـ API',scripts:'📜 السكربتات',publish:'📤 نشر سكربت','script-requests':'🧾 طلبات السكربتات','sb-import':'📥 استيراد ScriptBlox',users:'👥 المستخدمون','points-ctrl':'⭐ النقاط',codes:'🎟️ أكواد النقاط','badges-ctrl':'🏅 البادجات',chat:'💬 الشات',safety:'🛡️ فحص الأمان',announce:'📢 الإعلانات',settings:'⚙️ الإعدادات',reports:'🚩 البلاغات',log:'📋 سجل الأنشطة','verify-scripts':'✅ التحقق من السكربتات','ban-list':'🚫 قائمة الحظر','api-keys':'🔑 مفاتيح API'};
+
+const SB_IMPORT_URL="https://ghgh62131r.pythonanywhere.com/import-scriptblox";
+const DEFAULT_NAME='cCraft Space User';
+
+/* ─── Toast ─── */
+function toast(msg,dur=2500){ const t=document.getElementById('adminToast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),dur); }
+
+/* ─── helpers: array → object keyed by id (زي أسلوب allUsers[uid] الأصلي) ─── */
+function keyById(rows){ const o={}; (rows||[]).forEach(r=>{ o[r.id]=r; }); return o; }
+
+/* ─── Auth ─── */
+async function checkAdminAndEnter(user){
+  const err=document.getElementById('loginError');
+  try{
+    const { data: row } = await supabase.from('users').select('*').eq('auth_uid', user.id).maybeSingle();
+    if(row && row.is_admin===true){
+      adminUserId = row.id;
+      adminUsername = row.username || DEFAULT_NAME;
+      showAdmin(row);
+    } else {
+      err.textContent='ليس لديك صلاحيات أدمن';
+      await supabase.auth.signOut();
+    }
+  }catch(dbErr){
+    err.textContent='خطأ في التحقق من صلاحيات الأدمن: '+dbErr.message;
+    console.error('Admin check error:',dbErr);
+  }
+}
+
+document.getElementById('loginBtn').onclick=async()=>{
+  const e=document.getElementById('email').value.trim(), p=document.getElementById('password').value.trim(), err=document.getElementById('loginError');
+  if(!e||!p){err.textContent='ادخل البريد وكلمة المرور';return;}
+  err.textContent='⏳ جارٍ تسجيل الدخول...';
+  const btn=document.getElementById('loginBtn'); btn.disabled=true;
+  try{
+    const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
+    if(error) throw error;
+    // checkAdminAndEnter بيتنفذ تلقائيًا من onAuthStateChange تحت
+  }catch(loginErr){
+    err.textContent = 'بريد أو كلمة مرور خاطئة';
+    console.error('Login error:',loginErr);
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+document.getElementById('googleLoginBtn').onclick=async()=>{
+  const err=document.getElementById('loginError');
+  const btn=document.getElementById('googleLoginBtn'); btn.disabled=true;
+  err.textContent='⏳ جارٍ التوجيه لجوجل...';
+  try{
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.href }
+    });
+    if(error) throw error;
+    // الصفحة هتتنقل لجوجل دلوقتي؛ الكود مش هيكمل تنفيذ هنا
+  }catch(gErr){
+    err.textContent='حصل خطأ أثناء تسجيل الدخول بجوجل: '+gErr.message;
+    console.error('Google login error:',gErr);
+    btn.disabled=false;
+  }
+};
+
+let authChecked=false;
+supabase.auth.onAuthStateChange((event,session)=>{ if(session?.user && !authChecked){ authChecked=true; checkAdminAndEnter(session.user); } });
+supabase.auth.getSession().then(({data:{session}})=>{ if(session?.user && !authChecked){ authChecked=true; checkAdminAndEnter(session.user); } });
+
+function showAdmin(row){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+  const n=adminUsername;
+  ['sideAvatar','topAvatar'].forEach(id=>document.getElementById(id).innerText=n.charAt(0).toUpperCase());
+  document.getElementById('sideEmail').innerText=n;
+  document.getElementById('topEmail').innerText=n;
+  loadAll();loadSettings();loadActivityLog();
+}
+
+document.getElementById('adminLogoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload();};
+
+/* ─── Nav ─── */
+const sbEl=document.querySelector('.sidebar');
+const sbBackdrop=document.getElementById('sidebarBackdrop');
+function closeMobileSidebar(){sbEl.classList.remove('open');sbBackdrop.classList.remove('show');}
+function openMobileSidebar(){sbEl.classList.add('open');sbBackdrop.classList.add('show');}
+document.getElementById('sbToggleBtn')?.addEventListener('click',()=>{
+  sbEl.classList.contains('open')?closeMobileSidebar():openMobileSidebar();
+});
+sbBackdrop?.addEventListener('click',closeMobileSidebar);
+
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const sec=btn.dataset.section;
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(`sec-${sec}`).classList.add('active');
+    document.getElementById('pageTitle').innerText=sectionTitles[sec]||sec;
+    if(sec==='chat'&&!chatLoaded){loadChat();chatLoaded=true;}
+    if(sec==='points-ctrl')renderTopPoints();
+    if(sec==='codes')renderCodes();
+    if(sec==='badges-ctrl')renderTopBadges();
+    if(sec==='log')loadActivityLog();
+    if(sec==='reports')loadReports();
+    if(sec==='verify-scripts')loadVerifyRequests();
+    if(sec==='script-requests')loadScriptRequests();
+    if(sec==='sb-import')loadScriptImports();
+    if(sec==='safety'){renderUnsafeList();renderUnsafeCodeList();}
+    if(sec==='ban-list')renderBanList();
+    if(sec==='api-keys')loadApiKeys();
+    if(sec==='analytics')window.loadAnalytics?.();
+    if(sec==='api-usage')window.loadApiUsage?.();
+    closeMobileSidebar();
+  });
+});
+
+/* ─── الـ API عنده حد أقصى للصفوف في الطلب (db_max_rows=677 حاليًا)، وممكن يتغير.
+   فمنفترضش حجم الصفحة: بنكمل لحد ما ييجي رد فاضي، ونزوّد from بعدد الصفوف اللي رجعت فعلًا ─── */
+// الأعمدة اللي بتتسحب لكل جدول — من غير code (الكود بيتجاب لما تفتح التعديل بس) عشان نوفر الـ egress
+const LIST_COLS={scripts:'id,firebase_id,uploader_id,title,category,views,likes_count,rating,votes,is_verified,created_at,description,tags,verified_at,price,import_source,import_source_url,has_key,author_name,extra,image_url,slug,hub_id'};
+async function fetchAllRows(table, orderCol='created_at'){
+  let all=[];
+  for(let from=0;;){
+    const { data, error } = await supabase.from(table).select(LIST_COLS[table]||'*').order(orderCol,{ascending:true}).order('id',{ascending:true}).range(from,from+999);
+    if(error) return { data: all.length?all:null, error };
+    if(!data||!data.length) break;
+    all=all.concat(data);
+    from+=data.length;
+  }
+  return { data: all, error: null };
+}
+
+// جدول users خاص — الأدمن بيقرا ويعدّل عن طريق دوال آمنة بس (admin_list_users / admin_update_user)
+function updUser(id, obj){
+  const { extra, ...patch } = obj || {};
+  return supabase.rpc('admin_update_user', { p_id:id, p_patch:patch, p_extra: extra===undefined ? null : extra })
+    .then(r => (r.error && r.error.code==='PGRST202') ? supabase.from('users').update(obj).eq('id',id) : r); // لحد ما الدالة تتعمل
+}
+async function fetchAdminUsers(){
+  let all=[];
+  for(let from=0;;){
+    const { data, error } = await supabase.rpc('admin_list_users').range(from,from+999);
+    if(error && error.code==='PGRST202' && !all.length) return fetchAllRows('users'); // لحد ما الدالة تتعمل
+    if(error) return { data: all.length?all:null, error };
+    if(!data||!data.length) break;
+    all=all.concat(data);
+    from+=data.length;
+  }
+  return { data: all, error: null };
+}
+
+/* ─── Load All ─── */
+async function loadAll(){
+  const [ss,us,cc,ann,uns,unsc,cds,srs,sbi] = await Promise.all([
+    fetchAllRows('scripts'),
+    fetchAdminUsers(),
+    supabase.from('chat_messages').select('id',{count:'exact',head:true}),
+    supabase.from('announcements').select('*'),
+    supabase.from('unsafe_scripts').select('*'),
+    supabase.from('unsafe_code_signatures').select('*'),
+    supabase.from('redeem_codes').select('*'),
+    supabase.from('script_requests').select('*'),
+    supabase.from('script_imports').select('*'),
+  ]);
+
+  allScripts = keyById(ss.data);
+  allUsers = keyById(us.data);
+  allUnsafe = keyById(uns.data);
+  allUnsafeCode = keyById(unsc.data);
+  allScriptRequests = keyById(srs.data);
+  allScriptImports = keyById(sbi.data);
+
+  // redeem codes: عمود code text هو الـ PK، فنستخدمه هو نفسه كمفتاح (زي الأصل)
+  allCodes = {};
+  (cds.data||[]).forEach(c=>{ allCodes[c.code]=c; });
+  // عدد استخدامات كل كود
+  const { data: usesRows } = await supabase.from('redeem_code_uses').select('code');
+  const usesCountByCode = {};
+  (usesRows||[]).forEach(u=>{ usesCountByCode[u.code]=(usesCountByCode[u.code]||0)+1; });
+  Object.values(allCodes).forEach(c=>{ c._usesCount = usesCountByCode[c.code]||0; });
+
+  const cm = cc.count || 0;
+  let tl=0,tp=0,tb=0;
+  Object.values(allScripts).forEach(s=>tl+=s.likes_count||0);
+  Object.values(allUsers).forEach(u=>{tp+=u.points||0;tb+=u.extra?.badges?Object.keys(u.extra.badges).length:0;});
+  document.getElementById('st-scripts').innerText=Object.keys(allScripts).length;
+  document.getElementById('st-users').innerText=Object.keys(allUsers).length;
+  document.getElementById('st-likes').innerText=tl;
+  document.getElementById('st-pts').innerText=tp;
+  document.getElementById('st-badges').innerText=tb;
+  document.getElementById('st-msgs').innerText=cm;
+  document.getElementById('st-unsafe').innerText=Object.keys(allUnsafe).length;
+  document.getElementById('scriptsBadge').innerText=Object.keys(allScripts).length;
+  document.getElementById('usersBadge').innerText=Object.keys(allUsers).length;
+  document.getElementById('safetyBadge').innerText=Object.keys(allUnsafe).length;
+  document.getElementById('codesBadge').innerText=Object.keys(allCodes).length;
+  const srPending=Object.values(allScriptRequests).filter(r=>r.status==='pending').length;
+  const srBadge=document.getElementById('scriptReqBadge');
+  if(srPending>0){srBadge.innerText=srPending;srBadge.style.display='inline-block';}else srBadge.style.display='none';
+  const sbiPending=Object.values(allScriptImports).filter(r=>r.status==='pending').length;
+  const sbiBadge=document.getElementById('sbImportBadge');
+  if(sbiPending>0){sbiBadge.innerText=sbiPending;sbiBadge.style.display='inline-block';}else sbiBadge.style.display='none';
+  const bannedCount=Object.values(allUsers).filter(u=>u.is_banned===true).length;
+  const banBadge=document.getElementById('banListBadge');
+  if(bannedCount>0){banBadge.innerText=bannedCount;banBadge.style.display='inline-block';}else banBadge.style.display='none';
+  renderRecentScripts();renderRecentUsers();renderFullScripts();renderUsers();
+  renderAnnouncements(ann.data||[]);
+}
+
+/* ─── Overview Tables ─── */
+function renderRecentScripts(){
+  const b=document.getElementById('recentBody');b.innerHTML='';
+  const e=Object.values(allScripts).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="4">لا توجد سكربتات</td></tr>';return;}
+  e.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td class="t-title">${esc(s.title)||'—'}</td><td><span class="t-cat">${esc(s.category)||'—'}</span></td><td style="color:var(--mid)">${esc(s.author_name)||'مجهول'}</td><td>👍 ${s.likes_count||0}</td>`;b.appendChild(tr);});
+}
+
+function renderRecentUsers(){
+  const b=document.getElementById('recentUsersBody');b.innerHTML='';
+  Object.values(allUsers).slice(0,5).forEach(u=>{
+    const s=Object.values(allScripts).filter(x=>x.uploader_id===u.id).length;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${esc(u.username)||DEFAULT_NAME}</td><td>⭐ ${u.points||0}</td><td>🏅 ${u.extra?.badges?Object.keys(u.extra.badges).length:0}</td><td>📜 ${s}</td>`;
+    b.appendChild(tr);
+  });
+}
+
+function esc(str){ return (str==null?'':String(str)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+/* ─── Scripts Table ─── */
+function renderFullScripts(f=''){
+  const b=document.getElementById('fullScriptsBody');b.innerHTML='';
+  const e=Object.values(allScripts).filter(s=>!f||(s.title||'').toLowerCase().includes(f)||(s.author_name||'').toLowerCase().includes(f)).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="7">لا توجد نتائج</td></tr>';return;}
+  e.forEach((s,i)=>{
+    const avg=s.votes?(s.rating/s.votes).toFixed(1):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="color:var(--lo);font-size:0.72rem">${i+1}</td><td class="t-title">${esc(s.title)||'—'}</td><td><span class="t-cat">${esc(s.category)||'—'}</span></td><td style="color:var(--mid)">${esc(s.author_name)||'مجهول'}</td><td>👍 ${s.likes_count||0}</td><td>⭐ ${avg}</td><td><div class="t-actions"><button class="t-btn edit">✏️</button><button class="t-btn del">🗑️</button></div></td>`;
+    tr.querySelector('.edit').onclick=()=>openEdit(s);
+    tr.querySelector('.del').onclick=()=>deleteScript(s,tr);
+    b.appendChild(tr);
+  });
+}
+
+document.getElementById('scriptSearch').addEventListener('input',e=>renderFullScripts(e.target.value.toLowerCase().trim()));
+
+async function deleteScript(s,row){
+  if(!confirm(`حذف "${s.title}" نهائياً؟`))return;
+  await supabase.from('scripts').delete().eq('id',s.id);
+  delete allScripts[s.id];
+  row.style.cssText+='opacity:0;transition:0.3s';
+  setTimeout(()=>{row.remove();updateScriptCount();renderRecentScripts();},300);
+  logActivity('🗑️',`حذف سكربت: ${s.title}`);toast(`🗑️ تم حذف "${s.title}"`);
+}
+
+function updateScriptCount(){const n=Object.keys(allScripts).length;document.getElementById('st-scripts').innerText=n;document.getElementById('scriptsBadge').innerText=n;}
+
+/* ─── Edit Modal ─── */
+async function openEdit(s){
+  document.getElementById('editId').value=s.id;
+  document.getElementById('editTitle').value=s.title||'';
+  const codeEl=document.getElementById('editCode');
+  codeEl.value=s.code||'';
+  if(s.code==null){
+    codeEl.value='... جاري تحميل الكود';
+    const { data } = await supabase.from('scripts').select('code').eq('id',s.id).maybeSingle();
+    s.code=data?.code||'';
+    codeEl.value=s.code;
+  }
+  document.getElementById('editDesc').value=s.description||'';
+  document.getElementById('editCategory').value=s.category||'';
+  document.getElementById('editModal').classList.add('open');
+}
+
+document.getElementById('cancelEditBtn').onclick=()=>document.getElementById('editModal').classList.remove('open');
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target===document.getElementById('editModal'))document.getElementById('editModal').classList.remove('open');});
+
+document.getElementById('saveEditBtn').onclick=async()=>{
+  const id=document.getElementById('editId').value;
+  const upd={title:document.getElementById('editTitle').value.trim(),code:document.getElementById('editCode').value.trim(),description:document.getElementById('editDesc').value.trim(),category:document.getElementById('editCategory').value};
+  if(!upd.title||!upd.code)return alert('العنوان والكود مطلوبان');
+  await supabase.from('scripts').update(upd).eq('id',id);
+  Object.assign(allScripts[id],upd);
+  renderFullScripts(document.getElementById('scriptSearch').value.toLowerCase());
+  renderRecentScripts();
+  document.getElementById('editModal').classList.remove('open');
+  logActivity('✏️',`تعديل: ${upd.title}`);toast('✅ تم حفظ التعديلات');
+};
+
+/* ─── PUBLISH ─── */
+let pubSelectedMap=null, pubImageBase64=null;
+
+document.querySelectorAll('.map-mini-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.map-mini-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    pubSelectedMap=btn.dataset.map||null;
+    document.getElementById('customMapInput').value='';
+    updatePreview();
+  });
+});
+
+document.getElementById('customMapInput').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  document.querySelectorAll('.map-mini-btn').forEach(b=>b.classList.remove('selected'));
+  pubSelectedMap=v||null;updatePreview();
+});
+
+['newTitle','newDesc','newCategory'].forEach(id=>document.getElementById(id)?.addEventListener('input',updatePreview));
+
+function updatePreview(){
+  const t=document.getElementById('newTitle').value.trim(),c=document.getElementById('newCategory').value,pr=document.getElementById('pubPreview');
+  if(t||c){
+    pr.style.display='block';
+    const mapName=(pubSelectedMap||'').trim();
+    const finalTitle=t?(mapName?`سكربت ماب "${mapName}"`:`سكربت "${t}"`):'—';
+    document.getElementById('previewTitle').innerText=finalTitle;
+    const m=[];if(c)m.push(`📁 ${c}`);if(pubSelectedMap)m.push(`🗺️ ${pubSelectedMap}`);document.getElementById('previewMeta').innerText=m.join('  ·  ')||'لم يُحدد';
+  }
+  else pr.style.display='none';
+}
+
+document.getElementById('newCode').addEventListener('input',e=>{
+  const n=e.target.value.length,el=document.getElementById('codeCounter');
+  el.textContent=`${n.toLocaleString()} حرف`;el.classList.toggle('warn',n>50000);
+});
+
+const pubZone=document.getElementById('pubUploadZone'),pubInput=document.getElementById('pubImgInput');
+pubZone.addEventListener('click',()=>{if(!pubZone.classList.contains('has-img'))pubInput.click();});
+pubZone.addEventListener('dragover',e=>{e.preventDefault();pubZone.style.borderColor='rgba(139,92,246,0.45)';});
+pubZone.addEventListener('dragleave',()=>pubZone.style.borderColor='');
+pubZone.addEventListener('drop',e=>{e.preventDefault();pubZone.style.borderColor='';const f=e.dataTransfer.files[0];if(f)processPubImage(f);});
+pubInput.addEventListener('change',e=>{if(e.target.files[0])processPubImage(e.target.files[0]);});
+
+async function processPubImage(file){
+  if(!file.type.startsWith('image/')){toast('❌ ليس ملف صورة');return;}
+  if(file.size>12*1024*1024){toast('❌ الصورة أكبر من 12MB');return;}
+  document.getElementById('pubImgStatus').textContent='⏳ معالجة...';
+  const compressed=await new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>800){h=Math.round(h*800/w);w=800;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',0.82));};img.onerror=rej;img.src=e.target.result;};
+    r.onerror=rej;r.readAsDataURL(file);
+  });
+  pubImageBase64=compressed;
+  document.getElementById('pubImgPreview').src=compressed;
+  pubZone.classList.add('has-img');
+  document.getElementById('pubImgStatus').textContent=`✅ جاهز — ${((compressed.length*0.75)/1024/1024).toFixed(2)} MB`;
+  document.getElementById('pubImgActions').style.display='flex';
+}
+
+window.changePubImg=()=>{pubInput.click();};
+window.removePubImg=()=>{pubImageBase64=null;document.getElementById('pubImgPreview').src='';pubZone.classList.remove('has-img');pubInput.value='';document.getElementById('pubImgStatus').textContent='';document.getElementById('pubImgActions').style.display='none';};
+
+document.getElementById('addScriptBtn').onclick=async()=>{
+  const title=document.getElementById('newTitle').value.trim();
+  const code=document.getElementById('newCode').value.trim();
+  const desc=document.getElementById('newDesc').value.trim();
+  const category=document.getElementById('newCategory').value;
+  if(!title||!code||!category){toast('❌ العنوان والكود والقسم مطلوبين');return;}
+
+  const safety=await checkCodeSafety(code);
+  if(safety.blocked){
+    toast('🚫 تم رفض النشر — الكود يشبه سكربت غير آمن معروف');
+    alert(`🚫 لا يمكن نشر هذا السكربت.\n\nالسبب: يتطابق بنسبة عالية مع سكربت مسجّل في قائمة السكربتات الغير آمنة.\n${safety.matchName?('السكربت المشابه: '+safety.matchName):''}\n\nإذا كنت متأكداً أن هذا السكربت مختلف وآمن، يمكنك مراجعته يدوياً أو تعديله قبل النشر.`);
+    return;
+  }
+
+  const btn=document.getElementById('addScriptBtn');
+  btn.disabled=true;btn.innerHTML='⏳ جارٍ النشر...';
+  const mapName=(pubSelectedMap||'').trim();
+  const finalTitle=mapName?`سكربت ماب "${mapName}"`:`سكربت "${title}"`;
+  const data={title:finalTitle,code,description:desc,category,author_name:'سكربت من الإدارة',likes_count:0,rating:0,votes:0,extra:{}};
+  if(pubSelectedMap)data.extra.map=pubSelectedMap;
+  if(pubImageBase64)data.image_base64=pubImageBase64;
+
+  const { data: inserted, error } = await supabase.from('scripts').insert(data).select().single();
+  if(error){ toast('❌ حصل خطأ: '+error.message); btn.disabled=false;btn.innerHTML='📤 نشر السكربت'; return; }
+  allScripts[inserted.id]=inserted;
+
+  toast('✅ تم نشر السكربت!');
+  document.getElementById('newTitle').value='';document.getElementById('newCode').value='';document.getElementById('newDesc').value='';document.getElementById('newCategory').value='';
+  document.getElementById('codeCounter').textContent='0 حرف';
+  document.querySelectorAll('.map-mini-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector('.map-mini-btn.no-map').classList.add('selected');
+  pubSelectedMap=null;pubImageBase64=null;
+  window.removePubImg();updatePreview();
+  renderFullScripts();renderRecentScripts();updateScriptCount();
+  logActivity('📤',`نشر سكربت: ${title}`);
+  btn.disabled=false;btn.innerHTML='📤 نشر السكربت';
+};
+
+/* ─── Users ─── */
+function renderUsers(f=''){
+  const b=document.getElementById('usersBody');b.innerHTML='';
+  let e=Object.values(allUsers);
+  if(f)e=e.filter(u=>(u.username||'').toLowerCase().includes(f));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="6">لا يوجد مستخدمون</td></tr>';return;}
+  e.forEach(u=>{
+    const name=u.username||DEFAULT_NAME;
+    const scripts=Object.values(allScripts).filter(s=>s.uploader_id===u.id).length;
+    const banned=u.is_banned===true;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div style="font-weight:800">${esc(name)}</div></td><td>📜 ${scripts}</td><td>⭐ ${u.points||0}</td><td>🏅 ${u.extra?.badges?Object.keys(u.extra.badges).length:0}</td><td>${banned?'<span class="banned-badge">محظور</span>':'<span style="color:var(--green);font-size:0.72rem;font-weight:800">✅ نشط</span>'}</td><td><div class="t-actions"><button class="t-btn view">👤</button><button class="t-btn pts">⭐</button><button class="t-btn vip" title="تفعيل/إلغاء VIP" style="${u.is_vip?'background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2a00;font-weight:900':''}">${u.is_vip?'👑 VIP':'👑'}</button><button class="t-btn ${banned?'unban':'ban'}">${banned?'✅ رفع':'🚫 حظر'}</button></div></td>`;
+    tr.querySelector('.view').onclick=()=>window.open(`profile.html?uid=${u.id}`,'_blank');
+    tr.querySelector('.vip').onclick=()=>toggleVip(u.id,u);
+    tr.querySelector('.pts').onclick=()=>{const p=prompt(`إضافة نقاط لـ ${name}:`);if(!p||isNaN(p))return;addPtsToUid(u.id,parseInt(p));};
+    tr.querySelector(`.${banned?'unban':'ban'}`).onclick=()=>toggleBan(u.id,u,banned);
+    b.appendChild(tr);
+  });
+}
+
+async function toggleVip(uid,u){
+  const name=u.username||DEFAULT_NAME;
+  const makeVip=!u.is_vip;
+  if(!confirm(makeVip?`تفعيل VIP لـ ${name}؟`:`إلغاء VIP عن ${name}؟`))return;
+  const patch={ is_vip:makeVip, vip_since:makeVip?new Date().toISOString():null };
+  const { error }=await updUser(uid, patch);
+  if(error){toast('❌ فشل تحديث VIP: '+error.message);return;}
+  allUsers[uid]={...u,...patch};
+  renderUsers(document.getElementById('userSearch')?.value.toLowerCase().trim()||'');
+  toast(makeVip?`👑 ${name} بقى VIP`:`تم إلغاء VIP عن ${name}`);
+  logActivity('👑',`${makeVip?'تفعيل':'إلغاء'} VIP: ${name}`);
+}
+
+document.getElementById('userSearch')?.addEventListener('input',e=>renderUsers(e.target.value.toLowerCase().trim()));
+
+function toggleBan(uid,u,isBanned){
+  if(isBanned)openUnbanModal(uid,u);
+  else openBanModal(uid,u);
+}
+
+/* ─── Ban / Unban modals ─── */
+function openBanModal(uid,u){
+  document.getElementById('banUid').value=uid;
+  document.getElementById('banTargetLabel').innerText=`المستخدم: ${u.username||DEFAULT_NAME}`;
+  document.getElementById('banReasonInput').value='';
+  document.getElementById('banDurationInput').value='permanent';
+  document.getElementById('banEmailToo').checked=true;
+  document.getElementById('banModal').classList.add('open');
+}
+document.getElementById('cancelBanBtn').onclick=()=>document.getElementById('banModal').classList.remove('open');
+
+document.getElementById('confirmBanBtn').onclick=async()=>{
+  const uid=document.getElementById('banUid').value;
+  const u=allUsers[uid]||{};
+  const reason=document.getElementById('banReasonInput').value.trim()||'بدون سبب محدد';
+  const durationVal=document.getElementById('banDurationInput').value;
+  const blockEmailToo=document.getElementById('banEmailToo').checked;
+  const now=Date.now();
+  const expiresAt=durationVal==='permanent'?null:now+parseInt(durationVal)*24*60*60*1000;
+  const banRecord={type:'ban',reason,bannedAt:now,bannedBy:adminUsername,banExpiresAt:expiresAt};
+  const newBanCount=(u.extra?.banCount||0)+1;
+  const newHistory=[...(u.extra?.banHistory||[]),banRecord];
+  const newExtra={...(u.extra||{}),banHistory:newHistory,banExpiresAt:expiresAt,banReason:reason,bannedAt:now,bannedBy:adminUsername,banCount:newBanCount};
+
+  await updUser(uid, { is_banned:true, extra:newExtra });
+
+  if(blockEmailToo && u.email){
+    await supabase.from('banned_emails').upsert({ email:u.email.toLowerCase(), reason, banned_by:adminUserId });
+  }
+
+  allUsers[uid]={...u,is_banned:true,extra:newExtra};
+  document.getElementById('banModal').classList.remove('open');
+  renderUsers(document.getElementById('userSearch')?.value?.toLowerCase()||'');
+  renderBanList();
+  logActivity('🚫',`حظر ${durationVal==='permanent'?'دائم':`(${durationVal} يوم)`}: ${u.username||uid} — السبب: ${reason}`);
+  toast('🚫 تم الحظر');
+};
+
+function openUnbanModal(uid,u){
+  document.getElementById('unbanUid').value=uid;
+  document.getElementById('unbanTargetLabel').innerText=`المستخدم: ${u.username||DEFAULT_NAME}`;
+  document.getElementById('unbanReasonInput').value='';
+  document.getElementById('unbanModal').classList.add('open');
+}
+document.getElementById('cancelUnbanBtn').onclick=()=>document.getElementById('unbanModal').classList.remove('open');
+
+document.getElementById('confirmUnbanBtn').onclick=async()=>{
+  const uid=document.getElementById('unbanUid').value;
+  const u=allUsers[uid]||{};
+  const reason=document.getElementById('unbanReasonInput').value.trim();
+  const now=Date.now();
+  const record={type:'unban',unbannedAt:now,unbanReason:reason||'—',unbannedBy:adminUsername};
+  const newHistory=[...(u.extra?.banHistory||[]),record];
+  const newExtra={...(u.extra||{}),banHistory:newHistory,banExpiresAt:null};
+  await updUser(uid, { is_banned:false, extra:newExtra });
+  allUsers[uid]={...u,is_banned:false,extra:newExtra};
+  document.getElementById('unbanModal').classList.remove('open');
+  renderUsers(document.getElementById('userSearch')?.value?.toLowerCase()||'');
+  renderBanList();
+  logActivity('✅',`رفع حظر: ${u.username||uid}${reason?' — '+reason:''}`);
+  toast('✅ تم رفع الحظر');
+};
+
+window.unbanFromList=(uid)=>{ openUnbanModal(uid, allUsers[uid]||{}); };
+
+/* ─── Ban History Modal ─── */
+window.showBanHistory=(uid)=>{
+  const u=allUsers[uid]||{};
+  const hist=(u.extra?.banHistory||[]).slice().sort((a,x)=>(x.bannedAt||x.unbannedAt||0)-(a.bannedAt||a.unbannedAt||0));
+  const list=document.getElementById('banHistoryList');
+  if(!hist.length){list.innerHTML='<div style="color:var(--lo);text-align:center;padding:20px">لا يوجد سجل بعد</div>';}
+  else{
+    list.innerHTML=hist.map(h=>{
+      const d=new Date(h.bannedAt||h.unbannedAt||0).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      return h.bannedAt
+        ? `<div class="ban-history-item">🚫 <b>حظر</b> — ${esc(h.reason)||'—'}<br><span style="font-size:0.68rem">بواسطة ${esc(h.bannedBy)||'—'} · ${d}${h.banExpiresAt?' · حتى '+new Date(h.banExpiresAt).toLocaleDateString('ar-EG'):' · دائم'}</span></div>`
+        : `<div class="ban-history-item">✅ <b>رفع حظر</b> — ${esc(h.unbanReason)||'—'}<br><span style="font-size:0.68rem">بواسطة ${esc(h.unbannedBy)||'—'} · ${d}</span></div>`;
+    }).join('');
+  }
+  document.getElementById('banHistoryModal').classList.add('open');
+};
+document.getElementById('closeBanHistoryBtn').onclick=()=>document.getElementById('banHistoryModal').classList.remove('open');
+
+/* ─── Ban List section ─── */
+window.filterBanTab=(btn,tab)=>{
+  document.querySelectorAll('#sec-ban-list .rf-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('banUsersTab').style.display=tab==='users'?'block':'none';
+  document.getElementById('banEmailsTab').style.display=tab==='emails'?'block':'none';
+  if(tab==='emails')renderBlockedEmails();
+};
+
+async function autoExpireBans(){
+  const now=Date.now();
+  const expired=Object.values(allUsers).filter(u=>u.is_banned===true&&u.extra?.banExpiresAt&&u.extra.banExpiresAt<now);
+  for(const u of expired){
+    const record={type:'unban',unbannedAt:now,unbanReason:'انتهت مدة الحظر تلقائيًا',unbannedBy:'النظام'};
+    const newHistory=[...(u.extra?.banHistory||[]),record];
+    const newExtra={...(u.extra||{}),banHistory:newHistory,banExpiresAt:null};
+    await updUser(u.id, { is_banned:false, extra:newExtra });
+    allUsers[u.id].is_banned=false;
+    allUsers[u.id].extra=newExtra;
+    logActivity('⏰',`انتهت مدة الحظر تلقائيًا: ${u.username||u.id}`);
+  }
+}
+
+async function renderBanList(){
+  await autoExpireBans();
+
+  const b=document.getElementById('banListBody');b.innerHTML='';
+  const f=(document.getElementById('banSearch')?.value||'').toLowerCase().trim();
+  let banned=Object.values(allUsers).filter(u=>u.is_banned===true);
+  if(f)banned=banned.filter(u=>(u.username||'').toLowerCase().includes(f)||(u.extra?.banReason||'').toLowerCase().includes(f));
+
+  const badge=document.getElementById('banListBadge');
+  const totalBanned=Object.values(allUsers).filter(u=>u.is_banned===true).length;
+  if(totalBanned>0){badge.innerText=totalBanned;badge.style.display='inline-block';}else badge.style.display='none';
+
+  if(!banned.length){b.innerHTML='<tr class="empty-row"><td colspan="7">لا يوجد مستخدمون محظورون حاليًا</td></tr>';}
+  else{
+    banned.forEach(u=>{
+      const date=u.extra?.bannedAt?new Date(u.extra.bannedAt).toLocaleDateString('ar-EG'):'—';
+      const expiryHtml=!u.extra?.banExpiresAt
+        ?'<span class="ban-expiry perm">دائم</span>'
+        :`<span class="ban-expiry temp">حتى ${new Date(u.extra.banExpiresAt).toLocaleDateString('ar-EG')}</span>`;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td><div style="font-weight:800">${esc(u.username)||DEFAULT_NAME}</div></td>
+        <td class="ban-reason-cell" title="${esc(u.extra?.banReason)}">${esc(u.extra?.banReason)||'—'}</td>
+        <td style="font-size:0.72rem;color:var(--lo)">${esc(u.extra?.bannedBy)||'—'}</td>
+        <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+        <td>${expiryHtml}</td>
+        <td><span class="ban-count-pill">${u.extra?.banCount||1}×</span></td>
+        <td><div class="t-actions">
+          <button class="t-btn unban" onclick="unbanFromList('${u.id}')">✅ رفع الحظر</button>
+          <button class="t-btn view" onclick="showBanHistory('${u.id}')">🕒 السجل</button>
+        </div></td>`;
+      b.appendChild(tr);
+    });
+  }
+  renderBlockedEmails();
+}
+document.getElementById('banSearch')?.addEventListener('input',()=>renderBanList());
+
+async function renderBlockedEmails(){
+  const b=document.getElementById('blockedEmailsBody');b.innerHTML='';
+  const { data } = await supabase.from('banned_emails').select('*').order('created_at',{ascending:false});
+  allBannedEmails={}; (data||[]).forEach(r=>{ allBannedEmails[r.email]=r; });
+  const entries=Object.values(allBannedEmails);
+  if(!entries.length){b.innerHTML='<tr class="empty-row"><td colspan="5">لا توجد إيميلات محظورة مسبقًا</td></tr>';return;}
+  entries.forEach(rec=>{
+    const date=rec.created_at?new Date(rec.created_at).toLocaleDateString('ar-EG'):'—';
+    const bannedByUser=rec.banned_by?allUsers[rec.banned_by]?.username:null;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-weight:700">${esc(rec.email)}</td>
+      <td class="ban-reason-cell" title="${esc(rec.reason)}">${esc(rec.reason)||'—'}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${esc(bannedByUser)||'—'}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+      <td><button class="t-btn del" onclick="removeBlockedEmail('${rec.email}')">🗑️ إلغاء</button></td>`;
+    b.appendChild(tr);
+  });
+}
+
+document.getElementById('addBlockEmailBtn').onclick=async()=>{
+  const email=document.getElementById('newBlockEmail').value.trim().toLowerCase();
+  const reason=document.getElementById('newBlockReason').value.trim()||'بدون سبب محدد';
+  if(!email||!email.includes('@')){toast('❌ اكتب إيميل صحيح');return;}
+  await supabase.from('banned_emails').upsert({ email, reason, banned_by:adminUserId });
+  document.getElementById('newBlockEmail').value='';
+  document.getElementById('newBlockReason').value='';
+  logActivity('🚫',`حظر إيميل مباشرة: ${email} — ${reason}`);
+  toast('🚫 تم حظر الإيميل');
+  renderBlockedEmails();
+};
+
+window.removeBlockedEmail=async(email)=>{
+  if(!confirm('إلغاء حظر هذا الإيميل؟'))return;
+  await supabase.from('banned_emails').delete().eq('email',email);
+  logActivity('✅',`إلغاء حظر إيميل: ${email}`);
+  toast('✅ تم إلغاء حظر الإيميل');
+  renderBlockedEmails();
+};
+
+/* ─── Points ─── */
+async function findUidByEmail(identifier){
+  const q=(identifier||'').trim().toLowerCase();
+  if(!q)return null;
+  const found=Object.values(allUsers).find(u=>(u.username&&u.username.toLowerCase()===q)||(u.email&&u.email.toLowerCase()===q));
+  return found?found.id:null;
+}
+
+async function addPtsToUid(uid,amount){
+  if(!uid||!amount||amount<=0)return;
+  const u=allUsers[uid];
+  const cur=u?.points||0;
+  const newPoints=cur+amount;
+  const newLog={...(u?.extra?.pointsLog||{})};
+  newLog[Date.now()]={type:'admin',points:amount};
+  const newExtra={...(u?.extra||{}),pointsLog:newLog};
+  await updUser(uid, { points:newPoints, extra:newExtra });
+  if(allUsers[uid]){allUsers[uid].points=newPoints;allUsers[uid].extra=newExtra;}
+  logActivity('⭐',`إضافة ${amount} نقطة للمستخدم ${allUsers[uid]?.username||uid}`);
+  toast(`✅ تم إضافة ${amount} نقطة`);
+}
+
+window.addPointsToUser=async()=>{const e=document.getElementById('pts-email').value.trim(),a=parseInt(document.getElementById('pts-amount').value);if(!e||!a)return toast('❌ مطلوب اسم المستخدم والعدد');const uid=await findUidByEmail(e);if(!uid)return toast('❌ المستخدم غير موجود');await addPtsToUid(uid,a);};
+
+/* ─── Manual verify by username ─── */
+window.manualVerifyByEmail=async()=>{
+  const emailInput=document.getElementById('manual-verify-email');
+  const msg=document.getElementById('manual-verify-msg');
+  const identifier=emailInput.value.trim();
+  if(!identifier){msg.style.color='var(--red)';msg.textContent='❌ اكتب اسم المستخدم الأول';return;}
+  msg.style.color='var(--lo)';msg.textContent='⏳ جارٍ البحث...';
+  const uid=await findUidByEmail(identifier);
+  if(!uid){msg.style.color='var(--red)';msg.textContent='❌ مفيش مستخدم بالاسم ده';return;}
+  const userScripts=scriptsByUser(uid);
+  await Promise.all(userScripts.map(s=>supabase.from('scripts').update({is_verified:true,verified_at:new Date().toISOString()}).eq('id',s.id)));
+  userScripts.forEach(s=>{s.is_verified=true;});
+  const newExtra={...(allUsers[uid].extra||{}),verified:true};
+  await updUser(uid, { extra:newExtra });
+  allUsers[uid].extra=newExtra;
+  msg.style.color='var(--green)';msg.textContent=`✅ تم توثيق ${userScripts.length} سكربت لهذا المستخدم`;
+  toast(`✅ تم توثيق ${identifier} (${userScripts.length} سكربت)`);
+  logActivity('✅',`توثيق يدوي: ${identifier}`);
+  emailInput.value='';
+  loadVerifyRequests();
+};
+
+window.removePointsFromUser=async()=>{
+  const e=document.getElementById('pts-remove-email').value.trim(),a=parseInt(document.getElementById('pts-remove-amount').value);
+  if(!e||!a)return toast('❌ مطلوب اسم المستخدم والعدد');
+  const uid=await findUidByEmail(e);if(!uid)return toast('❌ غير موجود');
+  const newPoints=Math.max(0,(allUsers[uid].points||0)-a);
+  await updUser(uid, { points:newPoints });
+  allUsers[uid].points=newPoints;
+  logActivity('➖',`خصم ${a} نقطة من ${e}`);toast('✅ تم الخصم');
+};
+
+window.addPointsToAll=async()=>{
+  const a=parseInt(document.getElementById('pts-all-amount').value);
+  if(!a)return toast('❌ أدخل عدد النقاط');
+  if(!confirm(`إضافة ${a} نقطة لكل المستخدمين؟`))return;
+  for(const u of Object.values(allUsers)){
+    const newPoints=(u.points||0)+a;
+    await updUser(u.id, { points:newPoints });
+    u.points=newPoints;
+  }
+  logActivity('🎁',`إضافة ${a} نقطة للجميع`);toast('✅ تم');
+};
+
+window.resetUserPoints=async()=>{
+  const e=document.getElementById('pts-reset-email').value.trim();if(!e)return toast('❌ أدخل اسم المستخدم');
+  const uid=await findUidByEmail(e);if(!uid)return toast('❌ غير موجود');
+  if(!confirm(`إعادة نقاط ${e} إلى 0؟`))return;
+  await updUser(uid, { points:0 });
+  allUsers[uid].points=0;
+  logActivity('🔄',`إعادة تعيين نقاط ${e}`);toast('✅ تم');
+};
+
+function renderTopPoints(){
+  const b=document.getElementById('topPointsBody');b.innerHTML='';
+  const s=Object.values(allUsers).filter(u=>(u.points||0)>0).sort((a,x)=>(x.points||0)-(a.points||0)).slice(0,10);
+  if(!s.length){b.innerHTML='<tr class="empty-row"><td colspan="4">لا توجد نقاط</td></tr>';return;}
+  s.forEach((u,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${esc(u.username)||DEFAULT_NAME}</td><td>⭐ ${u.points||0}</td><td>—</td>`;b.appendChild(tr);});
+}
+
+/* ─── Redeem Codes ─── */
+function renderCodes(){
+  const b=document.getElementById('codesBody'); if(!b)return; b.innerHTML='';
+  const e=Object.values(allCodes).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="5">لا توجد أكواد بعد</td></tr>';return;}
+  e.forEach(c=>{
+    const date=c.created_at?new Date(c.created_at).toLocaleDateString('ar-EG'):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="t-title" style="direction:ltr;text-align:left;font-family:'Fira Code',monospace">${esc(c.code)}</td><td>⭐ ${c.points||0}</td><td>👥 ${c._usesCount||0}</td><td style="font-size:0.72rem;color:var(--lo)">${date}</td><td><div class="t-actions"><button class="t-btn del">🗑️</button></div></td>`;
+    tr.querySelector('.del').onclick=()=>deleteRedeemCode(c.code,tr);
+    b.appendChild(tr);
+  });
+}
+
+window.createRedeemCode=async()=>{
+  const textInput=document.getElementById('code-new-text');
+  const ptsInput=document.getElementById('code-new-points');
+  const code=textInput.value.trim().toUpperCase().replace(/\s+/g,'');
+  const pts=parseInt(ptsInput.value);
+  if(!code||!pts||pts<=0)return toast('❌ مطلوب كود صحيح وعدد نقاط أكبر من صفر');
+  if(allCodes[code])return toast('❌ الكود ده موجود بالفعل');
+  const { data, error } = await supabase.from('redeem_codes').insert({ code, points:pts }).select().single();
+  if(error){toast('❌ حصل خطأ: '+error.message);return;}
+  data._usesCount=0;
+  allCodes[code]=data;
+  textInput.value='';ptsInput.value='';
+  renderCodes();
+  document.getElementById('codesBadge').innerText=Object.keys(allCodes).length;
+  logActivity('🎟️',`إنشاء كود نقاط: ${code} (${pts} نقطة)`);
+  toast('✅ تم إنشاء الكود');
+};
+
+async function deleteRedeemCode(code,row){
+  if(!confirm(`حذف الكود "${code}"؟ (لن يقدر أي حد يستخدمه بعد كده)`))return;
+  await supabase.from('redeem_codes').delete().eq('code',code);
+  delete allCodes[code];
+  row.style.cssText+='opacity:0;transition:0.3s';
+  setTimeout(()=>{row.remove();document.getElementById('codesBadge').innerText=Object.keys(allCodes).length;},300);
+  logActivity('🗑️',`حذف كود نقاط: ${code}`);
+  toast('🗑️ تم الحذف');
+}
+
+/* ─── Badges ─── */
+async function patchUserExtra(uid,patch){
+  const u=allUsers[uid];
+  const newExtra={...(u?.extra||{}),...patch};
+  await updUser(uid, { extra:newExtra });
+  if(allUsers[uid])allUsers[uid].extra=newExtra;
+  return newExtra;
+}
+
+window.grantBadge=async()=>{
+  const e=document.getElementById('badge-email').value.trim(),bid=document.getElementById('badge-select').value;
+  if(!e||!bid)return toast('❌ مطلوب اسم المستخدم والبادج');
+  const uid=await findUidByEmail(e);if(!uid)return toast('❌ غير موجود');
+  const badges={...(allUsers[uid].extra?.badges||{}),[bid]:{earnedAt:Date.now(),rarity:'admin',grantedByAdmin:true}};
+  await patchUserExtra(uid,{badges});
+  logActivity('🏅',`منح بادج ${bid} لـ ${e}`);toast('✅ تم منح البادج');
+};
+
+window.revokeBadge=async()=>{
+  const e=document.getElementById('badge-remove-email').value.trim(),bid=document.getElementById('badge-remove-id').value.trim();
+  if(!e||!bid)return toast('❌ مطلوب اسم المستخدم والـ ID');
+  const uid=await findUidByEmail(e);if(!uid)return toast('❌ غير موجود');
+  if(!confirm(`سحب بادج "${bid}" من ${e}؟`))return;
+  const badges={...(allUsers[uid].extra?.badges||{})};
+  delete badges[bid];
+  await patchUserExtra(uid,{badges});
+  logActivity('🗑️',`سحب بادج ${bid} من ${e}`);toast('✅ تم السحب');
+};
+
+window.clearAllBadges=async()=>{
+  const e=document.getElementById('badge-clear-email').value.trim();if(!e)return toast('❌ أدخل اسم المستخدم');
+  const uid=await findUidByEmail(e);if(!uid)return toast('❌ غير موجود');
+  if(!confirm(`مسح جميع بادجات ${e}؟`))return;
+  await patchUserExtra(uid,{badges:{}});
+  logActivity('🧹',`مسح بادجات ${e}`);toast('✅ تم المسح');
+};
+
+window.grantBadgeToAll=async()=>{
+  const bid=document.getElementById('badge-all-select').value;
+  if(!confirm(`منح بادج "${bid}" لجميع المستخدمين؟`))return;
+  for(const uid of Object.keys(allUsers)){
+    const badges={...(allUsers[uid].extra?.badges||{}),[bid]:{earnedAt:Date.now(),rarity:'admin',grantedByAdmin:true}};
+    await patchUserExtra(uid,{badges});
+  }
+  logActivity('🎯',`منح بادج ${bid} للجميع`);toast('✅ تم');
+};
+
+/* ─── Privacy: bulk email purge ─── */
+window.purgeAllStoredEmails=async()=>{
+  const withEmail=Object.values(allUsers).filter(u=>u.email);
+  if(!withEmail.length){toast('لا توجد إيميلات مخزّنة أصلًا');return;}
+  if(!confirm(`هيتم حذف الإيميل المخزّن نهائيًا لـ ${withEmail.length} مستخدم. الإجراء ده لا يمكن التراجع عنه. متأكد؟`))return;
+  if(!confirm('تأكيد أخير: فعلاً عايز تحذف كل الإيميلات دلوقتي؟'))return;
+
+  const btn=document.getElementById('purgeEmailsBtn');
+  const status=document.getElementById('purgeEmailsStatus');
+  btn.disabled=true;
+  status.innerText='⏳ جارٍ الحذف...';
+
+  const error = null; // الإيميلات مش بتتخزن في users أصلاً (الجدول خاص ومقفول على الأدمن)
+
+  btn.disabled=false;
+  if(error){
+    status.innerText='❌ حصل خطأ: '+error.message;
+  }else{
+    withEmail.forEach(u=>{ if(allUsers[u.id]) allUsers[u.id].email=null; });
+    status.innerText=`✅ تم حذف إيميلات ${withEmail.length} مستخدم`;
+    logActivity('🔒',`حذف جميع الإيميلات المخزّنة (${withEmail.length} مستخدم)`);
+    toast('✅ تم الحذف');
+  }
+};
+
+/* ─── Privacy: reset everyone's chosen username ─── */
+window.resetAllUsernames=async()=>{
+  const entries=Object.values(allUsers).filter(u=>u.username);
+  if(!entries.length){toast('لا توجد أسماء مستخدمين محفوظة أصلًا');return;}
+  if(!confirm(`هيتم مسح اسم المستخدم المحفوظ لـ ${entries.length} مستخدم. كل واحد فيهم هيضطر يختار اسم جديد أول ما يفتح البروفايل أو يسجل دخول. الإجراء ده لا يمكن التراجع عنه. متأكد؟`))return;
+  if(!confirm('تأكيد أخير: فعلاً عايز تمسح كل الأسماء دلوقتي؟'))return;
+
+  const btn=document.getElementById('resetUsernamesBtn');
+  const status=document.getElementById('resetUsernamesStatus');
+  btn.disabled=true;
+  let done=0, failed=0;
+
+  for(const u of entries){
+    try{
+      const newExtra={...(u.extra||{})};
+      delete newExtra.usernameChangedAt;
+      const { error } = await updUser(u.id, { username:null, extra:newExtra });
+      if(error) throw error;
+      allUsers[u.id].username=null;
+      allUsers[u.id].extra=newExtra;
+      done++;
+    }catch(e){
+      failed++;
+    }
+    status.innerText=`⏳ جارٍ المسح... ${done+failed}/${entries.length}`;
+  }
+
+  btn.disabled=false;
+  status.innerText=`✅ تم مسح ${done} اسم${failed?` — تعذّر مسح ${failed}`:''}`;
+  logActivity('🧹',`مسح جميع أسماء المستخدمين (${done} مستخدم${failed?`، فشل ${failed}`:''})`);
+  toast('✅ تم المسح — كل المستخدمين هيحتاجوا يختاروا اسم جديد');
+};
+
+/* ─── Privacy: fix old scripts' author field ─── */
+window.fixOldScriptAuthors=async()=>{
+  const entries=Object.values(allScripts).filter(s=>s.uploader_id);
+  if(!entries.length){toast('لا توجد سكربتات فيها uploader_id لتحديثها');return;}
+  if(!confirm(`هيتم تحديث حقل "المؤلف" لـ ${entries.length} سكربت بناءً على اسم المستخدم الحالي لصاحب كل سكربت. متابعة؟`))return;
+
+  const btn=document.getElementById('fixAuthorsBtn');
+  const status=document.getElementById('fixAuthorsStatus');
+  btn.disabled=true;
+  let updated=0, skipped=0, failed=0;
+
+  for(const s of entries){
+    try{
+      const uid=s.uploader_id;
+      const newName=(allUsers[uid]&&allUsers[uid].username)?allUsers[uid].username:DEFAULT_NAME;
+      if(s.author_name===newName){skipped++;}
+      else{
+        await supabase.from('scripts').update({ author_name:newName }).eq('id',s.id);
+        allScripts[s.id].author_name=newName;
+        updated++;
+      }
+    }catch(e){
+      failed++;
+    }
+    status.innerText=`⏳ جارٍ التحديث... ${updated+skipped+failed}/${entries.length}`;
+  }
+
+  btn.disabled=false;
+  status.innerText=`✅ تحديث ${updated} — بدون تغيير ${skipped}${failed?` — فشل ${failed}`:''}`;
+  logActivity('🔄',`تحديث أسماء مؤلفي ${updated} سكربت قديم`);
+  toast('✅ تم التحديث');
+};
+
+function renderTopBadges(){
+  const b=document.getElementById('topBadgesBody');b.innerHTML='';
+  const s=Object.values(allUsers).filter(u=>u.extra?.badges&&Object.keys(u.extra.badges).length>0).sort((a,x)=>Object.keys(x.extra?.badges||{}).length-Object.keys(a.extra?.badges||{}).length).slice(0,10);
+  if(!s.length){b.innerHTML='<tr class="empty-row"><td colspan="4">لا بيانات</td></tr>';return;}
+  s.forEach((u,i)=>{
+    const bg=u.extra?.badges||{},cnt=Object.keys(bg).length;
+    const lb=Object.entries(bg).sort((a,x)=>(x[1].earnedAt||0)-(a[1].earnedAt||0))[0];
+    const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${esc(u.username)||DEFAULT_NAME}</td><td>🏅 ${cnt}</td><td style="font-size:0.72rem;color:var(--lo)">${lb?esc(lb[0]):'—'}</td>`;b.appendChild(tr);
+  });
+}
+
+/* ─── Chat ─── */
+async function loadChat(){
+  const c=document.getElementById('chatContainer');c.innerHTML='';
+  const { data } = await supabase.from('chat_messages').select('*').order('created_at',{ascending:true}).limit(200);
+  (data||[]).forEach(renderChatMsg);
+  c.scrollTop=c.scrollHeight;
+
+  supabase.channel('admin-chat-stream')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{
+      renderChatMsg(payload.new);
+      c.scrollTop=c.scrollHeight;
+    })
+    .subscribe();
+}
+
+function renderChatMsg(msg){
+  const c=document.getElementById('chatContainer');
+  const key=msg.id;
+  const div=document.createElement('div');div.className='chat-msg';
+  const name=msg.username||'مجهول',time=msg.created_at?new Date(msg.created_at).toLocaleTimeString('ar-EG'):'';
+  div.innerHTML=`<div class="msg-avatar">${esc(name).charAt(0).toUpperCase()}</div><div class="msg-body"><div class="msg-user">${esc(name)}</div><div class="msg-text" id="mt-${key}">${esc(msg.text)}</div><div class="msg-time">${time}</div></div><div class="msg-actions"><button class="t-btn edit">✏️</button><button class="t-btn del">🗑️</button></div>`;
+  div.querySelector('.del').onclick=async()=>{if(!confirm('حذف الرسالة؟'))return;await supabase.from('chat_messages').delete().eq('id',key);div.remove();};
+  div.querySelector('.edit').onclick=async()=>{const cur=document.getElementById(`mt-${key}`).innerText,t=prompt('عدل الرسالة:',cur);if(!t)return;await supabase.from('chat_messages').update({text:t,edited:true}).eq('id',key);document.getElementById(`mt-${key}`).innerText=t;};
+  c.appendChild(div);
+}
+
+/* ─── Announcements ─── */
+document.getElementById('sendAnnBtn').onclick=async()=>{
+  const t=document.getElementById('annText').value.trim();if(!t)return toast('❌ اكتب نص الإعلان');
+  const { data, error } = await supabase.from('announcements').insert({ text:t }).select();
+  if(error){toast('❌ حصل خطأ: '+error.message);return;}
+  document.getElementById('annText').value='';
+  const { data: all } = await supabase.from('announcements').select('*');
+  renderAnnouncements(all||[]);
+  logActivity('📢',`إعلان: ${t.slice(0,40)}`);toast('✅ تم إرسال الإعلان');
+};
+
+function renderAnnouncements(rows){
+  const c=document.getElementById('annHistory');c.innerHTML='';
+  (rows||[]).slice().sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0)).forEach(ann=>{
+    const div=document.createElement('div');div.className='ann-item';
+    div.innerHTML=`<p>${esc(ann.text)}</p><span class="ann-time">${new Date(ann.created_at||0).toLocaleDateString('ar-EG')}</span>`;
+    c.appendChild(div);
+  });
+}
+
+/* ─── Settings ─── */
+const SETTINGS_KEYS=['maintenance','publish','chat','referral','likes','register'];
+
+async function loadSettings(){
+  const { data } = await supabase.from('site_settings').select('value').eq('key','general').maybeSingle();
+  if(!data)return;
+  const v=data.value||{};
+  SETTINGS_KEYS.forEach(k=>{const el=document.getElementById(`toggle-${k}`);if(el&&v[k]!==undefined)el.checked=v[k];});
+}
+
+document.getElementById('saveSettingsBtn').onclick=async()=>{
+  const v={};SETTINGS_KEYS.forEach(k=>{v[k]=document.getElementById(`toggle-${k}`)?.checked??true;});
+  await supabase.from('site_settings').upsert({ key:'general', value:v });
+  logActivity('⚙️','حفظ إعدادات الموقع');toast('✅ تم حفظ الإعدادات');
+};
+
+window.addNewAdmin=async()=>{
+  const identifier=document.getElementById('newAdminUid').value.trim();if(!identifier)return toast('❌ أدخل اسم المستخدم');
+  const uid=await findUidByEmail(identifier);
+  if(!uid){toast('❌ مفيش مستخدم بالاسم ده — لازم يكون عنده حساب على الموقع الأول');return;}
+  if(!confirm(`إضافة ${identifier} كأدمن؟`))return;
+  await updUser(uid, { is_admin:true });
+  if(allUsers[uid])allUsers[uid].is_admin=true;
+  logActivity('🔑',`إضافة أدمن: ${identifier}`);toast('✅ تم إضافة الأدمن');
+};
+
+/* ─── Safety ─── */
+function normalizeScriptName(name){ return (name||'').trim().toLowerCase().replace(/\s+/g,' '); }
+
+function renderUnsafeList(f=''){
+  const b=document.getElementById('unsafeBody'); if(!b) return; b.innerHTML='';
+  const e=Object.values(allUnsafe).filter(u=>!f||(u.original_name||'').toLowerCase().includes(f)).sort((a,x)=>new Date(x.reported_at||0)-new Date(a.reported_at||0));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="4">القائمة فاضية دلوقتي</td></tr>';return;}
+  e.forEach(u=>{
+    const date=u.reported_at?new Date(u.reported_at).toLocaleDateString('ar-EG'):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="t-title">⚠️ ${esc(u.original_name)||'—'}</td>
+      <td style="color:var(--mid);max-width:220px">${esc(u.reason)||'—'}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+      <td><div class="t-actions">
+        <button class="t-btn edit">✏️</button>
+        <button class="t-btn del">🗑️</button>
+      </div></td>`;
+    tr.querySelector('.edit').onclick=()=>openUnsafeEdit(u);
+    tr.querySelector('.del').onclick=()=>deleteUnsafe(u,tr);
+    b.appendChild(tr);
+  });
+}
+
+document.getElementById('unsafeSearch')?.addEventListener('input',e=>renderUnsafeList(e.target.value.toLowerCase().trim()));
+
+document.getElementById('addUnsafeBtn').onclick=async()=>{
+  const nameInput=document.getElementById('unsafeScriptName');
+  const reasonInput=document.getElementById('unsafeScriptReason');
+  const name=nameInput.value.trim();
+  if(!name){toast('❌ اكتب اسم السكربت الأول');return;}
+
+  const scriptKey=normalizeScriptName(name);
+  const reason=reasonInput.value.trim()||'تم الإبلاغ عنه من قبل الإدارة';
+
+  const btn=document.getElementById('addUnsafeBtn');
+  btn.disabled=true;btn.innerText='⏳ جارٍ الإضافة...';
+  try{
+    const existing=Object.values(allUnsafe).find(u=>u.script_key===scriptKey);
+    let row;
+    if(existing){
+      const { data, error } = await supabase.from('unsafe_scripts').update({ original_name:name, reason }).eq('id',existing.id).select().single();
+      if(error) throw error;
+      row=data;
+    }else{
+      const { data, error } = await supabase.from('unsafe_scripts').insert({ script_key:scriptKey, original_name:name, reason, reported_at:new Date().toISOString() }).select().single();
+      if(error) throw error;
+      row=data;
+    }
+    allUnsafe[row.id]=row;
+    document.getElementById('st-unsafe').innerText=Object.keys(allUnsafe).length;
+    document.getElementById('safetyBadge').innerText=Object.keys(allUnsafe).length;
+    nameInput.value='';reasonInput.value='';
+    renderUnsafeList();
+    logActivity('🛡️',`إضافة سكربت للقائمة الغير آمنة: ${name}`);
+    toast('✅ تم إضافة السكربت للقائمة');
+  }catch(err){
+    toast('❌ حصل خطأ: '+err.message);
+  }finally{
+    btn.disabled=false;btn.innerText='⚠️ إضافة للقائمة';
+  }
+};
+
+function openUnsafeEdit(u){
+  document.getElementById('editUnsafeId').value=u.id;
+  document.getElementById('editUnsafeName').value=u.original_name||'';
+  document.getElementById('editUnsafeReason').value=u.reason||'';
+  document.getElementById('editUnsafeModal').classList.add('open');
+}
+
+document.getElementById('cancelUnsafeEditBtn').onclick=()=>document.getElementById('editUnsafeModal').classList.remove('open');
+document.getElementById('editUnsafeModal').addEventListener('click',e=>{if(e.target===document.getElementById('editUnsafeModal'))document.getElementById('editUnsafeModal').classList.remove('open');});
+
+document.getElementById('saveUnsafeEditBtn').onclick=async()=>{
+  const id=document.getElementById('editUnsafeId').value;
+  const reason=document.getElementById('editUnsafeReason').value.trim();
+  await supabase.from('unsafe_scripts').update({ reason:reason||'تم الإبلاغ عنه من قبل الإدارة' }).eq('id',id);
+  if(allUnsafe[id])allUnsafe[id].reason=reason;
+  renderUnsafeList(document.getElementById('unsafeSearch')?.value?.toLowerCase()||'');
+  document.getElementById('editUnsafeModal').classList.remove('open');
+  logActivity('✏️',`تعديل بلاغ سكربت: ${allUnsafe[id]?.original_name||id}`);
+  toast('✅ تم حفظ التعديل');
+};
+
+async function deleteUnsafe(u,row){
+  if(!confirm(`إزالة "${u.original_name}" من القائمة الغير آمنة؟`))return;
+  await supabase.from('unsafe_scripts').delete().eq('id',u.id);
+  delete allUnsafe[u.id];
+  document.getElementById('st-unsafe').innerText=Object.keys(allUnsafe).length;
+  document.getElementById('safetyBadge').innerText=Object.keys(allUnsafe).length;
+  row.style.cssText+='opacity:0;transition:0.3s';
+  setTimeout(()=>row.remove(),300);
+  logActivity('🗑️',`إزالة من القائمة الغير آمنة: ${u.original_name}`);
+  toast('🗑️ تم الحذف');
+}
+
+/* ─── Unsafe CODE signatures + publish-time similarity guard ─── */
+function normalizeCode(code){
+  return (code||'')
+    .toLowerCase()
+    .replace(/--\[\[[\s\S]*?\]\]/g,'')
+    .replace(/--.*$/gm,'')
+    .replace(/["'][^"']*["']/g,'"s"')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function isSimpleLoader(code){
+  const c=(code||'').trim();
+  const lines=c.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length||lines.length>3) return false;
+  const loaderLine=/^(local\s+\w+\s*=\s*)?loadstring\s*\(\s*game\s*:\s*HttpGet\s*\(\s*['"][^'"]+['"]\s*(,\s*(true|false))?\s*\)\s*\)\s*\(\s*\)$/i;
+  const keyLine=/^(local\s+)?\w+\s*=\s*['"][^'"]*['"]$/;
+  return lines.every(l=>loaderLine.test(l)||keyLine.test(l)) && lines.some(l=>loaderLine.test(l));
+}
+
+function extractLoaderUrl(code){
+  const m=(code||'').match(/HttpGet\s*\(\s*['"]([^'"]+)['"]/i);
+  return m?m[1]:null;
+}
+
+function bigrams(s){
+  const out=new Set();
+  for(let i=0;i<s.length-1;i++)out.add(s.slice(i,i+2));
+  return out;
+}
+function similarity(a,b){
+  if(!a||!b)return 0;
+  if(a===b)return 1;
+  const A=bigrams(a),B=bigrams(b);
+  if(!A.size||!B.size)return 0;
+  let inter=0;
+  A.forEach(g=>{if(B.has(g))inter++;});
+  return (2*inter)/(A.size+B.size);
+}
+
+const UNSAFE_SIMILARITY_THRESHOLD=0.82;
+
+async function checkCodeSafety(code){
+  if(isSimpleLoader(code)){
+    return {blocked:false, isLoader:true, url:extractLoaderUrl(code)};
+  }
+  const norm=normalizeCode(code);
+  let best=0, bestName=null;
+  for(const sig of Object.values(allUnsafeCode)){
+    const sc=similarity(norm, normalizeCode(sig.code||''));
+    if(sc>best){best=sc;bestName=sig.name;}
+  }
+  if(best>=UNSAFE_SIMILARITY_THRESHOLD){
+    return {blocked:true, matchName:bestName, score:best};
+  }
+  return {blocked:false, score:best};
+}
+
+function renderUnsafeCodeList(){
+  const b=document.getElementById('unsafeCodeBody'); if(!b) return; b.innerHTML='';
+  const e=Object.values(allUnsafeCode).sort((a,x)=>new Date(x.added_at||0)-new Date(a.added_at||0));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="4">لا توجد نماذج كود مضافة بعد</td></tr>';return;}
+  e.forEach(sig=>{
+    const date=sig.added_at?new Date(sig.added_at).toLocaleDateString('ar-EG'):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="t-title">🧬 ${esc(sig.name)}</td>
+      <td style="color:var(--mid);max-width:220px">${esc(sig.reason)||'—'}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+      <td><div class="t-actions"><button class="t-btn del">🗑️</button></div></td>`;
+    tr.querySelector('.del').onclick=async()=>{
+      if(!confirm(`إزالة نموذج "${sig.name}"؟`))return;
+      await supabase.from('unsafe_code_signatures').delete().eq('id',sig.id);
+      delete allUnsafeCode[sig.id];
+      tr.style.cssText+='opacity:0;transition:0.3s';
+      setTimeout(()=>tr.remove(),300);
+      logActivity('🗑️',`إزالة نموذج كود غير آمن: ${sig.name}`);
+      toast('🗑️ تم الحذف');
+    };
+    b.appendChild(tr);
+  });
+}
+
+document.getElementById('addUnsafeCodeBtn').onclick=async()=>{
+  const nameInput=document.getElementById('unsafeCodeName');
+  const codeInput=document.getElementById('unsafeCodeSample');
+  const reasonInput=document.getElementById('unsafeCodeReason');
+  const name=nameInput.value.trim();
+  const code=codeInput.value.trim();
+  if(!name||!code){toast('❌ اكتب الاسم والكود');return;}
+  const btn=document.getElementById('addUnsafeCodeBtn');
+  btn.disabled=true;btn.innerText='⏳ جارٍ الإضافة...';
+  try{
+    const { data, error } = await supabase.from('unsafe_code_signatures').insert({ name, code, reason:reasonInput.value.trim()||'كود مطابق لسكربت ضار معروف' }).select().single();
+    if(error) throw error;
+    allUnsafeCode[data.id]=data;
+    nameInput.value='';codeInput.value='';reasonInput.value='';
+    renderUnsafeCodeList();
+    logActivity('🧬',`إضافة نموذج كود غير آمن: ${name}`);
+    toast('✅ تم إضافة النموذج');
+  }catch(err){
+    toast('❌ حصل خطأ: '+err.message);
+  }finally{
+    btn.disabled=false;btn.innerText='🧬 إضافة النموذج';
+  }
+};
+
+/* ─── Reports ─── */
+async function loadReports(){
+  const { data } = await supabase.from('reports').select('*');
+  allReports=keyById(data);
+  renderReports();
+  const p=Object.values(allReports).filter(r=>r.status==='pending').length;
+  const badge=document.getElementById('reportsBadge');
+  if(p>0){badge.innerText=p;badge.style.display='inline-block';}else badge.style.display='none';
+}
+
+function renderReports(f=currentFilter){
+  const c=document.getElementById('reportsContainer');if(!c)return;c.innerHTML='';
+  let e=Object.values(allReports).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0));
+  if(f!=='all')e=e.filter(r=>r.status===f);
+  if(!e.length){c.innerHTML=`<div style="text-align:center;padding:36px;color:var(--lo)">لا توجد بلاغات ${f!=='all'?'في هذه الفئة':''}</div>`;return;}
+  e.forEach(r=>{
+    const id=r.id;
+    const date=new Date(r.created_at||0).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const status=r.status||'pending';
+    const sl={pending:'🔴 جديد',reviewed:'🟡 مراجعة',resolved:'✅ محلول'}[status]||status;
+    const reporterName=r.reporter_id?(allUsers[r.reporter_id]?.username||'مستخدم'):'زائر مجهول';
+    const item=document.createElement('div');item.className=`report-item status-${status}`;
+    item.innerHTML=`
+      <div class="ri-header">
+        <span class="ri-reason">${esc(r.reason)||'—'}</span>
+        <span class="ri-status ${status}">${sl}</span>
+      </div>
+      <div class="ri-script">📜 ${esc(r.script_title)||r.script_id||'—'}</div>
+      <div class="ri-meta">👤 ${esc(reporterName)} &nbsp;·&nbsp; 🕐 ${date}</div>
+      ${r.details?`<div class="ri-details" id="det-${id}"><strong style="color:var(--lo);font-size:0.65rem;text-transform:uppercase;letter-spacing:0.5px">تفاصيل:</strong><p style="margin:3px 0 0">${esc(r.details)}</p></div>`:''}
+      ${r.admin_reply?`<div class="ri-existing-reply"><strong>✅ رد الأدمن:</strong>${esc(r.admin_reply)}</div>`:''}
+      <div class="ri-actions">
+        ${r.details?`<button class="t-btn view" onclick="toggleDetails('${id}')">📋 التفاصيل</button>`:''}
+        <button class="t-btn edit" onclick="openScriptLink('${r.script_id}')">🔗 فتح</button>
+        <button class="t-btn view" onclick="toggleReply('${id}')">💬 رد</button>
+        ${status!=='resolved'?`<button class="t-btn edit" onclick="changeStatus('${id}','reviewed')">🟡 مراجعة</button>`:''}
+        ${status!=='resolved'?`<button class="t-btn unban" onclick="changeStatus('${id}','resolved')">✅ حل</button>`:''}
+        <button class="t-btn del" onclick="deleteReport('${id}')">🗑️</button>
+      </div>
+      <div class="reply-box" id="reply-${id}">
+        <textarea placeholder="اكتب ردك..." id="replyText-${id}"></textarea>
+        <div style="display:flex;gap:6px">
+          <button class="t-btn edit" onclick="sendReply('${id}')">📨 إرسال</button>
+          <button class="t-btn del"  onclick="toggleReply('${id}')">إلغاء</button>
+        </div>
+      </div>`;
+    c.appendChild(item);
+  });
+}
+
+window.filterReports=(btn,s)=>{document.querySelectorAll('.rf-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentFilter=s;renderReports(s);};
+window.toggleDetails=id=>document.getElementById(`det-${id}`)?.classList.toggle('show');
+window.toggleReply=id=>document.getElementById(`reply-${id}`)?.classList.toggle('show');
+window.openScriptLink=id=>{if(id&&id!=='unknown')window.open(`script.html?id=${id}`,'_blank');};
+
+window.changeStatus=async(id,ns)=>{
+  await supabase.from('reports').update({ status:ns }).eq('id',id);
+  allReports[id].status=ns;
+  logActivity('🚩',`تغيير حالة بلاغ → ${ns}`);renderReports();
+};
+
+window.sendReply=async(id)=>{
+  const t=document.getElementById(`replyText-${id}`)?.value.trim();if(!t)return toast('❌ اكتب الرد أولاً');
+  await supabase.from('reports').update({ admin_reply:t, replied_at:new Date().toISOString(), status:'resolved' }).eq('id',id);
+  allReports[id].admin_reply=t;allReports[id].status='resolved';
+  const rep=allReports[id];
+  if(rep.reporter_id){
+    await supabase.from('notifications').insert({
+      user_id: rep.reporter_id,
+      type: 'report_reply',
+      text: `💬 رد الأدمن على بلاغك عن "${rep.script_title||'سكربت'}": ${t}`,
+      script_id: rep.script_id||null,
+    });
+  }
+  logActivity('💬',`رد على بلاغ`);toast('✅ تم إرسال الرد');renderReports();
+};
+
+window.deleteReport=async(id)=>{
+  if(!confirm('حذف هذا البلاغ؟'))return;
+  await supabase.from('reports').delete().eq('id',id);
+  delete allReports[id];renderReports();toast('🗑️ تم الحذف');
+};
+
+/* ─── Script Requests ─── */
+async function loadScriptRequests(){
+  const { data } = await supabase.from('script_requests').select('*');
+  allScriptRequests=keyById(data);
+  renderScriptRequests();
+}
+
+function renderScriptRequests(filter=''){
+  const b=document.getElementById('scriptReqBody');if(!b)return;b.innerHTML='';
+  let entries=Object.values(allScriptRequests).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0));
+  if(filter)entries=entries.filter(r=>(r.script_name||'').toLowerCase().includes(filter)||(r.note||'').toLowerCase().includes(filter));
+
+  const pending=Object.values(allScriptRequests).filter(r=>r.status==='pending').length;
+  const badge=document.getElementById('scriptReqBadge');
+  if(badge){if(pending>0){badge.innerText=pending;badge.style.display='inline-block';}else badge.style.display='none';}
+
+  if(!entries.length){b.innerHTML='<tr class="empty-row"><td colspan="5">لا توجد طلبات بعد</td></tr>';return;}
+  entries.forEach(r=>{
+    const id=r.id;
+    const date=r.created_at?new Date(r.created_at).toLocaleDateString('ar-EG'):'—';
+    const statusLabel=r.status==='done'
+      ?'<span style="color:var(--green);font-weight:800">✅ تم</span>'
+      :(r.status==='rejected'?'<span style="color:var(--red);font-weight:800">❌ مرفوض</span>':'<span style="color:var(--yellow);font-weight:800">⏳ قيد الانتظار</span>');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="t-title">${esc(r.script_name)||'—'}</td><td style="font-size:0.78rem;color:var(--lo);max-width:200px">${esc(r.note)||'—'}</td><td style="font-size:0.72rem;color:var(--lo)">${date}</td><td>${statusLabel}</td>
+      <td><div class="t-actions">
+        <button class="t-btn unban" onclick="markScriptRequest('${id}','done')">✅ تم</button>
+        <button class="t-btn ban" onclick="markScriptRequest('${id}','rejected')">❌ رفض</button>
+        <button class="t-btn del" onclick="deleteScriptRequest('${id}')">🗑️</button>
+      </div></td>`;
+    b.appendChild(tr);
+  });
+}
+
+window.markScriptRequest=async(id,status)=>{
+  await supabase.from('script_requests').update({ status }).eq('id',id);
+  if(allScriptRequests[id])allScriptRequests[id].status=status;
+  logActivity(status==='done'?'✅':'❌',`${status==='done'?'تنفيذ':'رفض'} طلب سكربت: ${allScriptRequests[id]?.script_name||id}`);
+  toast(status==='done'?'✅ تم التحديث':'❌ تم الرفض');
+  renderScriptRequests(document.getElementById('scriptReqSearch')?.value.toLowerCase()||'');
+};
+
+window.deleteScriptRequest=async(id)=>{
+  if(!confirm('حذف هذا الطلب؟'))return;
+  await supabase.from('script_requests').delete().eq('id',id);
+  delete allScriptRequests[id];
+  logActivity('🗑️','حذف طلب سكربت');
+  toast('🗑️ تم الحذف');
+  renderScriptRequests(document.getElementById('scriptReqSearch')?.value.toLowerCase()||'');
+};
+
+document.getElementById('scriptReqSearch')?.addEventListener('input',e=>renderScriptRequests(e.target.value.toLowerCase()));
+
+/* ============================================================
+   🔑 مفاتيح API — تعتمد على صلاحية is_admin() في RLS الخاصة
+   بجدول api_keys (select + update لكل الصفوف، وليس صف المستخدم
+   الحالي فقط)، فلا حاجة لأي endpoint إضافي في Flask.
+   ============================================================ */
+async function loadApiKeys(){
+  const { data, error } = await supabase
+    .from('api_keys')
+    .select('id,key_prefix,label,is_active,created_at,last_used_at,users(username)')
+    .order('created_at',{ascending:false});
+  if(error){ toast('❌ '+error.message); return; }
+  allApiKeys=keyById(data);
+  renderApiKeys();
+}
+
+function renderApiKeys(filter=''){
+  const b=document.getElementById('apiKeysBody'); if(!b) return; b.innerHTML='';
+  let entries=Object.values(allApiKeys).sort((a,x)=>new Date(x.created_at||0)-new Date(a.created_at||0));
+  if(filter)entries=entries.filter(k=>(k.users?.username||'').toLowerCase().includes(filter)||(k.label||'').toLowerCase().includes(filter));
+
+  const activeCount=Object.values(allApiKeys).filter(k=>k.is_active).length;
+  const badge=document.getElementById('apiKeysBadge');
+  if(badge)badge.innerText=activeCount;
+
+  if(!entries.length){b.innerHTML='<tr class="empty-row"><td colspan="7">لا توجد مفاتيح حتى الآن</td></tr>';return;}
+  entries.forEach(k=>{
+    const id=k.id;
+    const created=k.created_at?new Date(k.created_at).toLocaleString('ar-EG'):'—';
+    const lastUsed=k.last_used_at?new Date(k.last_used_at).toLocaleString('ar-EG'):'—';
+    const statusLabel=k.is_active
+      ?'<span style="color:var(--green);font-weight:800">✅ فعّال</span>'
+      :'<span style="color:var(--red);font-weight:800">❌ ملغى</span>';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-family:monospace;font-size:0.76rem">${esc(k.key_prefix)}</td>
+      <td class="t-title">${esc(k.users?.username)||'غير معروف'}</td>
+      <td style="font-size:0.78rem;color:var(--lo)">${esc(k.label)||'—'}</td>
+      <td>${statusLabel}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${created}</td>
+      <td style="font-size:0.72rem;color:var(--lo)">${lastUsed}</td>
+      <td><div class="t-actions">
+        ${k.is_active?`<button class="t-btn ban" onclick="revokeApiKey('${id}')">🚫 إلغاء</button>`:''}
+      </div></td>`;
+    b.appendChild(tr);
+  });
+}
+
+window.revokeApiKey=async(id)=>{
+  if(!confirm('هل أنت متأكد من إلغاء هذا المفتاح؟ لا يمكن التراجع عن هذا الإجراء.'))return;
+  const { error } = await supabase.from('api_keys').update({ is_active:false }).eq('id',id);
+  if(error){ toast('❌ فشل الإلغاء: '+error.message); return; }
+  if(allApiKeys[id])allApiKeys[id].is_active=false;
+  logActivity('🔑',`إلغاء مفتاح API: ${allApiKeys[id]?.users?.username||id}`);
+  toast('✅ تم إلغاء المفتاح');
+  renderApiKeys(document.getElementById('apiKeysSearch')?.value.toLowerCase()||'');
+};
+
+document.getElementById('apiKeysSearch')?.addEventListener('input',e=>renderApiKeys(e.target.value.toLowerCase()));
+
+/* ─── ScriptBlox Import Queue ─── */
+async function loadScriptImports(){
+  const { data } = await supabase.from('script_imports').select('*');
+  allScriptImports=keyById(data);
+  const pending=Object.values(allScriptImports).filter(r=>r.status==='pending').length;
+  const badge=document.getElementById('sbImportBadge');
+  if(pending>0){badge.innerText=pending;badge.style.display='inline-block';}else badge.style.display='none';
+  renderScriptImports(document.getElementById('sbImportSearch')?.value.toLowerCase()||'');
+}
+
+function renderScriptImports(filter=''){
+  const b=document.getElementById('sbImportBody'); if(!b) return; b.innerHTML='';
+  let e=Object.values(allScriptImports).sort((a,x)=>new Date(x.imported_at||0)-new Date(a.imported_at||0));
+  if(filter)e=e.filter(r=>(r.title||'').toLowerCase().includes(filter)||(r.game||'').toLowerCase().includes(filter));
+  if(!e.length){b.innerHTML='<tr class="empty-row"><td colspan="7">لا توجد طلبات استيراد بعد — دوس "📥 استيراد الآن" أو استنى الجدولة اليومية</td></tr>';return;}
+  e.forEach(r=>{
+    const id=r.id;
+    const date=r.imported_at?new Date(r.imported_at).toLocaleDateString('ar-EG'):'—';
+    const statusLabel=r.status==='approved'
+      ?'<span style="color:var(--green);font-weight:800">✅ منشور</span>'
+      :(r.status==='rejected'?'<span style="color:var(--red);font-weight:800">❌ مرفوض</span>':'<span style="color:var(--yellow);font-weight:800">⏳ قيد المراجعة</span>');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="t-title">${esc(r.title)||'—'}</td><td style="color:var(--mid)">${esc(r.game)||'—'}</td><td>${r.has_key?'🔒 نعم':'🔓 لا'}</td><td>${/^https:\/\//i.test(r.source_url||'')?`<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:#d8b4fe">🔗 المصدر</a>`:'—'}</td><td style="font-size:0.72rem;color:var(--lo)">${date}</td><td>${statusLabel}</td>
+      <td><div class="t-actions">
+        <button class="t-btn view">👁️ الكود</button>
+        ${r.status==='pending'?`<button class="t-btn unban">✅ نشر</button><button class="t-btn ban">❌ رفض</button>`:''}
+        <button class="t-btn del">🗑️</button>
+      </div></td>`;
+    tr.querySelector('.view').onclick=()=>{
+      alert(`📜 ${r.title||'—'}\n\n${(r.code||'لا يوجد كود').slice(0,3000)}${(r.code||'').length>3000?'\n\n... (تم الاقتصار على أول 3000 حرف)':''}`);
+    };
+    if(r.status==='pending'){
+      tr.querySelector('.unban').onclick=()=>approveScriptImport(id);
+      tr.querySelector('.ban').onclick=async()=>{
+        if(!confirm('رفض هذا السكربت المستورد؟'))return;
+        await supabase.from('script_imports').update({ status:'rejected' }).eq('id',id);
+        allScriptImports[id].status='rejected';
+        logActivity('❌',`رفض استيراد ScriptBlox: ${r.title||id}`);
+        toast('❌ تم الرفض');
+        renderScriptImports(document.getElementById('sbImportSearch')?.value.toLowerCase()||'');
+      };
+    }
+    tr.querySelector('.del').onclick=async()=>{
+      if(!confirm('حذف طلب الاستيراد ده نهائيًا؟'))return;
+      await supabase.from('script_imports').delete().eq('id',id);
+      delete allScriptImports[id];
+      toast('🗑️ تم الحذف');
+      renderScriptImports(document.getElementById('sbImportSearch')?.value.toLowerCase()||'');
+    };
+    b.appendChild(tr);
+  });
+}
+
+/* ─── Publish-as-account guard ─── */
+const PUBLISH_ACCOUNT_USERNAME='nox';
+
+function findAccountByName(name){
+  const target=name.trim().toLowerCase();
+  return Object.values(allUsers).find(u=>(u.username||'').trim().toLowerCase()===target);
+}
+
+window.approveScriptImport=(id)=>{
+  const r=allScriptImports[id];
+  if(!r)return;
+
+  const userEntries=Object.values(allUsers);
+  if(!userEntries.length){
+    alert('🚫 مفيش أي حساب مسجل في الموقع — لازم يكون في حساب عشان تقدر تنشر السكربت عليه. الحماية شغالة ومنعت النشر.');
+    return;
+  }
+
+  const noxAccount=findAccountByName(PUBLISH_ACCOUNT_USERNAME);
+  if(!noxAccount){
+    alert(`🚫 مفيش حساب مسجل اسمه "${PUBLISH_ACCOUNT_USERNAME}" — لازم الحساب ده يكون موجود في الموقع عشان تقدر تنشر السكربت عليه. الحماية شغالة ومنعت النشر.`);
+    return;
+  }
+
+  document.getElementById('publishImportId').value=id;
+  const sel=document.getElementById('publishAccountSelect');
+  sel.innerHTML=userEntries
+    .sort((a,x)=>(a.username||'').localeCompare(x.username||''))
+    .map(u=>{
+      const label=(u.username||u.id)+(u.extra?.verified?' ✅':'')+(u.is_banned?' 🚫محظور':'');
+      return `<option value="${u.id}">${esc(label)}</option>`;
+    }).join('');
+  sel.value=noxAccount.id;
+  document.getElementById('publishAccountModal').classList.add('open');
+};
+
+document.getElementById('cancelPublishBtn').onclick=()=>document.getElementById('publishAccountModal').classList.remove('open');
+document.getElementById('publishAccountModal').addEventListener('click',e=>{if(e.target===document.getElementById('publishAccountModal'))document.getElementById('publishAccountModal').classList.remove('open');});
+
+document.getElementById('confirmPublishBtn').onclick=async()=>{
+  const id=document.getElementById('publishImportId').value;
+  const uid=document.getElementById('publishAccountSelect').value;
+  const r=allScriptImports[id];
+  const u=allUsers[uid];
+
+  if(!r||!uid||!u){
+    alert('🚫 لازم تختار حساب مسجل وموجود فعليًا — تعذّر تأكيد الحساب فمنعنا النشر.');
+    return;
+  }
+
+  const btn=document.getElementById('confirmPublishBtn');
+  btn.disabled=true;btn.innerText='⏳ جارٍ النشر...';
+
+  try{
+    const safety=await checkCodeSafety(r.code||'');
+    if(safety.blocked){
+      alert(`🚫 رفض تلقائي — الكود يشبه بنسبة عالية سكربت في قائمة الغير آمنة.\n${safety.matchName?('السكربت المشابه: '+safety.matchName):''}\n\nراجع الكود يدوياً أو ارفض الطلب.`);
+      return;
+    }
+
+    const authorName=u.username||'مستخدم مسجل';
+    const mapName=(r.game||'').trim();
+    const publishTitle=mapName?`سكربت ماب "${mapName}"`:`سكربت "${(r.title||'مستورد').trim()}"`;
+    const scriptData={
+      title:publishTitle,
+      code:r.code||'',
+      description:r.description||`مستورد من ScriptBlox${r.game?(' — لعبة: '+r.game):''}`,
+      category:r.category||'game',
+      author_name:authorName,
+      uploader_id:uid,
+      has_key:!!r.has_key,
+      likes_count:0,rating:0,votes:0,
+      import_source:'scriptblox',
+      import_source_url:r.source_url||null,
+      extra: r.game ? { map: r.game } : {},
+    };
+    const { data: inserted, error } = await supabase.from('scripts').insert(scriptData).select().single();
+    if(error) throw error;
+    allScripts[inserted.id]=inserted;
+
+    await supabase.from('script_imports').update({ status:'approved', approved_script_id:inserted.id, published_by:uid }).eq('id',id);
+    allScriptImports[id].status='approved';
+
+    logActivity('📥',`نشر سكربت مستورد من ScriptBlox باسم ${authorName}: ${r.title||id}`);
+    toast(`✅ تم النشر باسم ${authorName}`);
+    document.getElementById('publishAccountModal').classList.remove('open');
+    renderScriptImports(document.getElementById('sbImportSearch')?.value.toLowerCase()||'');
+    renderFullScripts();renderRecentScripts();updateScriptCount();
+  }finally{
+    btn.disabled=false;btn.innerText='✅ نشر';
+  }
+};
+
+document.getElementById('sbImportSearch')?.addEventListener('input',e=>renderScriptImports(e.target.value.toLowerCase()));
+
+document.getElementById('sbImportNowBtn')?.addEventListener('click',async()=>{
+  const btn=document.getElementById('sbImportNowBtn');
+  const statusEl=document.getElementById('sbImportStatus');
+  btn.disabled=true;btn.innerText='⏳ جارٍ الاستيراد...';
+  statusEl.textContent='بيتواصل مع سيرفر الاستيراد...';
+  try{
+    const res=await fetch(SB_IMPORT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminUid:adminUserId})});
+    if(!res.ok){
+      let bodyMsg='';
+      try{ const j=await res.json(); bodyMsg=j.message||j.error||''; }catch{}
+      throw new Error(`HTTP ${res.status}${bodyMsg?' — '+bodyMsg:''}`);
+    }
+    const data=await res.json();
+    const count=data.imported||0;
+    statusEl.textContent=count>0?`✅ اتضاف ${count} سكربت جديد للمراجعة`:'ℹ️ مفيش سكربتات جديدة (كلها موجودة بالفعل)';
+    logActivity('📥',`تشغيل يدوي لاستيراد ScriptBlox — ${count} سكربت جديد`);
+    loadScriptImports();
+  }catch(err){
+    statusEl.textContent='❌ '+(err.message||'فشل الاتصال بسيرفر الاستيراد');
+    console.error('ScriptBlox import error:',err);
+  }finally{
+    btn.disabled=false;btn.innerText='📥 استيراد الآن';
+  }
+});
+
+/* ─── Activity Log ─── */
+async function logActivity(icon,text){
+  if(!adminUserId)return;
+  await supabase.from('admin_log').insert({ icon, text, admin_id:adminUserId });
+}
+
+async function loadActivityLog(){
+  const { data } = await supabase.from('admin_log').select('*').order('created_at',{ascending:false}).limit(30);
+  const c=document.getElementById('activityLog');c.innerHTML='';
+  if(!data||!data.length){c.innerHTML='<div style="text-align:center;padding:22px;color:var(--lo)">لا توجد أنشطة بعد</div>';return;}
+  data.forEach(log=>{
+    const div=document.createElement('div');div.className='log-entry';
+    const d=new Date(log.created_at||0).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    div.innerHTML=`<span class="le-icon">${log.icon}</span><span class="le-text">${esc(log.text)}</span><span class="le-time">${d}</span>`;
+    c.appendChild(div);
+  });
+}
+
+/* ─── Verify Scripts ─── */
+function scriptsByUser(userUid){
+  const username = allUsers[userUid]?.username || null;
+  return Object.values(allScripts).filter(s=>
+    s.uploader_id===userUid || (username && s.author_name===username)
+  );
+}
+
+async function loadVerifyRequests(){
+  const { data: vs } = await supabase.from('verify_requests').select('*');
+  const allV = vs||[];
+
+  const pending=allV.filter(r=>r.status==='pending').length;
+  const badge=document.getElementById('verifyBadge');
+  if(pending>0){badge.innerText=pending;badge.style.display='inline-block';}else badge.style.display='none';
+
+  const pb=document.getElementById('verifyBody'); pb.innerHTML='';
+  const pendingRows=allV.filter(r=>r.status==='pending');
+  if(!pendingRows.length){
+    pb.innerHTML='<tr class="empty-row"><td colspan="5">لا توجد طلبات تحقق بعد</td></tr>';
+  }else{
+    pendingRows.forEach(r=>{
+      const userScripts=scriptsByUser(r.user_id);
+      const userName=allUsers[r.user_id]?.username||r.user_id||'—';
+      const date=new Date(r.created_at||0).toLocaleDateString('ar-EG');
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td class="t-title">${esc(userName)}</td>
+        <td style="color:var(--mid)">${userScripts.length} سكربت</td>
+        <td style="font-size:0.78rem;color:var(--lo);max-width:160px">${esc(r.reason)||'—'}</td>
+        <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+        <td><div class="t-actions">
+          <button class="t-btn unban" onclick="approveVerify('${r.id}','${r.user_id}')">✅ توثيق كل سكربتاته</button>
+          <button class="t-btn del"   onclick="rejectVerify('${r.id}')">❌ رفض</button>
+        </div></td>`;
+      pb.appendChild(tr);
+    });
+  }
+
+  const vb=document.getElementById('verifiedBody'); vb.innerHTML='';
+  const verified=Object.values(allScripts).filter(s=>s.is_verified===true);
+  if(!verified.length){
+    vb.innerHTML='<tr class="empty-row"><td colspan="4">لا توجد سكربتات موثوقة بعد</td></tr>';
+  }else{
+    verified.forEach(s=>{
+      const date=new Date(s.verified_at||0).toLocaleDateString('ar-EG');
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td class="t-title">${esc(s.title)||'—'}</td>
+        <td style="color:var(--mid)">${esc(s.author_name)||'—'}</td>
+        <td style="font-size:0.72rem;color:var(--lo)">${date}</td>
+        <td><button class="t-btn del" onclick="removeVerify('${s.id}')">❌ إزالة التوثيق</button></td>`;
+      vb.appendChild(tr);
+    });
+  }
+}
+
+window.approveVerify=async(rid,userUid)=>{
+  if(!confirm('تأكيد توثيق كل سكربتات هذا المستخدم؟'))return;
+  const userScripts=scriptsByUser(userUid);
+  await Promise.all(userScripts.map(s=>supabase.from('scripts').update({is_verified:true,verified_at:new Date().toISOString()}).eq('id',s.id)));
+  userScripts.forEach(s=>{ if(allScripts[s.id]) allScripts[s.id].is_verified=true; });
+  const newExtra={...(allUsers[userUid]?.extra||{}),verified:true};
+  await updUser(userUid, { extra:newExtra });
+  if(allUsers[userUid])allUsers[userUid].extra=newExtra;
+  await supabase.from('verify_requests').update({ status:'approved' }).eq('id',rid);
+  toast(userScripts.length>0?`✅ تم توثيق ${userScripts.length} سكربت!`:'⚠️ تمت الموافقة لكن مفيش سكربتات اتلاقت لهذا المستخدم');
+  logActivity('✅',`توثيق كل سكربتات المستخدم: ${allUsers[userUid]?.username||userUid}`);
+  loadVerifyRequests();
+};
+
+window.rejectVerify=async(rid)=>{
+  if(!confirm('رفض طلب التحقق؟'))return;
+  await supabase.from('verify_requests').update({ status:'rejected' }).eq('id',rid);
+  toast('❌ تم رفض الطلب');
+  logActivity('❌',`رفض طلب تحقق`);
+  loadVerifyRequests();
+};
+
+window.removeVerify=async(scriptId)=>{
+  if(!confirm('إزالة توثيق هذا السكربت؟'))return;
+  await supabase.from('scripts').update({ is_verified:false }).eq('id',scriptId);
+  if(allScripts[scriptId])allScripts[scriptId].is_verified=false;
+  toast('🗑️ تم إزالة التوثيق');
+  logActivity('🗑️',`إزالة توثيق: ${scriptId}`);
+  loadVerifyRequests();
+};
+</script>
+<script type="module" src="admin-stats.js"></script>
+</body>
+</html>

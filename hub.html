@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | مجموعة</title>
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hubs.css">
+<script type="module" src="visit-tracker.js"></script>
+<script src="img-utils.js"></script>
+</head>
+<body class="hb">
+
+<header>
+    <button onclick="location.href='hubs.html'"><i class="fa-solid fa-users-gear" aria-hidden="true"></i> كل المجموعات</button>
+    <button class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</header>
+
+<div id="root"><div class="state"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>جارٍ التحميل</div></div>
+
+<div class="toast" id="toast" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span></span></div>
+
+<div class="hb-modal" id="modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+        <h3 id="mTitle"></h3>
+        <p id="mText"></p>
+        <textarea id="mInput" maxlength="300" hidden></textarea>
+        <div class="row-actions">
+            <button class="btn ghost" id="mCancel">إلغاء</button>
+            <button class="btn" id="mOk"></button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { supabase, SUPABASE_URL } from './supabase-config.js';
+
+const ERR = {
+    not_logged_in: 'سجّل دخول الأول',
+    banned: 'حسابك محظور',
+    not_found: 'مش موجود',
+    already: 'إنت عضو أو مقدّم بالفعل',
+    too_many: 'عندك 5 طلبات معلّقة. استنى لحد ما يتردّ عليها',
+    full: 'المجموعة وصلت للحد الأقصى: 100 عضو',
+    invalid_text: 'النص فيه محتوى غير مسموح',
+    invalid_name: 'الاسم لازم يكون من 3 إلى 40 حرف',
+    invalid_image: 'رابط الصورة غير صالح',
+    forbidden: 'مش مسموحلك بالإجراء ده',
+    not_pending: 'الطلب ده اتعالج قبل كده',
+    not_active: 'العضو ده مش نشط',
+    cannot_kick_owner: 'مينفعش تطرد المالك',
+    cannot_change_owner: 'مينفعش تغيّر دور المالك',
+    use_leave: 'استخدم زرار المغادرة',
+    closed: 'مالك المجموعة قافل التقديم دلوقتي',
+    invalid_duration: 'مدة الكتم لازم تكون من 1 لـ 168 ساعة',
+    invalid_announcement: 'الإشعار لازم يكون من 3 إلى 200 حرف',
+    announce_link: 'ممنوع الروابط في الإشعار',
+    announce_repeated: 'الإشعار فيه حروف متكررة بشكل مبالغ فيه',
+    announce_sensitive: 'الإشعار فيه معلومات حساسة (كارت، رقم هاتف، باسورد) وممنوعة',
+    too_soon: 'مسموح إشعار واحد كل ساعة، استنى شوية',
+    too_many_today: 'وصلت للحد الأقصى: 3 إشعارات كل 24 ساعة',
+    no_members: 'مفيش أعضاء تانيين يوصلهم الإشعار',
+    name_link: 'الاسم فيه رابط أو كود، وده ممنوع',
+    name_repeated: 'الاسم فيه حروف أو كلمات متكررة',
+    name_gibberish: 'الاسم شكله عشوائي، اكتب اسم واضح بيعبّر عن المجموعة',
+    name_reserved: 'الاسم ده محجوز للإدارة',
+    name_taken: 'فيه مجموعة بنفس الاسم، اختار اسم تاني'
+};
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const STORAGE_PREFIX = SUPABASE_URL + '/storage/v1/object/public/';
+const safeImg = u => (typeof u === 'string' && u.startsWith(STORAGE_PREFIX)) ? u : '';
+const httpsImg = u => (typeof u === 'string' && /^https:\/\//.test(u)) ? u : '';
+const fmt = n => Number(n || 0).toLocaleString('ar-EG');
+const $ = id => document.getElementById(id);
+const ICON = (c) => `<i class="${c}" aria-hidden="true"></i>`;
+
+function toast(msg, kind = 'info', dur = 3200) {
+    const t = $('toast');
+    t.className = 'toast ' + kind;
+    t.querySelector('i').className = 'fa-solid ' + (kind === 'ok' ? 'fa-circle-check' : kind === 'err' ? 'fa-circle-exclamation' : 'fa-circle-info');
+    t.querySelector('span').textContent = msg;
+    requestAnimationFrame(() => t.classList.add('show'));
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), dur);
+}
+function timeAgo(ts) {
+    const s = Math.floor((Date.now() - new Date(ts || 0).getTime()) / 1000);
+    if (s < 60) return 'الآن';
+    if (s < 3600) return `منذ ${Math.floor(s / 60)} د`;
+    if (s < 86400) return `منذ ${Math.floor(s / 3600)} س`;
+    return new Date(ts).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+}
+const errMsg = res => ERR[res && res.error] || 'حصلت مشكلة، جرّب تاني';
+
+/* ---------- نافذة تأكيد / إدخال ---------- */
+function ask({ title, text = '', okLabel = 'تأكيد', input = false, danger = false }) {
+    return new Promise(resolve => {
+        const m = $('modal'), ok = $('mOk'), cancel = $('mCancel'), inp = $('mInput');
+        $('mTitle').textContent = title;
+        $('mText').textContent = text; $('mText').hidden = !text;
+        inp.hidden = !input; inp.value = '';
+        ok.textContent = okLabel;
+        ok.className = 'btn' + (danger ? ' danger' : '');
+        m.hidden = false;
+        (input ? inp : ok).focus();
+        const done = v => { m.hidden = true; ok.onclick = cancel.onclick = null; m.onclick = null; document.removeEventListener('keydown', key); resolve(v); };
+        const key = e => { if (e.key === 'Escape') done(null); };
+        document.addEventListener('keydown', key);
+        ok.onclick = () => done(input ? inp.value.trim() : true);
+        cancel.onclick = () => done(null);
+        m.onclick = e => { if (e.target === m) done(null); };
+    });
+}
+
+let hub = null, me = null, myRole = null, myPending = false, stats = {}, lastMsg = null;
+let members = [], pending = [], profiles = {};
+let tab = 'about', chatChannel = null, chatPrev = null;
+const pickedFiles = { icon: null, cover: null };
+const isManager = () => myRole === 'owner' || myRole === 'admin';
+const isMember = () => !!myRole;
+
+async function init() {
+    const slug = (new URLSearchParams(location.search).get('slug') || '').toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) { notFound(); return; }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+        const { data: row } = await supabase.from('users').select('id, username').eq('auth_uid', user.id).maybeSingle();
+        me = row || null;
+    }
+    const BASE_COLS = 'id, slug, name, description, icon_url, cover_url, owner_id, is_verified, is_suspended, created_at';
+    // accepting_applications عمود جديد (hubs_moderation.sql)، لو لسه متضافش نرجع للأعمدة القديمة
+    let { data: h, error: hErr } = await supabase.from('hubs').select(BASE_COLS + ', accepting_applications').eq('slug', slug).maybeSingle();
+    if (hErr) ({ data: h } = await supabase.from('hubs').select(BASE_COLS).eq('slug', slug).maybeSingle());
+    if (!h) { notFound(); return; }
+    hub = h;
+    document.title = `CCRAFT SPACE | ${hub.name}`;
+    if (location.hash === '#chat') tab = 'chat';
+    countView();
+    await refreshAll();
+    render();
+}
+
+// مشاهدة واحدة لكل زائر كل 12 ساعة (بتتسجّل لو دالة hub_view موجودة)
+function countView() {
+    try {
+        const k = 'hv_' + hub.id, last = +localStorage.getItem(k) || 0;
+        if (Date.now() - last < 12 * 3600 * 1000) return;
+        localStorage.setItem(k, String(Date.now()));
+    } catch (e) { return; }
+    supabase.rpc('hub_view', { p_hub: hub.id }).then(() => {}, () => {});
+}
+
+function notFound() {
+    $('root').innerHTML = `<div class="state"><i class="fa-solid fa-ghost" aria-hidden="true"></i>المجموعة دي مش موجودة أو اتقفلت.<br><br><a class="btn" href="hubs.html">كل المجموعات</a></div>`;
+}
+
+async function refreshAll() {
+    const MEM_COLS = 'user_id, role, status, message, created_at, joined_at';
+    let [st, role, mem] = await Promise.all([
+        supabase.rpc('hub_stats', { p_hub: hub.id }),
+        me ? supabase.rpc('hub_my_role', { p_hub: hub.id }) : Promise.resolve({ data: null }),
+        supabase.from('hub_members').select(MEM_COLS + ', muted_until').eq('hub_id', hub.id).limit(300)
+    ]);
+    // muted_until عمود جديد (hubs_moderation.sql)، بديل لو لسه متضافش
+    if (mem.error) mem = await supabase.from('hub_members').select(MEM_COLS).eq('hub_id', hub.id).limit(300);
+    stats = st.data || {};
+    myRole = role.data || null;
+    const rows = mem.data || [];
+    members = rows.filter(r => r.status === 'active');
+    pending = isManager() ? rows.filter(r => r.status === 'pending') : [];
+    myPending = !!(me && rows.some(r => r.user_id === me.id && r.status === 'pending'));
+
+    const ids = [...new Set([hub.owner_id, ...rows.map(r => r.user_id)])];
+    const [{ data: ps }, lm] = await Promise.all([
+        supabase.from('public_profiles').select('id, username, photo_url').in('id', ids),
+        isMember()
+            ? supabase.from('hub_messages').select('username, created_at').eq('hub_id', hub.id).order('created_at', { ascending: false }).limit(1)
+            : Promise.resolve({ data: null })
+    ]);
+    (ps || []).forEach(p => profiles[p.id] = p);
+    lastMsg = (lm.data && lm.data[0]) || null;
+}
+
+const pname = id => (profiles[id] && profiles[id].username) || 'مجهول';
+function avatarFor(id, name) {
+    const url = httpsImg((profiles[id] || {}).photo_url);
+    return url ? `<img src="${esc(url)}" alt="" loading="lazy">` : esc(String(name || pname(id) || '?').charAt(0).toUpperCase());
+}
+const avatar = id => avatarFor(id, pname(id));
+
+function chatPromoHTML() {
+    const member = isMember();
+    let sub;
+    if (!me) sub = 'الشات للأعضاء فقط. سجّل دخول وقدّم للانضمام وتكلّم مع الفريق';
+    else if (!member) sub = myPending ? 'الشات هيتفتح لك أول ما طلبك يتقبل' : 'الشات للأعضاء فقط. قدّم للانضمام وتكلّم مع الفريق';
+    else sub = lastMsg ? `آخر رسالة ${timeAgo(lastMsg.created_at)}${lastMsg.username ? ' من ' + esc(lastMsg.username) : ''}` : 'ابدأ المحادثة مع فريقك الآن';
+    return `<div role="button" tabindex="0" class="chat-promo${member ? '' : ' locked'}" data-act="tab" data-tab="chat">
+        <span class="cp-ico">${ICON('fa-solid ' + (member ? 'fa-comments' : 'fa-lock'))}<span class="cp-dot"></span></span>
+        <span class="cp-tx"><b>شات المجموعة</b><small>${sub}</small></span>
+        ${ICON('fa-solid fa-chevron-left cp-go')}</div>`;
+}
+
+function render() {
+    const cover = safeImg(hub.cover_url), icon = safeImg(hub.icon_url);
+    let actions = '';
+    if (!me) actions = `<a class="btn" href="login.html">${ICON('fa-solid fa-right-to-bracket')} سجّل دخول للانضمام</a>`;
+    else if (isMember() && myRole !== 'owner') actions = `<button class="btn danger" data-act="leave">${ICON('fa-solid fa-right-from-bracket')} مغادرة</button>`;
+    else if (myPending) actions = `<span class="pending-note">${ICON('fa-regular fa-clock')} طلبك قيد المراجعة</span><button class="btn ghost" data-act="cancel">إلغاء الطلب</button>`;
+    else if (!isMember() && hub.accepting_applications === false) actions = `<span class="pending-note">${ICON('fa-solid fa-lock')} التقديم مقفول حاليًا</span>`;
+    else if (!isMember()) actions = `<button class="btn" data-act="apply">${ICON('fa-solid fa-user-plus')} قدّم للانضمام</button>`;
+
+    const tabs = [['about', 'نبذة', 'fa-circle-info'], ['chat', 'الشات', 'fa-comments'], ['scripts', 'السكربتات', 'fa-scroll'], ['team', 'الفريق', 'fa-user-group']];
+    if (isManager()) tabs.push(['manage', 'الإدارة', 'fa-sliders', pending.length]);
+
+    $('root').innerHTML = `
+    <div class="hub-cover enter"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}></div>
+    <main class="hb-wrap narrow">
+        <div class="hub-head enter" style="animation-delay:80ms">
+            <div class="head-row">
+                <div class="hub-icon">${icon ? `<img src="${esc(icon)}" alt="">` : esc(hub.name.charAt(0).toUpperCase())}</div>
+                <div class="head-actions">${actions}</div>
+            </div>
+            <h1 class="hub-title-lg">${esc(hub.name)}${hub.is_verified ? ` <i class="fa-solid fa-circle-check vf" title="موثّق" aria-label="موثّق"></i>` : ''}</h1>
+            <div class="hub-sub">${ICON('fa-regular fa-user')} ${esc(pname(hub.owner_id))} <span aria-hidden="true">/</span> <bdi dir="ltr">@${esc(hub.slug)}</bdi></div>
+            <div class="stat-row">
+                <div class="st">${ICON('fa-solid fa-user-group')}<b>${fmt(stats.members)}</b> عضو</div>
+                <div class="st">${ICON('fa-solid fa-scroll')}<b>${fmt(stats.scripts)}</b> سكربت</div>
+                <div class="st">${ICON('fa-regular fa-eye')}<b>${fmt(stats.views)}</b> مشاهدة</div>
+            </div>
+            ${chatPromoHTML()}
+        </div>
+        <nav class="tabs" role="tablist">${tabs.map(([k, l, ic, n]) =>
+            `<button class="tab${tab === k ? ' active' : ''}" role="tab" aria-selected="${tab === k}" data-act="tab" data-tab="${k}">${ICON('fa-solid ' + ic)} ${l}${k === 'chat' ? (isMember() ? ' <span class="live" aria-hidden="true"></span>' : ' <i class="fa-solid fa-lock lock" aria-hidden="true"></i>') : ''}${n ? ` <span class="cnt">${n}</span>` : ''}</button>`).join('')}</nav>
+        <div id="tabBody"></div>
+    </main>`;
+    renderTab();
+}
+
+function renderTab() {
+    stopChat();
+    const body = $('tabBody');
+    if (tab === 'about') {
+        body.innerHTML = hub.description
+            ? `<div class="about">${esc(hub.description)}</div>`
+            : `<p class="quiet">مفيش وصف للمجموعة دي لسه.${isManager() ? ' تقدر تضيفه من تبويب الإدارة.' : ''}</p>`;
+    } else if (tab === 'scripts') renderScripts(body);
+    else if (tab === 'team') renderTeam(body);
+    else if (tab === 'chat') renderChat(body);
+    else if (tab === 'manage' && isManager()) renderManage(body);
+    else { tab = 'about'; renderTab(); }
+}
+
+async function renderScripts(body) {
+    body.innerHTML = `<div class="state"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>جارٍ التحميل</div>`;
+    const { data } = await supabase.from('scripts')
+        .select('id, title, image_url, views, likes_count, created_at')
+        .eq('hub_id', hub.id).order('created_at', { ascending: false }).limit(60);
+    if (tab !== 'scripts') return;
+    if (!data || !data.length) {
+        body.innerHTML = `<p class="quiet">مفيش سكربتات في المجموعة دي لسه. الأعضاء بينشروا باسم المجموعة من صفحة النشر.</p>`;
+        return;
+    }
+    body.innerHTML = `<div class="gs-grid">${data.map(s => {
+        const img = httpsImg(s.image_url);
+        return `<a class="gs-card" href="script.html?id=${encodeURIComponent(s.id)}">
+            <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ICON('fa-solid fa-code')}</div>
+            <div class="in"><div class="t">${esc(s.title || 'سكربت')}</div>
+            <div class="m"><span>${ICON('fa-regular fa-eye')}${fmt(s.views)}</span><span>${ICON('fa-regular fa-heart')}${fmt(s.likes_count)}</span></div></div></a>`;
+    }).join('')}</div>`;
+}
+
+const ORDER = { owner: 0, admin: 1, member: 2 };
+const isMuted = m => !!(m && m.muted_until && new Date(m.muted_until).getTime() > Date.now());
+function roleBadge(r) {
+    if (r === 'owner') return `<span class="role owner">${ICON('fa-solid fa-crown')} المالك</span>`;
+    if (r === 'admin') return `<span class="role">${ICON('fa-solid fa-shield-halved')} أدمن</span>`;
+    return '';
+}
+function personRow(m, withControls) {
+    let ctl = '';
+    if (withControls && m.user_id !== (me && me.id) && m.role !== 'owner') {
+        if (myRole === 'owner') ctl += `<button class="btn ghost sm" data-act="role" data-uid="${esc(m.user_id)}" data-role="${m.role === 'admin' ? 'member' : 'admin'}">${m.role === 'admin' ? 'إزالة الأدمن' : 'ترقية لأدمن'}</button>`;
+        if (m.role === 'member' || myRole === 'owner') {
+            ctl += isMuted(m)
+                ? `<button class="btn ghost sm" data-act="mute" data-uid="${esc(m.user_id)}" data-unmute="1">فك الكتم</button>`
+                : `<button class="btn ghost sm" data-act="mute" data-uid="${esc(m.user_id)}">كتم</button>`;
+            ctl += `<button class="btn danger sm" data-act="kick" data-uid="${esc(m.user_id)}">طرد</button>`;
+        }
+    }
+    return `<div class="person"><div class="av">${avatar(m.user_id)}</div>
+        <div><div class="nm">${esc(pname(m.user_id))} ${roleBadge(m.role)}${isMuted(m) ? ` <span class="role">${ICON('fa-solid fa-volume-xmark')} مكتوم</span>` : ''}</div></div>
+        ${ctl ? `<div class="ctl">${ctl}</div>` : ''}</div>`;
+}
+function renderTeam(body) {
+    const list = [...members].sort((a, b) => ORDER[a.role] - ORDER[b.role]);
+    body.innerHTML = list.length ? `<div class="people">${list.map(m => personRow(m, false)).join('')}</div>` : `<p class="quiet">مفيش أعضاء.</p>`;
+}
+
+function pickHTML(kind, label, hint, wide) {
+    const cur = safeImg(kind === 'icon' ? hub.icon_url : hub.cover_url);
+    return `<div class="field"><span class="lbl">${label}</span>
+        <label class="pick" for="f-${kind}"><input type="file" id="f-${kind}" accept="image/png,image/jpeg,image/webp" data-kind="${kind}">
+            <span class="pv${wide ? ' wide' : ''}" id="pv-${kind}">${cur ? `<img src="${esc(cur)}" alt="">` : ICON('fa-regular fa-image')}</span>
+            <span class="tx">اختر صورة<small>${hint}</small></span></label></div>`;
+}
+function renderManage(body) {
+    const pend = pending.map(p => `<div class="person"><div class="av">${avatar(p.user_id)}</div>
+        <div><div class="nm">${esc(pname(p.user_id))}</div><div class="sub">${timeAgo(p.created_at)}</div></div>
+        <div class="ctl">
+            <button class="btn sm" data-act="review" data-uid="${esc(p.user_id)}" data-accept="1">${ICON('fa-solid fa-check')} قبول</button>
+            <button class="btn danger sm" data-act="review" data-uid="${esc(p.user_id)}" data-accept="0">${ICON('fa-solid fa-xmark')} رفض</button>
+        </div>${p.message ? `<div class="note">${esc(p.message)}</div>` : ''}</div>`).join('');
+    const mem = [...members].sort((a, b) => ORDER[a.role] - ORDER[b.role]).map(m => personRow(m, true)).join('');
+
+    body.innerHTML = `
+    <h2 class="sec-h">${ICON('fa-solid fa-inbox')} طلبات الانضمام <span class="n">${pending.length}</span></h2>
+    ${pend ? `<div class="people">${pend}</div>` : `<p class="quiet">مفيش طلبات معلّقة دلوقتي.</p>`}
+
+    <h2 class="sec-h">${ICON('fa-solid fa-user-group')} الأعضاء <span class="n">${members.length}</span></h2>
+    <div class="people">${mem}</div>
+
+    ${myRole === 'owner' ? `<h2 class="sec-h">${ICON('fa-solid fa-bullhorn')} إشعار لكل الأعضاء</h2>
+    <div class="settings">
+        <div class="field"><label for="aText">نص الإشعار</label>
+            <textarea id="aText" class="short" rows="2" maxlength="200" placeholder="مثال: نزل سكربت جديد في المجموعة"></textarea>
+            <span class="hint">بيوصل في جرس الإشعارات لكل الأعضاء (${fmt(Math.max(members.length - 1, 0))}). مسموح مرة كل ساعة و3 مرات في اليوم، ومن غير روابط.</span></div>
+        <div class="row-actions"><button class="btn" data-act="announce">${ICON('fa-solid fa-paper-plane')} إرسال الإشعار</button></div>
+    </div>
+
+    <h2 class="sec-h">${ICON('fa-solid fa-door-open')} طلبات الانضمام</h2>
+    <div class="danger-zone"><div class="tx"><b>${hub.accepting_applications === false ? 'التقديم مقفول' : 'التقديم مفتوح'}</b>${hub.accepting_applications === false ? 'محدش يقدر يقدّم للانضمام لحد ما تفتحه.' : 'أي مستخدم يقدر يقدّم، وإنت اللي بتقبل أو ترفض.'}</div>
+    <button class="btn ghost" data-act="toggleapps">${hub.accepting_applications === false ? 'فتح التقديم' : 'قفل التقديم'}</button></div>` : ''}
+
+    <h2 class="sec-h">${ICON('fa-solid fa-pen-ruler')} بيانات المجموعة</h2>
+    <div class="settings">
+        <div class="field"><label for="eName">الاسم</label><input type="text" id="eName" maxlength="40" value="${esc(hub.name)}"></div>
+        <div class="field"><label for="eDesc">الوصف</label><textarea id="eDesc" class="short" rows="2" maxlength="1000" placeholder="اختياري: اكتب أي وصف، حتى كلمتين">${esc(hub.description || '')}</textarea></div>
+        ${pickHTML('icon', 'الأيقونة', 'مربعة، بتتقص تلقائيًا وتتضغط', false)}
+        ${pickHTML('cover', 'الغلاف', 'عريضة، بتتقص تلقائيًا وتتضغط', true)}
+        <div class="row-actions"><button class="btn" id="saveHub" data-act="save">${ICON('fa-solid fa-floppy-disk')} حفظ التغييرات</button></div>
+    </div>
+
+    ${myRole === 'owner' ? `<h2 class="sec-h">${ICON('fa-solid fa-triangle-exclamation')} منطقة الخطر</h2>
+    <div class="danger-zone"><div class="tx"><b>حذف المجموعة</b>هتتحذف المجموعة بكل أعضائها ورسايلها نهائيًا، ومفيش رجوع.</div>
+    <button class="btn danger" data-act="delete">${ICON('fa-regular fa-trash-can')} حذف المجموعة</button></div>` : ''}`;
+}
+
+/* ---------- الشات ---------- */
+const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+function dayLabel(ts) {
+    const now = Date.now();
+    if (dayKey(ts) === dayKey(now)) return 'اليوم';
+    if (dayKey(ts) === dayKey(now - 864e5)) return 'أمس';
+    return new Date(ts).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+const clock = ts => new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+// الرسايل المتتالية من نفس الشخص (خلال 5 دقايق) بتتجمّع من غير تكرار الاسم والصورة
+function msgHTML(m, prev) {
+    const mine = !!(me && m.user_id === me.id);
+    const newDay = !prev || dayKey(prev.created_at) !== dayKey(m.created_at);
+    const cont = !newDay && prev.user_id === m.user_id && (new Date(m.created_at) - new Date(prev.created_at)) < 5 * 60 * 1000;
+    const canDel = mine || isManager();
+    const name = m.username || pname(m.user_id);
+    return `${newDay ? `<div class="day"><span>${esc(dayLabel(m.created_at))}</span></div>` : ''}
+    <div class="msg${mine ? ' mine' : ''}${cont ? ' cont' : ''}" data-id="${esc(m.id)}">
+        <div class="av">${avatarFor(m.user_id, name)}</div>
+        <div class="bubble">
+            ${cont ? '' : `<div class="h"><b>${esc(name)}</b><span>${clock(m.created_at)}</span></div>`}
+            <div class="b">${esc(m.text)}</div>
+        </div>
+        ${canDel ? `<button class="del" data-act="delmsg" data-id="${esc(m.id)}" aria-label="حذف الرسالة">${ICON('fa-regular fa-trash-can')}</button>` : ''}
+    </div>`;
+}
+function renderMsgs(list) {
+    let prev = null;
+    const html = list.map(m => { const h = msgHTML(m, prev); prev = m; return h; }).join('');
+    chatPrev = prev;
+    return html;
+}
+const nearBottom = box => box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+function appendMsg(m) {
+    const box = $('msgs'); if (!box) return;
+    if (box.querySelector(`.msg[data-id="${CSS.escape(String(m.id))}"]`)) return;
+    const near = nearBottom(box), mine = !!(me && m.user_id === me.id);
+    const empty = $('chatEmpty'); if (empty) empty.remove();
+    box.insertAdjacentHTML('beforeend', msgHTML(m, chatPrev));
+    chatPrev = m;
+    if (near || mine) { box.scrollTop = box.scrollHeight; const j = $('jump'); if (j) j.hidden = true; }
+    else { const j = $('jump'); if (j) j.hidden = false; }
+}
+
+function lockedChat(body) {
+    let text, btn = '';
+    if (!me) { text = 'الشات خاص بأعضاء المجموعة. سجّل دخول وقدّم للانضمام، وبعد القبول هتتكلّم مع الفريق.'; btn = `<a class="btn" href="login.html">${ICON('fa-solid fa-right-to-bracket')} سجّل دخول</a>`; }
+    else if (myPending) text = 'طلبك قيد المراجعة. الشات هيتفتح لك أول ما مالك المجموعة يقبلك.';
+    else if (hub.accepting_applications === false) text = 'الشات خاص بأعضاء المجموعة، ومالك المجموعة قافل التقديم دلوقتي.';
+    else { text = 'الشات خاص بأعضاء المجموعة. قدّم للانضمام، وبعد القبول هتتكلّم مع الفريق.'; btn = `<button class="btn" data-act="apply">${ICON('fa-solid fa-user-plus')} قدّم للانضمام</button>`; }
+    body.innerHTML = `<div class="lock-card"><div class="ico">${ICON('fa-solid fa-lock')}</div><h3>الشات للأعضاء فقط</h3><p>${text}</p>${btn}</div>`;
+}
+
+async function renderChat(body) {
+    if (!isMember()) { lockedChat(body); return; }
+    location.href = 'group-chat.html?slug=' + encodeURIComponent(hub.slug);
+    return;
+    document.body.classList.add('chat-open');
+    body.innerHTML = `<div class="chat">
+        <div class="chat-bar">
+            <button type="button" class="back" data-act="closechat" aria-label="رجوع">${ICON('fa-solid fa-arrow-right')}</button>
+            <div class="ttl"><b>${esc(hub.name)}</b><small><span class="d"></span><span><span id="onlineN">1</span> متصل</span></small></div>
+        </div>
+        <div class="notice">${ICON('fa-solid fa-shield-halved')}<span>ممنوع كتابة معلومات حساسة: كوكي Roblox أو كارت أو موبايل أو باسورد.</span></div>
+        <div class="msgs" id="msgs" aria-live="polite"><div class="state" style="padding:40px 0;margin:auto"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i></div></div>
+        <button type="button" class="jump" id="jump" data-act="jump" hidden>${ICON('fa-solid fa-arrow-down')} رسائل جديدة</button>
+        <div class="composer">
+            <span class="cnt" id="chatCnt"></span>
+            <div class="cwrap"><textarea id="chatIn" maxlength="1000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالة"></textarea></div>
+            <button class="send" id="chatSend" data-act="send" aria-label="إرسال" disabled>${ICON('fa-solid fa-paper-plane')}</button>
+        </div>
+    </div>`;
+
+    const { data } = await supabase.from('hub_messages').select('id, user_id, username, text, created_at')
+        .eq('hub_id', hub.id).order('created_at', { ascending: false }).limit(100);
+    if (tab !== 'chat') return;
+    const box = $('msgs');
+    const list = (data || []).reverse();
+    chatPrev = null;
+    box.innerHTML = list.length ? renderMsgs(list)
+        : `<div class="chat-empty" id="chatEmpty"><div class="ico">${ICON('fa-regular fa-comments')}</div>لسه مفيش رسايل.<br>ابدأ المحادثة وقول مرحبا لفريقك.</div>`;
+    box.scrollTop = box.scrollHeight;
+    box.addEventListener('scroll', () => { if (nearBottom(box)) { const j = $('jump'); if (j) j.hidden = true; } });
+
+    chatChannel = supabase.channel('hub-chat-' + hub.id, { config: { presence: { key: me.id } } })
+        .on('presence', { event: 'sync' }, () => {
+            const n = Object.keys(chatChannel.presenceState()).length;
+            const el = $('onlineN'); if (el) el.textContent = fmt(Math.max(n, 1));
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'hub_messages', filter: `hub_id=eq.${hub.id}` },
+            p => appendMsg(p.new))
+        .subscribe(async status => { if (status === 'SUBSCRIBED' && chatChannel) { try { await chatChannel.track({ t: Date.now() }); } catch (e) {} } });
+
+    const inp = $('chatIn'), btn = $('chatSend'), cnt = $('chatCnt');
+    const sync = () => {
+        inp.style.height = '40px'; inp.style.height = Math.min(inp.scrollHeight, 130) + 'px';
+        const n = inp.value.length;
+        btn.disabled = !inp.value.trim();
+        cnt.textContent = `${fmt(n)} / ${fmt(1000)}`;
+        cnt.classList.toggle('show', n >= 800); cnt.classList.toggle('warn', n >= 980);
+    };
+    inp.addEventListener('input', sync);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMsg(); } });
+    sync();
+}
+function stopChat() { document.body.classList.remove('chat-open'); if (chatChannel) { supabase.removeChannel(chatChannel); chatChannel = null; } }
+
+async function sendMsg() {
+    const inp = $('chatIn'), btn = $('chatSend');
+    if (!inp || !btn) return;
+    const text = inp.value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    const { data, error } = await supabase.from('hub_messages')
+        .insert({ hub_id: hub.id, user_id: me.id, text }).select('id, user_id, username, text, created_at').single();
+    if (error) {
+        btn.disabled = false;
+        if (error.code === '22023' && /[؀-ۿ]/.test(error.message || '')) toast(error.message, 'err', 4200);
+        else if (error.code === '42501' || error.code === 'PGRST301') toast('مقدرتش أبعت الرسالة. الحد 8 رسايل كل 30 ثانية', 'err');
+        else toast('الرسالة ما اتبعتتش، جرّب تاني', 'err');
+        return;
+    }
+    inp.value = ''; inp.dispatchEvent(new Event('input'));
+    appendMsg(data);
+    inp.focus();
+}
+
+/* ---------- رفع الصور ---------- */
+// المسار لازم يطابق سياسة التخزين الموجودة: scripts/<userId>-<رقم>.jpg
+// والصورة بتتقص وتتضغط JPEG في المتصفح (نفس طريقة باقي صفحات الموقع).
+function loadImg(file) {
+    return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file), i = new Image();
+        i.onload = () => { URL.revokeObjectURL(u); res(i); };
+        i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('الصورة دي مش قابلة للقراءة')); };
+        i.src = u;
+    });
+}
+async function cropJpeg(file, outW, outH, q = 0.78) {
+    const img = await loadImg(file);
+    const c = document.createElement('canvas'); c.width = outW; c.height = outH;
+    const ctx = c.getContext('2d');
+    const sr = img.width / img.height, dr = outW / outH;
+    let sw, sh, sx, sy;
+    if (sr > dr) { sh = img.height; sw = sh * dr; sx = (img.width - sw) / 2; sy = 0; }
+    else { sw = img.width; sh = sw / dr; sx = 0; sy = (img.height - sh) / 2; }
+    ctx.fillStyle = '#0d0b14'; ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    return CCImg.encode(c, q);
+}
+async function uploadImage(file, kind, offset) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('الصورة لازم تكون PNG أو JPG أو WebP');
+    if (file.size > 10 * 1024 * 1024) throw new Error('الصورة كبيرة قوي، اختار صورة أصغر من 10MB');
+    const blob = kind === 'icon' ? await cropJpeg(file, 320, 320) : await cropJpeg(file, 1000, 313);
+    const path = `scripts/${me.id}-${Date.now() + offset}.${CCImg.ext(blob)}`;
+    const { error } = await supabase.storage.from('script-images').upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: CCImg.CACHE_1Y });
+    if (error) throw new Error('فشل رفع الصورة: ' + error.message);
+    return supabase.storage.from('script-images').getPublicUrl(path).data.publicUrl;
+}
+document.addEventListener('change', e => {
+    const inp = e.target.closest('input[type=file][data-kind]'); if (!inp) return;
+    const f = inp.files[0], kind = inp.dataset.kind; if (!f) return;
+    pickedFiles[kind] = f;
+    const pv = $('pv-' + kind), url = URL.createObjectURL(f);
+    pv.innerHTML = `<img src="${url}" alt="">`;
+});
+
+/* ---------- الأحداث ---------- */
+async function rpc(name, args, okMsg) {
+    const { data, error } = await supabase.rpc(name, args);
+    if (error || !data || !data.ok) { toast(error ? 'حصلت مشكلة، جرّب تاني' : errMsg(data), 'err'); return false; }
+    if (okMsg) toast(okMsg, 'ok');
+    return true;
+}
+async function reload() { await refreshAll(); render(); }
+
+document.addEventListener('click', async e => {
+    const el = e.target.closest('[data-act]'); if (!el || !hub) return;
+    const act = el.dataset.act;
+    if (act === 'tab') {
+        if (el.dataset.tab === 'chat' && isMember()) { location.href = 'group-chat.html?slug=' + encodeURIComponent(hub.slug); return; }
+        tab = el.dataset.tab; render(); return;
+    }
+    if (act === 'closechat') { tab = 'about'; render(); window.scrollTo(0, 0); return; }
+    if (act === 'send') { sendMsg(); return; }
+    if (act === 'jump') { const b = $('msgs'); if (b) b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); el.hidden = true; return; }
+    if (el.disabled) return;
+    el.disabled = true;
+    try {
+        if (act === 'apply') {
+            const msg = await ask({ title: 'طلب انضمام', text: 'اكتب رسالة قصيرة لمالك المجموعة، مثلًا خبرتك أو ليه عايز تنضم. اختياري.', okLabel: 'إرسال الطلب', input: true });
+            if (msg === null) return;
+            if (await rpc('apply_to_hub', { p_hub: hub.id, p_message: msg || null }, 'اتبعت طلبك')) await reload();
+        } else if (act === 'cancel') {
+            const { error } = await supabase.from('hub_members').delete().eq('hub_id', hub.id).eq('user_id', me.id);
+            if (error) toast('حصلت مشكلة، جرّب تاني', 'err'); else { toast('اتلغى الطلب', 'ok'); await reload(); }
+        } else if (act === 'leave') {
+            if (!await ask({ title: 'مغادرة المجموعة', text: 'سكربتاتك هتتشال من المجموعة وهتفقد الوصول للشات.', okLabel: 'غادر', danger: true })) return;
+            const { error } = await supabase.from('hub_members').delete().eq('hub_id', hub.id).eq('user_id', me.id);
+            if (error) toast('حصلت مشكلة، جرّب تاني', 'err'); else { toast('غادرت المجموعة', 'ok'); tab = 'about'; await reload(); }
+        } else if (act === 'review') {
+            const yes = el.dataset.accept === '1';
+            if (await rpc('review_application', { p_hub: hub.id, p_user: el.dataset.uid, p_accept: yes }, yes ? 'اتقبل الطلب' : 'اترفض الطلب')) await reload();
+        } else if (act === 'kick') {
+            if (!await ask({ title: 'طرد العضو', text: 'العضو هيخرج من المجموعة وسكربتاته هتتشال منها.', okLabel: 'اطرد', danger: true })) return;
+            if (await rpc('kick_member', { p_hub: hub.id, p_user: el.dataset.uid }, 'اتطرد العضو')) await reload();
+        } else if (act === 'mute') {
+            if (el.dataset.unmute) {
+                if (await rpc('mute_member', { p_hub: hub.id, p_user: el.dataset.uid, p_minutes: 0 }, 'اتفك الكتم')) await reload();
+                return;
+            }
+            const v = await ask({ title: 'كتم العضو في الشات', text: 'اكتب عدد الساعات (من 1 لـ 168). العضو هيفضل في المجموعة بس مش هيقدر يكتب في الشات.', okLabel: 'اكتم', input: true, danger: true });
+            if (v === null) return;
+            const hours = Math.round(Number(String(v).replace(/[^0-9.]/g, '')));
+            if (!hours || hours < 1 || hours > 168) { toast(ERR.invalid_duration, 'err'); return; }
+            if (await rpc('mute_member', { p_hub: hub.id, p_user: el.dataset.uid, p_minutes: hours * 60 }, 'اتكتم العضو')) await reload();
+        } else if (act === 'toggleapps') {
+            const open = hub.accepting_applications === false;
+            if (await rpc('set_hub_accepting', { p_hub: hub.id, p_value: open }, open ? 'التقديم اتفتح' : 'التقديم اتقفل')) {
+                hub.accepting_applications = open; await reload();
+            }
+        } else if (act === 'announce') {
+            const ta = $('aText'), text = ta ? ta.value.trim() : '';
+            if (text.length < 3) { toast(ERR.invalid_announcement, 'err'); return; }
+            if (!await ask({ title: 'إرسال الإشعار', text: `هيوصل لكل أعضاء المجموعة (${fmt(Math.max(members.length - 1, 0))}) ومينفعش يتسحب بعد الإرسال: «${text}»`, okLabel: 'إرسال' })) return;
+            const { data, error } = await supabase.rpc('send_hub_announcement', { p_hub: hub.id, p_text: text });
+            if (error || !data || !data.ok) toast(error ? 'حصلت مشكلة، جرّب تاني' : errMsg(data), 'err', 4500);
+            else { toast(`اتبعت الإشعار لـ ${fmt(data.recipients)} عضو`, 'ok'); ta.value = ''; }
+        } else if (act === 'role') {
+            if (await rpc('set_member_role', { p_hub: hub.id, p_user: el.dataset.uid, p_role: el.dataset.role }, 'اتغيّر الدور')) await reload();
+        } else if (act === 'delmsg') {
+            const { error } = await supabase.from('hub_messages').delete().eq('id', el.dataset.id);
+            if (error) toast('مقدرتش أحذف الرسالة', 'err'); else { const n = el.closest('.msg'); if (n) n.remove(); }
+        } else if (act === 'save') {
+            const name = $('eName').value.trim(), desc = $('eDesc').value.trim();
+            if (name.length < 3) { toast(ERR.invalid_name, 'err'); return; }
+            el.innerHTML = `${ICON('fa-solid fa-circle-notch fa-spin')} جارٍ الحفظ`;
+            let icon = hub.icon_url, cover = hub.cover_url;
+            try {
+                if (pickedFiles.icon) icon = await uploadImage(pickedFiles.icon, 'icon', 0);
+                if (pickedFiles.cover) cover = await uploadImage(pickedFiles.cover, 'cover', 1);
+            } catch (err) { toast(err.message, 'err', 5000); el.innerHTML = `${ICON('fa-solid fa-floppy-disk')} حفظ التغييرات`; return; }
+            const ok = await rpc('update_hub', { p_hub: hub.id, p_name: name, p_description: desc, p_icon_url: icon || '', p_cover_url: cover || '' }, 'اتحفظت التغييرات');
+            if (ok) {
+                Object.assign(hub, { name, description: desc || null, icon_url: icon, cover_url: cover });
+                pickedFiles.icon = pickedFiles.cover = null;
+                await reload();
+            } else el.innerHTML = `${ICON('fa-solid fa-floppy-disk')} حفظ التغييرات`;
+        } else if (act === 'delete') {
+            if (!await ask({ title: 'حذف المجموعة نهائيًا', text: `هتحذف "${hub.name}" بكل أعضائها ورسايلها. مفيش رجوع.`, okLabel: 'احذف المجموعة', danger: true })) return;
+            const { error } = await supabase.from('hubs').delete().eq('id', hub.id);
+            if (error) toast('مقدرتش أحذف المجموعة', 'err'); else location.href = 'hubs.html';
+        }
+    } finally { el.disabled = false; }
+});
+
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chat-promo')) { e.preventDefault(); e.target.click(); } });
+window.addEventListener('pagehide', stopChat);
+init();
+</script>
+</body>
+</html>

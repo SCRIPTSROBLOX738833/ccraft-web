@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCRAFT SPACE | منصة سكربتات Roblox العربية</title>
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CCRAFT SPACE">
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta name="description" content="أفضل منصة عربية لسكربتات Roblox — سكربتات، بادجات، ذكاء اصطناعي، وأكثر">
+    <meta property="og:title" content="CCRAFT SPACE">
+    <meta property="og:image" content="https://ccraftspace.dpdns.org/logo.png">
+    <meta property="og:type" content="website">
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <meta name="theme-color" content="#0F0F23">
+    <meta property="og:description" content="أفضل منصة عربية لسكربتات Roblox — سكربتات، بادجات، ذكاء اصطناعي، وأكثر">
+    <meta property="og:locale" content="ar_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="CCRAFT SPACE | منصة سكربتات Roblox العربية">
+    <meta name="twitter:image" content="https://ccraftspace.dpdns.org/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ccraftspace.dpdns.org/#website","url":"https://ccraftspace.dpdns.org/","name":"CCRAFT SPACE","alternateName":["cCraft Space","CCraft Space","ccraftspace.dpdns.org","CCRAFT SPACE منصة سكربتات Roblox العربية","ccraftspace"],"inLanguage":"ar","description":"أفضل منصة عربية لسكربتات Roblox — سكربتات، بادجات، ذكاء اصطناعي، وأكثر","publisher":{"@id":"https://ccraftspace.dpdns.org/#org"}},{"@type":"Organization","@id":"https://ccraftspace.dpdns.org/#org","name":"CCRAFT SPACE","alternateName":"cCraft Space","url":"https://ccraftspace.dpdns.org/","logo":{"@type":"ImageObject","url":"https://ccraftspace.dpdns.org/favicon-512.png","width":512,"height":512},"sameAs":["https://t.me/cCraftspace"]}]}</script>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&family=Russo+One&family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --ink:    #07080f;
+    --ink2:   #0c0e1c;
+    --ink3:   #131628;
+    --violet: #8b5cf6;
+    --cyan:   #a855f7;
+    --pink:   #f472b6;
+    --gold:   #fbbf24;
+    --green:  #4ade80;
+    --red:    #f87171;
+    --hi:     #f0f0ff;
+    --mid:    #7878a0;
+    --lo:     #3a3a52;
+    --border: rgba(255,255,255,0.07);
+    --glow-v: rgba(139,92,246,0.18);
+    --glow-c: rgba(168,85,247,0.12);
+    --tr:     all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--ink);
+    color: var(--hi);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+header { display: none; }
+
+.bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+        radial-gradient(ellipse 100% 70% at 15% 10%, rgba(139,92,246,0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 80%  60% at 85% 80%, rgba(168,85,247,0.07)  0%, transparent 60%),
+        radial-gradient(ellipse 60%  50% at 50% 50%, rgba(244,114,182,0.04) 0%, transparent 60%),
+        var(--ink);
+}
+
+.stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.star {
+    position: absolute; border-radius: 50%;
+    background: white; opacity: 0;
+    animation: twinkle var(--d, 4s) var(--del, 0s) ease infinite;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--op, 0.6); transform: scale(1); }
+}
+
+.orb {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(80px); animation: drift var(--dt, 12s) ease infinite alternate;
+}
+@keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(var(--tx, 40px), var(--ty, 30px)) scale(var(--sc, 1.1)); }
+}
+
+.hero {
+    position: relative; z-index: 1;
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 20px 24px;
+    text-align: center;
+    transition: padding-top 0.3s ease;
+}
+
+.logo-wrap {
+    position: relative; display: inline-block;
+    margin-bottom: 30px;
+}
+
+.logo-ring {
+    position: absolute; inset: -12px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #8b5cf6, #a855f7, #f472b6, #8b5cf6);
+    animation: spin-ring 6s linear infinite;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 3px));
+    opacity: 0.7;
+}
+
+@keyframes spin-ring { to { transform: rotate(360deg); } }
+
+.logo-glow-ring {
+    position: absolute; inset: -24px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%);
+    animation: pulse-glow 3s ease infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+.site-logo {
+    width: 130px; height: 130px; border-radius: 50%;
+    object-fit: cover; display: block; position: relative; z-index: 1;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    animation: logoIn 0.8s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    transition: transform 0.3s ease;
+}
+
+.site-logo:hover { transform: scale(1.08) rotate(4deg); }
+
+@keyframes logoIn {
+    from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+.hero-title {
+    font-family: 'Grand Hotel', cursive;
+    font-size: clamp(3rem, 10vw, 5.2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.2s ease both;
+    letter-spacing: 0.01em;
+}
+
+.title-cc {
+    background: linear-gradient(135deg, #c4b5fd 0%, #c4b5fd 50%, #f0abfc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 24px rgba(196,181,253,0.18);
+}
+.title-raft {
+    color: rgba(230,230,245,0.82);
+    text-shadow: 0 0 18px rgba(196,181,253,0.12);
+}
+
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 50px; padding: 5px 14px;
+    font-size: 0.75rem; font-weight: 800; color: #a78bfa;
+    margin-bottom: 16px; position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.3s ease both;
+    letter-spacing: 0.5px; text-transform: uppercase;
+}
+
+.hero-sub {
+    color: var(--mid); font-size: clamp(0.88rem, 2.5vw, 1.05rem);
+    line-height: 1.85; max-width: 480px; margin: 0 auto 28px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.4s ease both;
+}
+
+.nova-live-entry {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(168,85,247,0.08));
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 50px; padding: 9px 18px;
+    color: var(--hi); text-decoration: none;
+    font-size: 0.82rem; font-weight: 800;
+    margin: 0 auto 28px; position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.4s ease both;
+    transition: var(--tr);
+    box-shadow: 0 6px 20px rgba(139,92,246,0.15);
+}
+.nova-live-entry:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139,92,246,0.55);
+    box-shadow: 0 10px 28px rgba(139,92,246,0.25);
+}
+.nle-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #f87171; box-shadow: 0 0 8px rgba(248,113,113,0.8);
+    animation: live-pulse 1.5s ease infinite; flex-shrink: 0;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.stats-bar {
+    display: flex; align-items: center; gap: 0;
+    background: rgba(13,14,28,0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0; margin-bottom: 36px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.5s ease both;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.sb-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; font-size: 0.8rem; color: var(--mid);
+    white-space: nowrap; position: relative;
+}
+
+.sb-item + .sb-item::before {
+    content: ''; position: absolute; right: 0; top: 20%; bottom: 20%;
+    width: 1px; background: var(--border);
+}
+
+.sb-val {
+    font-family: 'Space Grotesk', 'Cairo', sans-serif;
+    font-weight: 600; font-size: 0.98rem;
+    letter-spacing: 0.2px;
+    background: linear-gradient(135deg, #c4b5fd, #e9d5ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 8px rgba(196,181,253,0.15);
+}
+
+.live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px rgba(74,222,128,0.8);
+    animation: live-pulse 1.5s ease infinite;
+}
+
+@keyframes live-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(74,222,128,0.8); }
+    50% { opacity: 0.3; box-shadow: none; }
+}
+
+.nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    width: min(780px, 95%);
+    max-width: 100%;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.55s ease both;
+}
+
+.nav-btn {
+    position: relative;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 7px; padding: 17px 10px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    cursor: pointer; color: var(--hi);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800; font-size: 0.8rem;
+    overflow: hidden; text-align: center;
+    transition: var(--tr);
+    animation: navIn 0.45s ease both;
+    backdrop-filter: blur(4px);
+}
+
+.nav-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--nb-color, rgba(139,92,246,0.12));
+    opacity: 0; transition: opacity 0.22s;
+}
+
+.nav-btn:hover { transform: translateY(-6px) scale(1.03); filter: none; box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--nb-glow, rgba(139,92,246,0.35)); }
+.nav-btn:hover::after { opacity: 1; }
+.nav-btn:active { transform: scale(0.96); }
+
+.nav-btn::before {
+    content: ''; position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent);
+    transition: left 0.5s ease;
+}
+.nav-btn:hover::before { left: 100%; }
+
+.nb-icon { font-size: 1.55rem; line-height: 1; position: relative; z-index: 1; }
+.nb-label { position: relative; z-index: 1; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
+.nav-btn { min-width: 0; }
+@media (max-width: 360px) { .nav-btn { padding: 14px 6px; font-size: 0.74rem; } }
+
+.nav-btn-badge {
+    position: absolute; top: 6px; left: 6px; z-index: 2;
+    background: linear-gradient(135deg, #f87171, #fbbf24);
+    color: #07080f; font-size: 0.55rem; font-weight: 900;
+    padding: 2px 7px; border-radius: 50px;
+    letter-spacing: 0.3px;
+    animation: badgePulse 1.6s ease infinite;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.nav-btn-badge.nb-beta { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.12); opacity: 0.85; }
+}
+
+.nav-btn.c-violet  { border-bottom: 2.5px solid #8b5cf6; --nb-color: rgba(139,92,246,0.1); --nb-glow: rgba(139,92,246,0.4); }
+.nav-btn.c-cyan    { border-bottom: 2.5px solid #a855f7; --nb-color: rgba(168,85,247,0.08); --nb-glow: rgba(168,85,247,0.35); }
+.nav-btn.c-pink    { border-bottom: 2.5px solid #f472b6; --nb-color: rgba(244,114,182,0.08); --nb-glow: rgba(244,114,182,0.35); }
+.nav-btn.c-orange  { border-bottom: 2.5px solid #fb923c; --nb-color: rgba(251,146,60,0.08);  --nb-glow: rgba(251,146,60,0.35); }
+.nav-btn.c-indigo  { border-bottom: 2.5px solid #a78bfa; --nb-color: rgba(167,139,250,0.08); --nb-glow: rgba(167,139,250,0.35); }
+.nav-btn.c-gold    { border-bottom: 2.5px solid #fbbf24; --nb-color: rgba(251,191,36,0.08);  --nb-glow: rgba(251,191,36,0.35); }
+.nav-btn.c-green   { border-bottom: 2.5px solid #4ade80; --nb-color: rgba(74,222,128,0.08);  --nb-glow: rgba(74,222,128,0.35); }
+.nav-btn.c-red     { border-bottom: 2.5px solid #f87171; --nb-color: rgba(248,113,113,0.08); --nb-glow: rgba(248,113,113,0.35); }
+.nav-btn.c-purple  { border-bottom: 2.5px solid #a78bfa; --nb-color: rgba(167,139,250,0.1);  --nb-glow: rgba(167,139,250,0.35); }
+.nav-btn.c-emerald { border-bottom: 2.5px solid #34d399; --nb-color: rgba(52,211,153,0.08);  --nb-glow: rgba(52,211,153,0.35); }
+.nav-btn.c-blue    { border-bottom: 2.5px solid #c084fc; --nb-color: rgba(192,132,252,0.08);  --nb-glow: rgba(192,132,252,0.35); }
+.nav-btn.c-rose    { border-bottom: 2.5px solid #fb7185; --nb-color: rgba(251,113,133,0.08); --nb-glow: rgba(251,113,133,0.35); }
+.nav-btn.c-teal    { border-bottom: 2.5px solid #d8b4fe; --nb-color: rgba(216,180,254,0.08);  --nb-glow: rgba(216,180,254,0.35); }
+
+.nav-btn.wide-2 { grid-column: span 2; flex-direction: row; gap: 10px; padding: 14px 20px; justify-content: center; }
+
+.nav-btn.c-special {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(244,114,182,0.08), rgba(139,92,246,0.06));
+    border: 1px solid rgba(244,114,182,0.2);
+    border-bottom: 2.5px solid #f472b6;
+    --nb-glow: rgba(244,114,182,0.4);
+}
+
+.nav-btn.c-apk {
+    background: linear-gradient(135deg, rgba(74,222,128,0.1), rgba(168,85,247,0.06));
+    border: 1px solid rgba(74,222,128,0.25);
+    border-bottom: 2.5px solid #4ade80;
+    --nb-glow: rgba(74,222,128,0.4);
+}
+
+.nav-btn.c-partner {
+    background: linear-gradient(135deg, rgba(251,146,60,0.12), rgba(244,114,182,0.08));
+    border: 1px solid rgba(251,146,60,0.3);
+    border-bottom: 2.5px solid #fb923c;
+    --nb-glow: rgba(251,146,60,0.45);
+}
+
+.nav-btn.c-market {
+    background: linear-gradient(135deg, rgba(251,191,36,0.14), rgba(245,158,11,0.08));
+    border: 1px solid rgba(251,191,36,0.35);
+    border-bottom: 2.5px solid #fbbf24;
+    --nb-glow: rgba(251,191,36,0.5);
+}
+
+.nav-btn.c-safety {
+    background: linear-gradient(135deg, rgba(192,132,252,0.12), rgba(139,92,246,0.06));
+    border: 1px solid rgba(192,132,252,0.3);
+    border-bottom: 2.5px solid #c084fc;
+    --nb-glow: rgba(192,132,252,0.45);
+}
+
+@keyframes navIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.nav-btn:nth-of-type(1)  { animation-delay: 0.56s }
+.nav-btn:nth-of-type(2)  { animation-delay: 0.60s }
+.nav-btn:nth-of-type(3)  { animation-delay: 0.64s }
+.nav-btn:nth-of-type(4)  { animation-delay: 0.68s }
+.nav-btn:nth-of-type(5)  { animation-delay: 0.72s }
+.nav-btn:nth-of-type(6)  { animation-delay: 0.76s }
+.nav-btn:nth-of-type(7)  { animation-delay: 0.80s }
+.nav-btn:nth-of-type(8)  { animation-delay: 0.84s }
+.nav-btn:nth-of-type(9)  { animation-delay: 0.88s }
+.nav-btn:nth-of-type(10) { animation-delay: 0.92s }
+.nav-btn:nth-of-type(11) { animation-delay: 0.96s }
+.nav-btn:nth-of-type(12) { animation-delay: 1.00s }
+.nav-btn:nth-of-type(13) { animation-delay: 1.04s }
+.nav-btn:nth-of-type(14) { animation-delay: 1.08s }
+.nav-btn:nth-of-type(15) { animation-delay: 1.12s }
+.nav-btn:nth-of-type(16) { animation-delay: 1.16s }
+.nav-btn:nth-of-type(17) { animation-delay: 1.20s }
+.nav-btn:nth-of-type(18) { animation-delay: 1.24s }
+
+.nav-group-label {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.68rem; font-weight: 900; color: var(--mid);
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 2px 2px 0; margin-top: 6px;
+}
+.nav-group-label:first-child { margin-top: 0; }
+.nav-group-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.scroll-hint {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--lo); font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+    animation: bounce 2s ease infinite; z-index: 1;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+}
+
+.content-wrap {
+    position: relative; z-index: 1;
+    max-width: 920px; margin: 0 auto;
+    padding: 0 20px 80px;
+}
+
+.ann-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(124,58,237,0.07));
+    border: 1px solid rgba(139,92,246,0.28);
+    border-radius: 16px; padding: 14px 18px;
+    margin-bottom: 8px;
+    align-items: center; gap: 12px;
+    animation: fadeUp 0.5s ease both;
+    position: relative; overflow: hidden;
+}
+
+.ann-banner::before {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0;
+    width: 3px; background: linear-gradient(to bottom, #8b5cf6, #a855f7);
+}
+
+.ann-banner.show { display: flex; }
+.ann-icon { font-size: 1.2rem; flex-shrink: 0; }
+.ann-text { flex: 1; font-size: 0.88rem; color: var(--hi); line-height: 1.5; }
+.ann-close { background: none; border: none; color: var(--lo); cursor: pointer; font-size: 1rem; margin: 0; padding: 0; transition: color 0.2s; }
+.ann-close:hover { color: var(--red); }
+
+.sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 52px 0 18px;
+}
+
+.sec-head h3 {
+    font-size: 0.88rem; font-weight: 900; color: var(--hi);
+    display: flex; align-items: center; gap: 9px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+
+.sec-head h3::before {
+    content: ''; width: 3px; height: 18px; border-radius: 2px;
+    background: linear-gradient(to bottom, #8b5cf6, #a855f7);
+}
+
+.sec-all {
+    font-size: 0.75rem; font-weight: 800; color: var(--violet);
+    background: none; border: none; cursor: pointer;
+    font-family: 'Cairo', sans-serif; padding: 6px 12px;
+    border-radius: 8px; transition: var(--tr); margin: 0;
+}
+.sec-all:hover { background: rgba(139,92,246,0.12); color: var(--hi); transform: none; filter: none; }
+
+.scripts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 12px;
+}
+
+.feat-card {
+    background: rgba(13,14,28,0.6);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px;
+    cursor: pointer; transition: var(--tr);
+    position: relative; overflow: hidden;
+    backdrop-filter: blur(8px);
+}
+
+.feat-card::before {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, #8b5cf6, transparent);
+    opacity: 0; transition: opacity 0.3s;
+}
+
+.feat-card:hover {
+    border-color: rgba(139,92,246,0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(139,92,246,0.12);
+}
+
+.feat-card:hover::before { opacity: 1; }
+
+.fc-title {
+    font-size: 0.92rem; font-weight: 800; color: var(--hi);
+    margin-bottom: 8px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+
+.fc-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.fc-cat {
+    background: rgba(139,92,246,0.12); color: #a78bfa;
+    padding: 2px 9px; border-radius: 50px;
+    font-size: 0.65rem; font-weight: 800;
+    border: 1px solid rgba(139,92,246,0.2);
+}
+
+.fc-map {
+    background: rgba(168,85,247,0.07); color: #d8b4fe;
+    padding: 2px 9px; border-radius: 50px;
+    font-size: 0.65rem; font-weight: 800;
+    border: 1px solid rgba(168,85,247,0.18);
+}
+
+.fc-stat { font-size: 0.7rem; color: var(--lo); }
+
+.users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+}
+
+.user-card {
+    background: rgba(13,14,28,0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: var(--tr);
+    backdrop-filter: blur(8px);
+}
+
+.user-card:hover {
+    border-color: rgba(139,92,246,0.28);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+}
+
+.uc-rank {
+    font-size: 1.1rem; font-weight: 900;
+    flex-shrink: 0; min-width: 22px; text-align: center;
+}
+.uc-rank.gold   { color: #ffd700; filter: drop-shadow(0 0 6px rgba(255,215,0,0.5)); }
+.uc-rank.silver { color: #c0c0c0; }
+.uc-rank.bronze { color: #cd7f32; }
+
+.uc-av {
+    width: 36px; height: 36px; border-radius: 50%;
+    overflow: hidden; flex-shrink: 0;
+    border: 2px solid rgba(139,92,246,0.3);
+    background: var(--ink3);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.85rem;
+}
+
+.uc-info { flex: 1; min-width: 0; }
+.uc-name { font-size: 0.82rem; font-weight: 800; color: var(--hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uc-stat { font-size: 0.68rem; color: var(--lo); margin-top: 1px; }
+
+.pages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+}
+
+.page-card {
+    background: rgba(13,14,28,0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    cursor: pointer; transition: var(--tr);
+    backdrop-filter: blur(8px);
+}
+
+.page-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
+
+.pc-banner {
+    height: 68px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 2.2rem;
+}
+
+.pc-body { padding: 10px 12px; }
+.pc-name  { font-size: 0.82rem; font-weight: 800; color: var(--hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-meta  { font-size: 0.65rem; color: var(--lo); margin-top: 1px; }
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.action-card {
+    background: rgba(13,14,28,0.6);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px;
+    cursor: pointer; transition: var(--tr);
+    display: flex; align-items: center; gap: 14px;
+    position: relative; overflow: hidden;
+    backdrop-filter: blur(8px);
+}
+
+.action-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--ac-color, rgba(139,92,246,0.3)), transparent);
+}
+
+.action-card:hover {
+    border-color: var(--ac-color, rgba(139,92,246,0.3));
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+}
+
+.ac-icon { font-size: 1.9rem; flex-shrink: 0; }
+.ac-title { font-size: 0.88rem; font-weight: 800; color: var(--hi); margin-bottom: 3px; }
+.ac-desc  { font-size: 0.7rem; color: var(--lo); line-height: 1.5; }
+
+.site-footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 36px 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+}
+
+.footer-links {
+    display: flex; justify-content: center; gap: 20px;
+    margin-bottom: 14px; flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: var(--lo); text-decoration: none;
+    font-size: 0.76rem; font-weight: 700;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--violet); }
+
+.footer-copy {
+    font-size: 0.72rem; color: var(--lo);
+    font-weight: 700; letter-spacing: 0.5px;
+}
+
+.milestone-banner {
+    position: relative; z-index: 1; overflow: hidden;
+    display: flex; align-items: center; gap: 14px;
+    width: min(520px, 92%); margin: 0 auto 22px;
+    padding: 14px 20px; border-radius: 20px; text-align: right;
+    background: linear-gradient(135deg, rgba(251,191,36,0.14), rgba(139,92,246,0.14), rgba(168,85,247,0.1));
+    border: 1px solid rgba(251,191,36,0.35);
+    box-shadow: 0 10px 40px rgba(251,191,36,0.12);
+    animation: fadeUp 0.7s 0.3s ease both;
+}
+.milestone-banner::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    animation: mbShine 3.5s ease-in-out infinite;
+}
+@keyframes mbShine { to { left: 150%; } }
+@keyframes mbPop {
+    0%, 100% { transform: scale(1) rotate(0); }
+    50% { transform: scale(1.2) rotate(-12deg); }
+}
+.mb-emoji { font-size: 2.2rem; line-height: 1; flex-shrink: 0; animation: mbPop 1.8s ease infinite; }
+.mb-text { flex: 1; position: relative; z-index: 1; }
+.mb-title { font-size: 1.02rem; font-weight: 900; color: var(--hi); line-height: 1.5; }
+.mb-num {
+    font-family: 'Space Grotesk', 'Cairo', sans-serif; font-size: 1.25rem;
+    background: linear-gradient(135deg, #fbbf24, #f472b6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.mb-sub { font-size: 0.76rem; color: var(--mid); font-weight: 700; margin-top: 2px; }
+.mb-close {
+    position: relative; z-index: 1; background: none; border: none;
+    color: var(--lo); cursor: pointer; font-size: 0.9rem; margin: 0; padding: 4px;
+}
+.mb-close:hover { color: var(--red); }
+
+@media (max-width: 640px) {
+    .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .nav-btn  { padding: 13px 6px; font-size: 0.73rem; border-radius: 14px; }
+    .nb-icon  { font-size: 1.3rem; }
+    .nav-btn.wide-2, .nav-btn.c-special { grid-column: span 2; }
+    .stats-bar { flex-wrap: wrap; border-radius: 16px; }
+    .sb-item + .sb-item::before { display: none; }
+    .sb-item { padding: 8px 12px; }
+    .scripts-grid { grid-template-columns: 1fr; }
+    .users-grid   { grid-template-columns: 1fr 1fr; }
+    .actions-grid { grid-template-columns: 1fr; }
+    .site-logo { width: 110px; height: 110px; }
+    .hero { padding: 30px 14px 20px; }
+}
+
+.discord-modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.discord-modal-overlay.open { display: flex; }
+
+.discord-modal-box {
+    background: rgba(13,14,28,0.96); border: 1px solid rgba(88,101,242,0.35);
+    border-radius: 22px; padding: 32px 28px; width: 100%; max-width: 380px;
+    text-align: center; position: relative; overflow: hidden;
+    animation: discordPop 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+}
+@keyframes discordPop {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.discord-modal-box::before {
+    content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 2px;
+    background: linear-gradient(90deg, transparent, #5865F2, transparent);
+}
+.discord-close-btn {
+    position: absolute; top: 14px; left: 14px;
+    background: none; border: none; color: var(--mid);
+    font-size: 1.1rem; cursor: pointer; margin: 0; padding: 4px; line-height: 1;
+    transition: color 0.2s;
+}
+.discord-close-btn:hover { color: var(--hi); filter: none; transform: none; }
+
+.discord-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #5865F2, #7289da);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(88,101,242,0.45);
+}
+.discord-modal-box h3 {
+    font-size: 1.2rem; font-weight: 900; color: var(--hi); margin-bottom: 8px;
+}
+.discord-modal-box p {
+    font-size: 0.85rem; color: var(--mid); line-height: 1.75; margin-bottom: 22px;
+}
+.discord-join-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; background: linear-gradient(135deg, #5865F2, #4752c4);
+    color: white; border: none; border-radius: 14px; padding: 13px;
+    font-size: 0.92rem; font-weight: 800; cursor: pointer;
+    font-family: 'Cairo', sans-serif; margin: 0; text-decoration: none;
+    box-shadow: 0 8px 22px rgba(88,101,242,0.4); transition: var(--tr);
+}
+.discord-join-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.discord-later-btn {
+    display: block; margin: 12px auto 0; background: none; border: none;
+    color: var(--lo); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    font-family: 'Cairo', sans-serif; padding: 4px;
+}
+.discord-later-btn:hover { color: var(--mid); filter: none; transform: none; }
+
+/* Roblox Link Modal — inputs */
+#robloxLinkModal input {
+    width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--hi);
+    font-family: 'Cairo', sans-serif; font-size: 0.9rem;
+}
+
+/* ---- Notifications widget (replaces the old language toggle) ---- */
+#notifWidget { position: fixed; top: 14px; right: 14px; z-index: 999; }
+#notifBellBtn {
+    position: relative;
+    background: rgba(13,14,28,0.85); backdrop-filter: blur(10px);
+    border: 1px solid rgba(139,92,246,0.3); border-radius: 50%;
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    color: #f0f0ff; font-size: 1.15rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: var(--tr); margin: 0; padding: 0;
+}
+#notifBellBtn:hover { border-color: rgba(139,92,246,0.55); transform: translateY(-1px); filter: none; }
+#installTopBtn {
+    position: fixed; top: 14px; right: 114px; z-index: 999;
+    width: 40px; height: 40px; border-radius: 50%; margin: 0; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(13,14,28,0.85); backdrop-filter: blur(10px);
+    border: 1px solid rgba(139,92,246,0.3); color: #f0f0ff; font-size: 1.05rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: var(--tr);
+}
+#installTopBtn:hover { border-color: rgba(139,92,246,0.55); transform: translateY(-1px); filter: none; }
+#installTopBtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#notifBadge {
+    position: absolute; top: -3px; left: -3px;
+    min-width: 17px; height: 17px; border-radius: 50px;
+    background: linear-gradient(135deg, #f87171, #fbbf24);
+    color: #07080f; font-size: 0.62rem; font-weight: 900;
+    display: none; align-items: center; justify-content: center; padding: 0 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+#notifBadge.show { display: flex; }
+
+/* ---- VIP button (next to the bell / language toggle) ---- */
+#vipBtn {
+    display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; margin: 0;
+    border-radius: 50px; border: 1px solid rgba(251,191,36,0.55);
+    background: linear-gradient(135deg, #fde68a, #f59e0b); color: #3b2a00;
+    font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 0.82rem; letter-spacing: .5px;
+    text-decoration: none; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), 0 0 16px rgba(251,191,36,0.35);
+    transition: var(--tr);
+}
+#vipBtn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0,0,0,0.4), 0 0 22px rgba(251,191,36,0.55); filter: none; }
+#vipBtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#vipBtn i { font-size: 0.9rem; }
+#redeemBtn {
+    display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; margin: 0;
+    border-radius: 50px; border: 1px solid rgba(139,92,246,0.3);
+    background: rgba(13,14,28,0.85); backdrop-filter: blur(10px); color: #f0f0ff;
+    font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 0.78rem;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    transition: var(--tr);
+}
+#redeemBtn:hover { transform: translateY(-1px); border-color: rgba(251,191,36,0.55); }
+#redeemBtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#redeemBtn i { font-size: 0.85rem; color: #fbbf24; }
+/* الشاشات الصغيرة: زر الاستبدال أيقونة بس عشان يفضل في صف واحد جنب VIP ومايتداخلش مع الشعار */
+@media (max-width: 430px) {
+    #redeemBtn { width: 40px; padding: 0; justify-content: center; }
+    #redeemBtn .rd-txt { display: none; }
+    #redeemBtn i { font-size: 1rem; }
+}
+#notifPanel {
+    display: none; position: absolute; top: 48px; right: 0;
+    width: min(320px, 88vw); max-height: 380px; overflow-y: auto;
+    background: rgba(13,14,28,0.97); backdrop-filter: blur(16px);
+    border: 1px solid rgba(139,92,246,0.28); border-radius: 16px;
+    padding: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+#notifPanel.open { display: block; }
+.notif-head { font-size: 0.78rem; font-weight: 900; color: var(--hi); padding: 6px 8px 10px; display: flex; align-items: center; gap: 8px; }
+.notif-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.notif-empty { text-align: center; color: var(--lo); font-size: 0.8rem; padding: 24px 10px; }
+.notif-item { padding: 10px 10px; border-radius: 10px; margin-bottom: 4px; transition: var(--tr); }
+.notif-item:hover { background: rgba(139,92,246,0.08); }
+.notif-item .ni-text { font-size: 0.82rem; color: var(--hi); line-height: 1.55; }
+.notif-item .ni-time { font-size: 0.68rem; color: var(--lo); margin-top: 4px; }
+.notif-item.unread { background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.2); }
+.notif-item { display: flex; gap: 10px; align-items: flex-start; cursor: default; border: 1px solid transparent; }
+.notif-item.clickable { cursor: pointer; }
+.notif-item .ni-ico { flex: 0 0 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; color: var(--nc, #a78bfa); background: color-mix(in srgb, var(--nc, #a78bfa) 15%, transparent); }
+.notif-item .ni-body { flex: 1; min-width: 0; }
+.notif-item .ni-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: #f87171; margin-top: 6px; }
+.notif-markall { margin: 0 0 0 auto; padding: 3px 9px; font-size: 0.66rem; font-weight: 800; font-family: 'Cairo', sans-serif; color: var(--hi); background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.3); border-radius: 50px; cursor: pointer; white-space: nowrap; }
+.notif-markall:hover { background: rgba(139,92,246,0.26); filter: none; transform: none; }
+
+/* ---- Show-on-demand scripts sections (quota protection) ---- */
+.show-section-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; padding: 30px 16px;
+    background: rgba(139,92,246,0.06); border: 1.5px dashed rgba(139,92,246,0.3);
+    border-radius: 16px; cursor: pointer; color: var(--hi);
+    font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 0.88rem;
+    transition: var(--tr);
+}
+.show-section-btn:hover { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.5); transform: none; filter: none; }
+.show-section-btn i { font-size: 1.4rem; color: var(--violet); }
+.show-section-btn small { color: var(--lo); font-weight: 700; font-size: 0.72rem; }
+
+/* ---- Show-on-demand stats bar (quota protection) ---- */
+.stats-reveal-btn {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: rgba(13,14,28,0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 50px;
+    padding: 9px 20px 9px 10px;
+    margin-bottom: 36px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.5s ease both;
+    cursor: pointer;
+    color: var(--hi);
+    font-family: 'Cairo', sans-serif;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: var(--tr);
+    overflow: hidden;
+    max-width: 100%;
+}
+.stats-reveal-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(168,85,247,0.07));
+    opacity: 0; transition: opacity 0.25s;
+}
+.stats-reveal-btn:hover {
+    border-color: rgba(139,92,246,0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 38px rgba(0,0,0,0.4), 0 0 0 1px rgba(139,92,246,0.2);
+    filter: none;
+}
+.stats-reveal-btn:hover::before { opacity: 1; }
+.stats-reveal-btn:active { transform: translateY(0) scale(0.98); }
+.srb-icon {
+    position: relative; z-index: 1;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(168,85,247,0.18));
+    display: flex; align-items: center; justify-content: center;
+    color: #c4b5fd; font-size: 0.95rem; flex-shrink: 0;
+}
+.srb-text {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 2px; text-align: right;
+}
+.srb-title { font-size: 0.84rem; font-weight: 800; color: var(--hi); white-space: nowrap; }
+.srb-sub { font-size: 0.66rem; color: var(--lo); font-weight: 700; white-space: nowrap; }
+.srb-arrow {
+    position: relative; z-index: 1;
+    color: var(--mid); font-size: 0.72rem;
+    margin-inline-start: 6px;
+    transition: transform 0.25s;
+}
+.stats-reveal-btn:hover .srb-arrow { transform: translateX(-3px); color: #a78bfa; }
+
+@media (max-width: 640px) {
+    .srb-sub { display: none; }
+    .stats-reveal-btn { padding: 8px 16px 8px 8px; gap: 10px; }
+}
+
+/* =====================================================================
+   UI UX Pro Max design system  ·  CCRAFT SPACE
+   Pattern: Feature-Rich Showcase · Style: 3D & Hyperrealism (depth, layered shadows)
+   Palette: neon purple #7C3AED + rose #F43F5E on #0F0F23 · Type: Russo One / Chakra Petch
+   ===================================================================== */
+:root {
+    --ink:    #0F0F23;
+    --ink2:   #1E1C35;
+    --ink3:   #27273B;
+    --violet: #7C3AED;
+    --rose:   #F43F5E;
+    --hi:     #E2E8F0;
+    --mid:    #94A3B8;
+    --lo:     #8591A8;
+    --border: rgba(124,58,237,0.24);
+    --card:   linear-gradient(160deg, rgba(34,31,62,0.94), rgba(20,19,40,0.94));
+    --depth:  0 1px 0 rgba(255,255,255,0.07) inset, 0 10px 20px rgba(0,0,0,0.38), 0 22px 44px rgba(124,58,237,0.14);
+    --depth-hi: 0 1px 0 rgba(255,255,255,0.1) inset, 0 16px 28px rgba(0,0,0,0.45), 0 32px 60px rgba(124,58,237,0.3);
+}
+
+/* --- priority 1-2: accessibility + touch --- */
+:focus-visible { outline: 2px solid #A78BFA; outline-offset: 3px; border-radius: 6px; }
+a, button, summary, [role="link"], [role="button"], .nav-btn { cursor: pointer; }
+.mb-close, .ann-close, .discord-close-btn { min-width: 44px; min-height: 44px; }
+.footer-links a { display: inline-block; padding: 10px 6px; }
+
+/* --- 3D scene layer (one WebGL renderer for the whole page) --- */
+#gl3d {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+}
+html.gl3d #gl3d { opacity: 1; }
+html.gl3d .stars, html.gl3d .orb { display: none; }
+.bg-canvas {
+    background:
+        radial-gradient(ellipse 100% 70% at 15% 8%, rgba(124,58,237,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 85%, rgba(244,63,94,0.10) 0%, transparent 60%),
+        var(--ink);
+}
+.logo-ring { background: conic-gradient(from 0deg, #7C3AED, #F43F5E, #A78BFA, #7C3AED); }
+.logo-glow-ring { background: radial-gradient(circle, rgba(124,58,237,0.38) 0%, transparent 70%); }
+
+/* --- logo tilts toward the pointer (CSS 3D) --- */
+.logo-wrap { perspective: 700px; }
+.site-logo {
+    animation-fill-mode: backwards;
+    transform: rotateX(var(--lrx, 0deg)) rotateY(var(--lry, 0deg));
+    transition: transform 0.25s ease-out;
+    box-shadow: 0 24px 50px rgba(0,0,0,0.65), 0 0 0 3px rgba(167,139,250,0.25), 0 0 40px rgba(124,58,237,0.45);
+}
+.site-logo:hover { transform: rotateX(var(--lrx, 0deg)) rotateY(var(--lry, 0deg)) scale(1.06); }
+
+/* --- extruded 3D wordmark --- */
+.hero-title {
+    font-family: 'Russo One', 'Chakra Petch', 'Cairo', sans-serif;
+    font-weight: 400; letter-spacing: 0.04em;
+    font-size: clamp(2.2rem, 9.5vw, 4.2rem); line-height: 1.15;
+}
+.title-cc {
+    background: none; -webkit-text-fill-color: currentColor; color: #C4B5FD;
+    text-shadow: 0 1px 0 #8B5CF6, 0 2px 0 #7C3AED, 0 3px 0 #6D28D9, 0 4px 0 #5B21B6, 0 5px 0 #4C1D95,
+                 0 7px 10px rgba(0,0,0,0.5), 0 16px 30px rgba(124,58,237,0.4);
+}
+.title-raft {
+    color: #F8FAFC;
+    text-shadow: 0 1px 0 #CBD5E1, 0 2px 0 #94A3B8, 0 3px 0 #64748B, 0 4px 0 #475569, 0 5px 0 #334155,
+                 0 7px 10px rgba(0,0,0,0.5), 0 16px 30px rgba(15,15,35,0.6);
+}
+.hero-badge { font-size: 0.8rem; }
+.sb-val, .mb-num { background: none; -webkit-text-fill-color: currentColor; font-family: 'Chakra Petch', 'Cairo', sans-serif; font-weight: 700; }
+.sb-val { color: #C4B5FD; }
+.mb-num { color: #FBBF24; }
+.mb-emoji { color: #FBBF24; font-size: 1.9rem; animation: none; }
+.nova-live-entry { border-color: rgba(244,63,94,0.45); }
+
+/* --- 3D tiles & cards: perspective tilt, pop-out icons, layered shadows --- */
+.nav-btn, .feat-card, .user-card, .page-card, .action-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--depth);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.16s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.nav-btn { overflow: clip; font-size: 0.85rem; min-height: 88px; animation-fill-mode: backwards; border-color: var(--border); }
+.nav-btn:hover, .feat-card:hover, .user-card:hover, .page-card:hover, .action-card:hover {
+    transform: perspective(800px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02);
+    box-shadow: var(--depth-hi);
+    border-color: rgba(167,139,250,0.55);
+}
+.nav-btn:active { transform: perspective(800px) scale(0.97); }
+.nb-icon { transition: transform 0.25s ease; text-shadow: 0 6px 12px rgba(0,0,0,0.5); }
+.nav-btn:hover .nb-icon { transform: translateZ(28px) scale(1.12); }
+.nav-btn-badge { font-size: 0.7rem; }
+.nav-group-label { color: var(--mid); }
+.sec-head h3::before { background: linear-gradient(to bottom, #7C3AED, #F43F5E); }
+.fc-cat, .fc-map, .fc-stat, .uc-stat, .pc-meta, .ni-time, .srb-sub { font-size: 0.78rem; }
+.ac-desc { font-size: 0.82rem; }
+.footer-links a { font-size: 0.88rem; }
+.footer-copy { font-size: 0.82rem; }
+.milestone-banner { background: var(--card); border-color: rgba(251,191,36,0.3); box-shadow: var(--depth); }
+
+@media (max-width: 640px) {
+    .nav-btn { min-height: 84px; font-size: 0.8rem; }
+}
+
+/* --- priority 7: reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    .nav-btn, .feat-card, .user-card, .page-card, .action-card, .site-logo { transform: none !important; }
+    .nav-btn:hover .nb-icon { transform: none; }
+}
+/* homepage font: styles.css sets Tajawal on buttons, so form controls must be set here too */
+button, input, textarea, select { font-family: 'Cairo', sans-serif; }
+
+/* =====================================================================
+   Homepage polish — أزرار التنقل (.nav-grid) متتغيرتش خالص
+   ===================================================================== */
+
+/* الأزرار الثابتة فوق (جرس/لغة/VIP) كانت بتغطي اللوجو — مساحة فوق الهيرو */
+.hero { padding-top: 76px; }
+@media (max-width: 640px) { .hero { padding-top: 72px; } }
+
+.hero-sub { max-width: 520px; margin-bottom: 22px; }
+
+/* مؤشر "اكتشف المزيد" كان absolute وبيركب على آخر صف أزرار — بقى جزء من التدفق */
+.scroll-hint { position: static; transform: none; margin-top: 30px; animation: hintBounce 2s ease infinite; }
+@keyframes hintBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* skeleton أثناء تحميل قسم السكربتات */
+.skel {
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+    background-size: 200% 100%;
+    animation: skelShimmer 1.3s linear infinite;
+}
+.skel-line { height: 14px; margin-bottom: 12px; }
+.skel-line.sm { height: 10px; margin-bottom: 0; }
+@keyframes skelShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skel-card { pointer-events: none; cursor: default; }
+
+/* كروت السكربتات: عنوان على سطرين بدل ما يتقطع، ووصف قصير ووقت النشر */
+.fc-title {
+    white-space: normal; line-height: 1.5; min-height: 3em;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden;
+}
+.fc-desc {
+    font-size: 0.8rem; color: var(--mid); line-height: 1.65; margin: -2px 0 12px;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden;
+}
+.fc-time { margin-inline-start: auto; font-size: 0.74rem; color: var(--lo); white-space: nowrap; }
+.feat-today { border-color: rgba(251,191,36,0.38); background: linear-gradient(160deg, rgba(62,48,22,0.6), rgba(20,19,40,0.94)); }
+.feat-today .fc-title { font-size: 1.02rem; min-height: 0; }
+.section-empty { color: var(--lo); text-align: center; padding: 28px; grid-column: 1 / -1; font-size: 0.85rem; }
+
+.grp-new{display:inline-block;margin-inline-start:4px;padding:1px 7px;border-radius:50px;font-size:.62rem;font-weight:800;background:rgba(139,92,246,.22);color:#c4b5fd;vertical-align:middle}
+.grp-promo{position:relative;display:flex;align-items:center;max-width:440px;margin:12px auto 0;background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(139,92,246,.05));border:1px solid rgba(167,139,250,.28);border-radius:16px}
+.grp-promo[hidden]{display:none}
+.gp-main{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;color:inherit;text-decoration:none;min-width:0}
+.gp-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(139,92,246,.22);color:#c4b5fd;flex:none}
+.gp-tx{display:flex;flex-direction:column;gap:2px;text-align:right;min-width:0}
+.gp-tx b{font-size:.88rem}
+.gp-tx small{font-size:.74rem;opacity:.7;line-height:1.6}
+.gp-main>.fa-chevron-left{opacity:.5;font-size:.75rem}
+.gp-x{background:none;border:0;color:inherit;opacity:.45;cursor:pointer;padding:10px 12px;font-size:.85rem}
+.gp-x:hover{opacity:.9}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="i18n.js" defer></script>
+<script src="pwa-install.js" defer></script>
+<script src="delta-popup.js" defer></script>
+<script src="discord-popup.js" defer></script>
+<!-- scripts-data.js (≈2MB) بقى بيتحمّل عند الحاجة بس (لما الزائر ينزل لقسم السكربتات) — شوف ensureScriptsData() تحت -->
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<!-- Notifications -->
+<div id="notifWidget">
+  <button id="notifBellBtn" type="button" onclick="toggleNotifPanel()" aria-label="الإشعارات">
+    <i class="fa-solid fa-bell"></i>
+    <span id="notifBadge">0</span>
+  </button>
+  <div id="notifPanel">
+    <div class="notif-head"><i class="fa-solid fa-bell"></i> <span data-i18n="notif_title">الإشعارات</span><button type="button" id="notifMarkAll" class="notif-markall" onclick="markAllNotifRead()" style="display:none"><i class="fa-solid fa-check-double"></i> قراءة الكل</button></div>
+    <div id="notifList"><div class="notif-empty">جارٍ التحميل...</div></div>
+  </div>
+</div>
+
+<!-- Language toggle -->
+<div id="langWidget" style="position:fixed;top:14px;right:64px;z-index:999;">
+  <button id="langToggleBtn" type="button" onclick="ccraftToggleLang()" aria-label="Toggle language"
+    style="background:rgba(13,14,28,0.85);backdrop-filter:blur(10px);
+    border:1px solid rgba(139,92,246,0.3);border-radius:50px;width:40px;height:40px;
+    display:flex;align-items:center;justify-content:center;
+    color:#f0f0ff;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:0.72rem;
+    cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);margin:0;padding:0;">
+    <span class="lang-toggle-label">EN</span>
+  </button>
+</div>
+
+<!-- Install as app (next to language + notification buttons) -->
+<button id="installTopBtn" type="button" data-pwa-install aria-label="ثبّت التطبيق" title="ثبّت التطبيق"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+
+<!-- Top-corner account widget -->
+<div id="topAccountWidget" style="position:fixed;top:14px;left:14px;z-index:250;display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 180px);">
+  <a id="vipBtn" href="vip.html" aria-label="VIP"><i class="fa-solid fa-crown" aria-hidden="true"></i> VIP</a>
+
+  <a id="redeemBtn" href="redeem.html" aria-label="استبدل كود" title="استبدل كود"><i class="fa-solid fa-gift" aria-hidden="true"></i><span class="rd-txt"> استبدل كود</span></a>
+
+  <div id="rlLinkedBadge" onclick="location.href='profile.html'" style="display:none;cursor:pointer;
+    align-items:center;gap:8px;background:rgba(13,14,28,0.85);backdrop-filter:blur(10px);
+    border:1px solid rgba(139,92,246,0.3);border-radius:50px;padding:5px 6px 5px 12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+    <span style="font-weight:800;font-size:0.78rem;color:#f0f0ff;" id="rlLinkedName"></span>
+    <img id="rlLinkedAvatar" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" referrerpolicy="no-referrer"
+      onerror="this.onerror=null;this.src='cCraft.jpg';"
+      style="width:30px;height:30px;border-radius:50%;
+      object-fit:cover;border:2px solid rgba(139,92,246,0.4);background:#131628;">
+    <button type="button" onclick="unlinkRoblox(event)" title="حذف الربط" style="background:rgba(248,113,113,0.15);
+      border:1px solid rgba(248,113,113,0.35);border-radius:50%;width:20px;height:20px;
+      color:#f87171;font-size:0.65rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      margin:0;padding:0;flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<div class="bg-canvas"></div>
+<div class="stars" id="stars"></div>
+<canvas id="gl3d" aria-hidden="true"></canvas>
+<div class="orb" style="width:500px;height:500px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(139,92,246,0.08),transparent 70%);--dt:10s;--tx:50px;--ty:40px;--sc:1.1"></div>
+<div class="orb" style="width:400px;height:400px;bottom:-80px;left:-80px;background:radial-gradient(circle,rgba(168,85,247,0.06),transparent 70%);--dt:14s;--tx:-40px;--ty:-30px;--sc:1.08"></div>
+
+<header></header>
+
+<section class="hero">
+
+    <div class="logo-wrap">
+        <div class="logo-glow-ring"></div>
+        <div class="logo-ring"></div>
+        <img src="logo.png" alt="CCRAFT SPACE" class="site-logo" width="130" height="130" fetchpriority="high" decoding="async">
+    </div>
+
+    <div class="hero-badge">
+        <span class="live-dot"></span>
+        <span data-i18n="hero_badge">منصة سكربتات Roblox العربية</span>
+    </div>
+
+    <h1 class="hero-title">
+        <span class="title-cc">CCRAFT</span><span class="title-raft"> SPACE</span>
+    </h1>
+
+    <a href="delta-arabic.html" class="delta-ar-hero" aria-label="تحميل دلتا عربي بدون مفتاح">
+        <span class="dah-ic"><img src="delta-icon-96.webp" width="64" height="64" alt="" decoding="async"></span>
+        <span class="dah-tx">
+            <span class="dah-new" data-i18n="delta_ar_new">جديد</span>
+            <b data-i18n="delta_ar_title">دلتا عربي — من دون مفتاح</b>
+            <small data-i18n="delta_ar_sub">أسرع · من دون مفتاح · عربي — حمّله الآن</small>
+        </span>
+        <span class="dah-go"><i class="fa-solid fa-download"></i></span>
+    </a>
+    <style>
+        .delta-ar-hero{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);max-width:560px;margin:0 auto 14px;padding:16px 18px;text-decoration:none;color:#fff;position:relative;z-index:1;border-radius:22px;
+            background:linear-gradient(135deg,#6d28d9,#a21caf 55%,#db2777);border:1px solid rgba(255,255,255,.28);
+            box-shadow:0 14px 40px rgba(124,58,237,.5),0 0 0 4px rgba(139,92,246,.15);overflow:hidden;animation:fadeUp .7s .35s ease both,dahPulse 2.6s 1.2s ease-in-out infinite;transition:transform .2s}
+        .delta-ar-hero::after{content:"";position:absolute;top:0;bottom:0;width:70px;left:-100px;background:rgba(255,255,255,.25);transform:skewX(-20deg);animation:dahShine 3.4s ease-in-out infinite}
+        .delta-ar-hero:hover{transform:translateY(-3px) scale(1.01)}
+        .delta-ar-hero:focus-visible{outline:3px solid #fde68a;outline-offset:3px}
+        .dah-ic{flex:none;width:64px;height:64px;border-radius:18px;overflow:hidden;background:#0b0b16;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+        .dah-ic img{display:block;width:100%;height:100%;object-fit:cover}
+        .dah-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+        .dah-new{align-self:flex-start;padding:1px 10px;border-radius:50px;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2a00;font-size:.7rem;font-weight:900}
+        .dah-tx b{font-size:clamp(1.08rem,4.6vw,1.4rem);font-weight:900;line-height:1.35}
+        .dah-tx small{font-size:.8rem;opacity:.92;font-weight:700}
+        .dah-go{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+        @keyframes dahPulse{50%{box-shadow:0 14px 48px rgba(219,39,119,.6),0 0 0 7px rgba(139,92,246,.2)}}
+        @keyframes dahShine{0%,55%{left:-100px}100%{left:120%}}
+        @media (prefers-reduced-motion:reduce){.delta-ar-hero,.delta-ar-hero::after{animation:none}}
+    </style>
+
+    <a href="bypass.html" class="nova-live-entry">
+    <span class="nle-dot"></span>
+    <i class="fa-solid fa-key"></i>
+    <span data-i18n="delta_key">عمل مفتاح هاك دلتا</span>
+    </a>
+
+    <a href="protect.html" class="protect-launch">
+        <span class="pl-ic"><img src="protect-logo-96.webp" width="40" height="40" alt="" decoding="async"></span>
+        <span class="pl-tx"><b>نزل تحديث جديد لنظام حماية السكربتات <span class="pl-ver">V1.5</span></b><small>تصميم جديد وإحصائيات وعربي/إنجليزي — جرّبه الآن</small></span>
+        <i class="fa-solid fa-chevron-left pl-go"></i>
+    </a>
+    <style>
+        .protect-launch{display:flex;align-items:center;gap:12px;max-width:640px;margin:12px auto 14px;padding:12px 14px;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(124,58,237,.12));border:1px solid rgba(251,191,36,.4);border-radius:16px;box-shadow:0 8px 26px rgba(124,58,237,.18);position:relative;z-index:1}
+        .protect-launch .pl-ic{width:40px;height:40px;border-radius:12px;overflow:hidden;display:block;background:#04030a;flex:none}
+        .protect-launch .pl-ic img{width:100%;height:100%;display:block}
+        .protect-launch .pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+        .protect-launch b{font-size:.9rem;line-height:1.5}
+        .protect-launch small{font-size:.76rem;opacity:.75}
+        .protect-launch .pl-ver{display:inline-block;padding:1px 8px;border-radius:50px;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2a00;font-size:.7rem;font-weight:900;vertical-align:middle}
+        .protect-launch .pl-go{opacity:.55;font-size:.75rem}
+        .protect-launch:hover{border-color:rgba(251,191,36,.7)}
+    </style>
+    
+
+    
+    <a href="publish.html" class="pub-promo-strip">
+        <span class="pp-ic"><i class="fa-solid fa-upload"></i></span>
+        <span class="pp-tx"><b>انشر سكربتك واكسب نقطتين</b><small>كل سكربت تنشره بيديك +2 نقطة</small></span>
+        <i class="fa-solid fa-chevron-left pp-go"></i>
+    </a>
+    <style>
+        .pub-promo-strip{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto 14px;padding:11px 14px;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(139,92,246,.13),rgba(139,92,246,.04));border:1px solid rgba(167,139,250,.25);border-radius:16px}
+        .pub-promo-strip .pp-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(139,92,246,.2);color:#c4b5fd;flex:none}
+        .pub-promo-strip .pp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+        .pub-promo-strip b{font-size:.9rem}.pub-promo-strip small{font-size:.76rem;opacity:.7}
+        .pub-promo-strip .pp-go{opacity:.5;font-size:.75rem}
+    </style>
+
+    <button type="button" class="stats-reveal-btn" id="showStatsBtn" onclick="loadStatsSection()">
+        <span class="srb-icon"><i class="fa-solid fa-chart-line"></i></span>
+        <span class="srb-text">
+            <span class="srb-title" data-i18n="btn_show_stats">عرض الإحصائيات المباشرة</span>
+            <span class="srb-sub" data-i18n="btn_show_stats_sub">السكربتات، الأعضاء، الأونلاين وأكتر</span>
+        </span>
+        <span class="srb-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+    </button>
+
+    <div class="stats-bar" id="statsBar" style="display:none;">
+        <div class="sb-item"><div class="live-dot"></div> <span data-i18n="stat_live">مباشر</span></div>
+        <div class="sb-item"><i class="fa-solid fa-scroll"></i> <span class="sb-val" id="ls-scripts">—</span> <span data-i18n="stat_scripts">سكربت</span></div>
+        <div class="sb-item"><i class="fa-solid fa-users"></i> <span class="sb-val" id="ls-users">—</span> <span data-i18n="stat_users">مستخدم</span></div>
+        <div class="sb-item"><i class="fa-solid fa-thumbs-up"></i> <span class="sb-val" id="ls-likes">—</span> <span data-i18n="stat_likes">لايك</span></div>
+        <div class="sb-item"><i class="fa-solid fa-circle" style="color:#4ade80;font-size:0.6em"></i> <span class="sb-val" id="ls-online">—</span> <span data-i18n="stat_online">أونلاين</span></div>
+        <div class="sb-item"><i class="fa-solid fa-file-circle-plus"></i> <span class="sb-val" id="ls-newscripts">—</span> <span data-i18n="stat_new_scripts">سكربت جديد اليوم</span></div>
+        <div class="sb-item"><i class="fa-solid fa-eye"></i> <span class="sb-val" id="ls-visitstoday">—</span> <span data-i18n="stat_visits_today">زيارة اليوم</span></div>
+        <div class="sb-item"><i class="fa-solid fa-user-plus"></i> <span class="sb-val" id="ls-newusers">—</span> <span data-i18n="stat_new_users">يوزر جديد اليوم</span></div>
+    </div>
+
+    <nav class="nav-grid">
+        <div class="nav-group-label"><span><i class="fa-solid fa-bullseye"></i> <span data-i18n="group_basics">الأساسيات</span></span></div>
+        <button class="nav-btn c-indigo"  onclick="location.href='scripts.html'">   <span class="nb-icon"><i class="fa-solid fa-scroll"></i></span><span class="nb-label" data-i18n="nav_scripts">السكربتات</span></button>
+        <button class="nav-btn c-orange"  onclick="location.href='publish.html'">   <span class="nb-icon"><i class="fa-solid fa-upload"></i></span><span class="nb-label" data-i18n="nav_publish">نشر سكربت</span></button>
+        <button class="nav-btn c-violet"    onclick="location.href='editor.html'">    <span class="nb-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="nb-label" data-i18n="create_script_title">اصنع سكربتك</span></button>
+        <button class="nav-btn c-violet"  onclick="location.href='protect.html'"><span class="nb-icon"><i class="fa-solid fa-lock"></i></span><span class="nb-label" data-i18n="nav_protect">حماية السكربتات</span></button>
+        <button class="nav-btn c-safety"  onclick="location.href='script-safety-check.html'"><span class="nb-icon"><i class="fa-solid fa-shield-halved"></i></span><span class="nb-label" data-i18n="nav_safety"> أمان سكربتات</span></button>
+        <button class="nav-btn c-pink"    onclick="location.href='community.html'"><span class="nb-icon"><i class="fa-solid fa-comments"></i></span><span class="nb-label" data-i18n="group_community">المجتمع</span></button>
+        <button class="nav-btn c-indigo"  onclick="window.open('https://discord.gg/ZqsJYTAqk','_blank')"><span class="nb-icon"><i class="fa-brands fa-discord"></i></span><span class="nb-label" data-i18n="nav_discord">ديسكورد</span></button>
+        <button class="nav-btn c-rose"    onclick="window.open('https://t.me/cCraftspace','_blank')"><span class="nb-icon"><i class="fa-solid fa-paper-plane"></i></span><span class="nb-label" data-i18n="nav_telegram">تلجرام</span></button>
+        <button class="nav-btn c-pink"    onclick="location.href='chat.html'"><span class="nb-icon"><i class="fa-solid fa-comments"></i></span><span class="nb-label" data-i18n="nav_chat">شات </span></button>
+        <button class="nav-btn c-purple"  onclick="location.href='hacks.html'">     <span class="nb-icon"><i class="fa-solid fa-bolt"></i></span><span class="nb-label" data-i18n="nav_hacks">هاكات</span></button>
+        <button class="nav-btn c-indigo"  onclick="location.href='hubs.html'">      <span class="nb-icon"><i class="fa-solid fa-users-gear"></i></span><span class="nb-label">المجموعات <span class="grp-new">جديد</span></span></button>
+
+        <div class="nav-group-label"><span><i class="fa-solid fa-clapperboard"></i> <span data-i18n="group_tutorials">الشروحات</span></span></div>
+        <button class="nav-btn c-teal"    onclick="location.href='tutorials.html'"> <span class="nav-btn-badge" data-i18n="badge_new">جديد</span><span class="nb-icon"><i class="fa-solid fa-clapperboard"></i></span><span class="nb-label" data-i18n="group_tutorials">الشروحات</span></button>
+        <button class="nav-btn c-cyan"    onclick="location.href='publish-tutorial.html'"><span class="nav-btn-badge" data-i18n="badge_new">جديد</span><span class="nb-icon"><i class="fa-solid fa-video"></i></span><span class="nb-label" data-i18n="nav_publish_tutorial">نشر شرح</span></button>
+
+        <div class="nav-group-label"><span><i class="fa-solid fa-code"></i> <span data-i18n="group_devtools">أدوات مطورين</span></span></div>
+        <button class="nav-btn c-cyan"    onclick="location.href='editor.html'">    <span class="nb-icon"><i class="fa-solid fa-code"></i></span><span class="nb-label" data-i18n="nav_editor">محرر الأكواد</span></button>
+        <button class="nav-btn c-teal"    onclick="location.href='api.html'">       <span class="nb-icon"><i class="fa-solid fa-key"></i></span><span class="nb-label" data-i18n="nav_api">واجهة API</span></button>
+        <button class="nav-btn c-violet"  onclick="location.href='protect.html'"><span class="nb-icon"><i class="fa-solid fa-shield-halved"></i></span><span class="nb-label" data-i18n="nav_protect">حماية السكربتات</span></button>
+        <button class="nav-btn c-cyan"    onclick="location.href='nova.html'">      <span class="nb-icon"><i class="fa-solid fa-robot"></i></span><span class="nb-label">NOVA AI</span></button>
+
+        <div class="nav-group-label"><span><i class="fa-solid fa-gamepad"></i> <span data-i18n="group_games">ألعاب</span></span></div>
+        <button class="nav-btn c-pink"    onclick="location.href='rps.html'"><span class="nav-btn-badge" data-i18n="badge_new">جديد</span><span class="nb-icon"><i class="fa-solid fa-hand-scissors"></i></span><span class="nb-label" data-i18n="nav_rps">حجرة ورقة مقص</span></button>
+
+        <div class="nav-group-label"><span><i class="fa-solid fa-users"></i> <span data-i18n="group_community">المجتمع</span></span></div>
+        <button class="nav-btn c-orange"  onclick="location.href='vip.html'"><span class="nav-btn-badge" data-i18n="badge_new">جديد</span><span class="nb-icon"><i class="fa-solid fa-crown"></i></span><span class="nb-label">VIP</span></button>
+        <button class="nav-btn c-orange"  onclick="location.href='quests.html'"><span class="nav-btn-badge" data-i18n="badge_new">جديد</span><span class="nb-icon"><i class="fa-solid fa-fire"></i></span><span class="nb-label" data-i18n="nav_quests">المهام اليومية</span></button>
+        <button class="nav-btn c-gold"    onclick="location.href='leaderboard.html'"><span class="nb-icon"><i class="fa-solid fa-trophy"></i></span><span class="nb-label" data-i18n="nav_leaderboard">ليدربورد</span></button>
+        <button class="nav-btn c-green"   onclick="location.href='top-badges.html'"><span class="nb-icon"><i class="fa-solid fa-medal"></i></span><span class="nb-label" data-i18n="nav_badges">بادجات</span></button>
+
+        
+        <div class="nav-group-label"><span><i class="fa-solid fa-user"></i> <span data-i18n="group_account">حسابك</span></span></div>
+        <button class="nav-btn c-violet"  onclick="location.href='profile.html'">   <span class="nb-icon"><i class="fa-solid fa-user"></i></span><span class="nb-label" data-i18n="nav_profile">بروفايلي</span></button>
+        <button class="nav-btn c-emerald" onclick="location.href='login.html'">     <span class="nb-icon"><i class="fa-solid fa-lock"></i></span><span class="nb-label" data-i18n="nav_login">تسجيل الدخول</span></button>
+
+        <div class="nav-group-label"><span><i class="fa-solid fa-circle-info"></i> <span data-i18n="group_info">معلومات ودعم</span></span></div>
+        <button class="nav-btn c-violet"  data-pwa-install><span class="nb-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="nb-label" data-i18n="nav_install">ثبّت التطبيق</span></button>
+        <button class="nav-btn c-red"     onclick="location.href='stats.html'">     <span class="nb-icon"><i class="fa-solid fa-chart-column"></i></span><span class="nb-label" data-i18n="nav_stats">إحصائيات</span></button>
+        <button class="nav-btn c-blue"    onclick="location.href='help.html'">      <span class="nb-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="nb-label" data-i18n="nav_help">الدعم</span></button>
+        <button class="nav-btn c-rose"    onclick="window.open('https://t.me/cCraftspace','_blank')"><span class="nb-icon"><i class="fa-solid fa-paper-plane"></i></span><span class="nb-label" data-i18n="nav_telegram">تلجرام</span></button>
+    </nav>
+
+    <div class="scroll-hint">▼ <span data-i18n="scroll_hint">اكتشف المزيد</span></div>
+</section>
+
+<div class="content-wrap">
+
+    <div class="ann-banner" id="annBanner">
+        <span class="ann-icon"><i class="fa-solid fa-bullhorn"></i></span>
+        <div class="ann-text" id="annText">—</div>
+        <button class="ann-close" onclick="this.closest('.ann-banner').classList.remove('show')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="sec-head"><h3><span><i class="fa-solid fa-star"></i> <span data-i18n="sec_featured_today">سكربت اليوم المميز</span></span></h3></div>
+    <div class="feat-card feat-today" id="featuredToday" aria-busy="true">
+        <div class="skel skel-line" style="width:62%"></div>
+        <div class="skel skel-line sm" style="width:38%"></div>
+    </div>
+
+    <div class="sec-head">
+        <h3><span><i class="fa-solid fa-fire"></i> <span data-i18n="sec_latest_scripts">أحدث السكربتات</span></span></h3>
+        <button class="sec-all" onclick="location.href='scripts.html'" data-i18n="view_all">عرض الكل ←</button>
+    </div>
+    <div class="scripts-grid" id="featScripts" aria-busy="true">
+        <div class="feat-card skel-card"><div class="skel skel-line" style="width:70%"></div><div class="skel skel-line sm" style="width:40%"></div></div>
+        <div class="feat-card skel-card"><div class="skel skel-line" style="width:55%"></div><div class="skel skel-line sm" style="width:45%"></div></div>
+        <div class="feat-card skel-card"><div class="skel skel-line" style="width:65%"></div><div class="skel skel-line sm" style="width:35%"></div></div>
+    </div>
+
+    <div class="sec-head"><h3><span><i class="fa-solid fa-bolt"></i> <span data-i18n="sec_quick_actions">إجراءات سريعة</span></span></h3></div>
+    <div class="actions-grid">
+        <div class="action-card" onclick="location.href='publish.html'" style="--ac-color:rgba(139,92,246,0.3)">
+            <span class="ac-icon"><i class="fa-solid fa-upload"></i></span>
+            <div><div class="ac-title" data-i18n="action_publish_title">انشر سكربت الآن</div><div class="ac-desc" data-i18n="action_publish_desc">شارك سكربتك واكسب لايكات وبادجات</div></div>
+        </div>
+        <div class="action-card" onclick="location.href='apks.html'" style="--ac-color:rgba(74,222,128,0.35)">
+            <span class="ac-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+            <div><div class="ac-title" data-i18n="action_apk_title">تصفح تطبيقات APK</div><div class="ac-desc" data-i18n="action_apk_desc">ألعاب وتطبيقات أندرويد معدلة — تحديث جديد</div></div>
+        </div>
+        <div class="action-card" onclick="location.href='profile.html'" style="--ac-color:rgba(244,114,182,0.3)">
+            <span class="ac-icon"><i class="fa-solid fa-image"></i></span>
+            <div><div class="ac-title" data-i18n="action_avatar_title">غيّر صورة البروفايل</div><div class="ac-desc" data-i18n="action_avatar_desc">ارفع صورتك الشخصية وتظهر في الشات والسكربتات</div></div>
+        </div>
+        <div class="action-card" onclick="location.href='nova.html'" style="--ac-color:rgba(168,85,247,0.25)">
+            <span class="ac-icon"><i class="fa-solid fa-robot"></i></span>
+            <div><div class="ac-title" data-i18n="action_nova_title">اسأل NOVA AI</div><div class="ac-desc" data-i18n="action_nova_desc">مساعدة فورية في الكود والسكربتات</div></div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-links">
+        <a href="scripts.html" data-i18n="nav_scripts">السكربتات</a>
+        <a href="scripts.html">كل السكربتات</a>
+        <a href="protect.html">حماية السكربتات</a>
+        <a href="apks.html">APK Mods</a>
+        <a href="leaderboard.html" data-i18n="footer_leaderboard">الليدربورد</a>
+        <a href="stats.html" data-i18n="footer_stats">الإحصائيات</a>
+        <a href="api.html">API</a>
+        <a href="help.html" data-i18n="nav_help">الدعم</a>
+        <a href="privacy.html" data-i18n="footer_privacy">الخصوصية</a>
+        <a href="https://t.me/cCraftspace" target="_blank" data-i18n="nav_telegram">تلجرام</a>
+    </div>
+    <div class="footer-copy" data-i18n="footer_copy">© CCRAFT SPACE 2026 — جميع الحقوق محفوظة</div>
+</footer>
+
+<!-- Roblox Account Link Modal -->
+<div class="discord-modal-overlay" id="robloxLinkModal">
+  <div class="discord-modal-box">
+    <button class="discord-close-btn" onclick="closeRobloxLinkModal()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="discord-icon" style="background:linear-gradient(135deg,#8b5cf6,#a855f7)"><i class="fa-brands fa-discord"></i></div>
+    <h3 data-i18n="roblox_modal_title">اربط حساب روبلوكس</h3>
+    <p style="text-align:right" data-i18n="roblox_modal_desc">اكتب اسم المستخدم بتاعك على روبلوكس واضغط ربط.</p>
+    <input type="text" id="rlUsername" placeholder="اسم المستخدم على روبلوكس" data-i18n-placeholder="roblox_username_ph">
+    <button class="discord-join-btn" id="rlVerifyBtn" onclick="verifyRobloxLink()"><i class="fa-solid fa-link"></i> <span data-i18n="roblox_link_btn">ربط الحساب</span></button>
+    <div id="rlResult" style="margin-top:14px;font-size:0.85rem;"></div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase } from './supabase-config.js';
+
+let currentUser = null;
+let notifUid = null;
+
+// ---------- date helpers ----------
+function startOfTodayTs() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+}
+
+function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function timeAgo(dateString) {
+    const diff = Date.now() - new Date(dateString).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'الآن';
+    if (mins < 60) return `منذ ${mins} دقيقة`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `منذ ${hours} ساعة`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `منذ ${days} يوم`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return `منذ ${months} شهر`;
+    return `منذ ${Math.floor(months / 12)} سنة`;
+}
+
+function animCount(el, target) {
+    if (!el) return;
+    let current = 0;
+    const step = Math.max(1, Math.ceil(target / 40));
+    const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        el.textContent = current.toLocaleString('en-US');
+    }, 25);
+}
+
+// ---------- current user's own profile (allowed by RLS: auth_uid = auth.uid()) ----------
+// Reads `extra` from `users` directly since this is the session owner's own row.
+// Roblox link data lives inside extra.roblox (jsonb) — same schema profile.html uses —
+// NOT in flat columns. auth.getSession() only returns auth metadata, so without this
+// fetch the Roblox badge/avatar never shows on reload.
+async function loadCurrentUserProfile() {
+    if (!currentUser) return;
+    try {
+        const { data, error } = await supabase
+            .from('users')
+            .select('id, extra')
+            .eq('auth_uid', currentUser.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+            currentUser.rowId = data.id;
+            currentUser.extra = data.extra || {};
+            currentUser.roblox = data.extra?.roblox || null;
+        }
+    } catch (e) {
+        console.error('loadCurrentUserProfile error:', e);
+    }
+}
+
+// Reads users.extra, merges the patch, writes it back. Mirrors profile.html's helper
+// so both pages share the exact same storage shape for extra.roblox / extra.tiktok / etc.
+async function patchUserExtra(userRowId, patch) {
+    const { data: row } = await supabase.from('users').select('extra').eq('id', userRowId).maybeSingle();
+    const extra = { ...(row?.extra || {}), ...patch };
+    await supabase.from('users').update({ extra }).eq('id', userRowId);
+    return extra;
+}
+
+// ---------- init current user (session) ----------
+async function initCurrentUser() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+        currentUser = session.user;
+        await loadCurrentUserProfile();
+        notifUid = currentUser.rowId || null;
+        if (notifUid) loadNotifications();
+    }
+    applyRobloxLinkState();
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user ?? null;
+        notifUid = null;
+        if (currentUser) {
+            await loadCurrentUserProfile();
+            notifUid = currentUser.rowId || null;
+        }
+        if (notifUid) loadNotifications();
+        applyRobloxLinkState();
+    });
+}
+
+// ---------- stats bar numbers (cached in localStorage to cut Supabase usage) ----------
+// ⚡ FIX (Supabase quota): loadStats() used to run ~9 queries on EVERY single page
+// load for EVERY visitor with zero caching, AND it always fetched + rendered the
+// "latest scripts" and "featured today" sections automatically — which is exactly
+// what let bots/crawlers hammer the scripts table on every hit. Now:
+//   1) Only the numeric stats bar (counts/likes) loads automatically, and it's cached.
+//   2) The "latest scripts" / "featured today" sections never touch Supabase: they
+//      come from the statically-generated scripts-data.js (window.__SCRIPTS_DATA__).
+//      That file is ~2MB, so it is NOT loaded with the page anymore — it's injected
+//      only when the visitor scrolls near the scripts sections (see
+//      ensureScriptsData() / loadScriptsSection() below). Crawlers that don't scroll
+//      never download it, and nothing is cached in localStorage so new scripts show
+//      up as soon as the static file is regenerated.
+const STATS_CACHE_KEY = 'ccraft_home_stats_v2';
+const STATS_CACHE_TTL = 2 * 60 * 1000; // دقيقتين
+
+function readCache(key, ttl) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const c = JSON.parse(raw);
+        if (!c || Date.now() - c.t > ttl) return null;
+        return c.d;
+    } catch { return null; }
+}
+
+function writeCache(key, d) {
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
+}
+
+function renderStatsNumbers(d) {
+    animCount(document.getElementById('ls-scripts'), d.scriptsCount || 0);
+    animCount(document.getElementById('ls-users'), d.usersCount || 0);
+    animCount(document.getElementById('ls-likes'), d.totalLikes || 0);
+    animCount(document.getElementById('ls-newscripts'), d.newScriptsToday || 0);
+    animCount(document.getElementById('ls-newusers'), d.newUsersToday || 0);
+    animCount(document.getElementById('ls-visitstoday'), d.visitsToday || 0);
+}
+
+const CAT_LABEL = { game: 'ألعاب', admin: 'أدمن', ai: 'ذكاء اصطناعي' };
+
+function scriptCardInner(s) {
+    const tag = s.map || (Array.isArray(s.tags) && s.tags.length ? s.tags[0] : null);
+    let desc = String(s.description || '').trim();
+    if (desc === String(s.title || '').trim()) desc = ''; // وصف مكرر للعنوان — مفيش داعي يتعرض
+    return `
+        <div class="fc-title">${escapeHtml(s.title || 'بدون اسم')}</div>
+        ${desc ? `<div class="fc-desc">${escapeHtml(desc)}</div>` : ''}
+        <div class="fc-meta">
+            ${s.category ? `<span class="fc-cat">${escapeHtml(CAT_LABEL[s.category] || s.category)}</span>` : ''}
+            ${tag ? `<span class="fc-map">${escapeHtml(String(tag))}</span>` : ''}
+            <span class="fc-stat"><i class="fa-solid fa-thumbs-up"></i> ${s.likes_count || 0}</span>
+            ${s.created_at ? `<span class="fc-time">${timeAgo(s.created_at)}</span>` : ''}
+        </div>`;
+}
+
+function scriptHref(s) {
+    return `script.html?id=${encodeURIComponent(s.id)}`;
+}
+
+function renderFeaturedScriptsHTML(data) {
+    const grid = document.getElementById('featScripts');
+    if (!grid) return;
+    grid.removeAttribute('aria-busy');
+    if (!data || data.length === 0) {
+        grid.innerHTML = `<div class="section-empty">لا توجد سكربتات بعد</div>`;
+        return;
+    }
+    const frag = document.createDocumentFragment();
+    data.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'feat-card';
+        card.innerHTML = scriptCardInner(s);
+        card.onclick = () => { location.href = scriptHref(s); };
+        frag.appendChild(card);
+    });
+    grid.replaceChildren(frag);
+}
+
+function renderFeaturedTodayHTML(data) {
+    const box = document.getElementById('featuredToday');
+    if (!box) return;
+    box.removeAttribute('aria-busy');
+    if (!data) {
+        box.onclick = null;
+        box.innerHTML = `<div class="section-empty">لا يوجد سكربت مميز اليوم بعد</div>`;
+        return;
+    }
+    box.innerHTML = scriptCardInner(data);
+    box.onclick = () => { location.href = scriptHref(data); };
+}
+
+// بتجيب أرقام الإحصائيات بس (بدون سكربتات) من Supabase.
+// الـ API عنده حد أقصى للصفوف في الطلب (db_max_rows)، فبنجيب اللايكات على دفعات لحد ما الرد يفضى.
+async function fetchAllLikesCounts() {
+    const out = [];
+    for (let from = 0; ; ) {
+        const { data, error } = await supabase.from('scripts').select('likes_count')
+            .order('id', { ascending: true }).range(from, from + 999);
+        if (error || !data || !data.length) break;
+        out.push(...data);
+        from += data.length;
+    }
+    return { data: out };
+}
+
+async function fetchStatsNumbersFromSupabase() {
+    const [{ count: scriptsCount }, { count: usersCount }, { data: likesData },
+           { count: newScriptsToday }, { count: newUsersToday }, { data: visitRow }] = await Promise.all([
+        supabase.from('scripts').select('*', { count: 'exact', head: true }),
+        supabase.from('public_profiles').select('*', { count: 'exact', head: true }),
+        fetchAllLikesCounts(),
+        supabase.from('scripts').select('*', { count: 'exact', head: true })
+            .gte('created_at', new Date(startOfTodayTs()).toISOString()),
+        supabase.from('public_profiles').select('*', { count: 'exact', head: true })
+            .gte('created_at', new Date(startOfTodayTs()).toISOString()),
+        supabase.from('daily_visits').select('count').eq('visit_date', todayKey()).maybeSingle(),
+    ]);
+
+    const totalLikes = (likesData || []).reduce((sum, r) => sum + (r.likes_count || 0), 0);
+
+    return {
+        scriptsCount: scriptsCount || 0,
+        usersCount: usersCount || 0,
+        totalLikes,
+        newScriptsToday: newScriptsToday || 0,
+        newUsersToday: newUsersToday || 0,
+        visitsToday: visitRow?.count || 0,
+    };
+}
+
+// ملف scripts-data.js (≈2MB) بيتحمّل مرة واحدة بس وقت الحاجة، مش مع تحميل الصفحة.
+// بيعرّف window.__SCRIPTS_DATA__ = { [id]: { title, description, category, map,
+// likes_count, created_at, ... } } ويتولّد دوريًا عن طريق GitHub Actions.
+let scriptsDataPromise = null;
+function ensureScriptsData() {
+    if (window.__SCRIPTS_DATA__) return Promise.resolve(window.__SCRIPTS_DATA__);
+    if (!scriptsDataPromise) {
+        scriptsDataPromise = new Promise((resolve, reject) => {
+            const el = document.createElement('script');
+            el.src = 'scripts-data.js';
+            el.async = true;
+            el.onload = () => window.__SCRIPTS_DATA__
+                ? resolve(window.__SCRIPTS_DATA__)
+                : reject(new Error('scripts-data.js loaded but window.__SCRIPTS_DATA__ is empty'));
+            el.onerror = () => reject(new Error('failed to load scripts-data.js'));
+            document.head.appendChild(el);
+        }).catch(err => { scriptsDataPromise = null; throw err; });
+    }
+    return scriptsDataPromise;
+}
+
+// أحدث 6 سكربتات + السكربت المميز (الأكتر لايكات النهارده، ولو مفيش نشر النهارده
+// بيرجع لآخر 7 أيام) — من غير أي نداء لـ Supabase.
+function fetchScriptsFromLocalData() {
+    const raw = window.__SCRIPTS_DATA__ || {};
+    const all = Object.entries(raw).map(([id, s]) => ({ id, ...s }));
+    const byDateDesc = (a, b) => new Date(b.created_at) - new Date(a.created_at);
+    const topByLikes = list => list.slice()
+        .sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0) || byDateDesc(a, b))[0] || null;
+    const since = ts => all.filter(s => new Date(s.created_at).getTime() >= ts);
+
+    const featScripts = all.slice().sort(byDateDesc).slice(0, 6);
+    const today = startOfTodayTs();
+    const featuredToday = topByLikes(since(today)) || topByLikes(since(today - 6 * 86400000));
+
+    return { featScripts, featuredToday };
+}
+
+async function loadStats() {
+    try {
+        const cached = readCache(STATS_CACHE_KEY, STATS_CACHE_TTL);
+        if (cached) {
+            renderStatsNumbers(cached);
+        } else {
+            const fresh = await fetchStatsNumbersFromSupabase();
+            writeCache(STATS_CACHE_KEY, fresh);
+            renderStatsNumbers(fresh);
+        }
+        // العداد أونلاين بس هو اللي محتاج يفضل حي (real-time)، فمعزول عن الكاش
+        loadOnlineCount();
+    } catch (e) {
+        console.error('loadStats error:', e);
+    }
+}
+
+// بتتنفذ أوتوماتيك لما الزائر يقرّب من قسم السكربتات (مش مع تحميل الصفحة)،
+// ولو فشل التحميل بيظهر زرار "حاول تاني".
+let scriptsLoading = false;
+let scriptsLoaded = false;
+
+function showScriptsError() {
+    const grid = document.getElementById('featScripts');
+    const box = document.getElementById('featuredToday');
+    if (grid) {
+        grid.removeAttribute('aria-busy');
+        grid.innerHTML = `<button type="button" class="show-section-btn" id="retryScriptsBtn" style="grid-column:1/-1" onclick="loadScriptsSection()">
+            <i class="fa-solid fa-rotate-right"></i><span>تعذّر التحميل — اضغط للمحاولة تاني</span></button>`;
+    }
+    if (box) {
+        box.removeAttribute('aria-busy');
+        box.onclick = null;
+        box.innerHTML = `<div class="section-empty">تعذّر تحميل السكربت المميز</div>`;
+    }
+}
+
+window.loadScriptsSection = async function () {
+    if (scriptsLoading || scriptsLoaded) return;
+    scriptsLoading = true;
+
+    const retryBtn = document.getElementById('retryScriptsBtn');
+    if (retryBtn) retryBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ التحميل...';
+
+    try {
+        await ensureScriptsData();
+        const data = fetchScriptsFromLocalData();
+        renderFeaturedScriptsHTML(data.featScripts);
+        renderFeaturedTodayHTML(data.featuredToday);
+        scriptsLoaded = true;
+    } catch (e) {
+        console.error('loadScriptsSection error:', e);
+        showScriptsError();
+    } finally {
+        scriptsLoading = false;
+    }
+};
+
+(function autoLoadScriptsSection() {
+    const target = document.getElementById('featuredToday');
+    if (!target) return;
+    if (!('IntersectionObserver' in window)) { setTimeout(window.loadScriptsSection, 1500); return; }
+    const io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); window.loadScriptsSection(); }
+    }, { rootMargin: '300px 0px' });
+    io.observe(target);
+})();
+
+// بتتنفذ فقط لما الزائر يضغط زرار "عرض الإحصائيات المباشرة".
+let statsLoading = false;
+let statsOnlineInterval = null;
+window.loadStatsSection = async function () {
+    if (statsLoading) return;
+    statsLoading = true;
+
+    const btn = document.getElementById('showStatsBtn');
+    const bar = document.getElementById('statsBar');
+    const titleEl = btn?.querySelector('.srb-title');
+    const iconEl = btn?.querySelector('.srb-icon');
+    if (titleEl) titleEl.textContent = 'جارٍ التحميل...';
+    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+    try {
+        await loadStats();
+        if (bar) bar.style.display = 'flex';
+        if (btn) btn.style.display = 'none';
+        startOnlineLive();
+    } catch (e) {
+        console.error('loadStatsSection error:', e);
+        if (titleEl) titleEl.textContent = 'تعذّر التحميل، حاول تاني';
+        if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-chart-line"></i>';
+    } finally {
+        statsLoading = false;
+    }
+};
+
+// ---------- online count (presence table) ----------
+// Real schema: presence(id text, ts bigint) — ts is an epoch-ms timestamp, not a
+// timestamptz `last_seen` column, so the gte comparison needs a plain number, not
+// an ISO string.
+// ⚡ عداد "أونلاين" مباشر: بيتحدّث كل 10 ثواني طول ما الصفحة قدامك (وبيقف لما تسيبها)،
+// والزائر لما يقفل الصفحة أو يخرج منها بيتشال على طول (visit-tracker.js بيبعت "خروج")،
+// فالرقم بيزيد ويقل قدامك بدل ما يفضل ثابت دقيقتين.
+// ده أوفر من Supabase Realtime: Realtime كان هيبعت رسالة لكل زائر مع كل دخول وخروج
+// وده كان هيخلّص كوتا الرسايل المجانية (2 مليون في الشهر) بسرعة.
+const ONLINE_WINDOW_MS = 60 * 1000;   // المتصل = نبضة من أقل من دقيقة
+const ONLINE_POLL_MS = 10 * 1000;     // التحديث كل 10 ثواني
+function startOnlineLive() {
+    if (statsOnlineInterval) return;
+    const tick = () => { if (!document.hidden) loadOnlineCount(); };
+    statsOnlineInterval = setInterval(tick, ONLINE_POLL_MS);
+    document.addEventListener('visibilitychange', tick);
+}
+
+let _lastOnline = -1;
+async function loadOnlineCount() {
+    try {
+        const cutoff = Date.now() - ONLINE_WINDOW_MS;
+        const { count, error } = await supabase
+            .from('presence')
+            .select('*', { count: 'exact', head: true })
+            .gte('ts', cutoff);
+
+        if (error) throw error;
+
+        const el = document.getElementById('ls-online');
+        if (el && count !== _lastOnline) {
+            _lastOnline = count || 0;
+            animCount(el, _lastOnline);
+        }
+    } catch (e) {
+        console.error('loadOnlineCount error:', e);
+    }
+}
+
+// ---------- announcement banner ----------
+async function loadAnnouncement() {
+    const banner = document.getElementById('annBanner');
+    const text = document.getElementById('annText');
+    if (!banner || !text) return;
+    try {
+        const { data, error } = await supabase
+            .from('announcements')
+            .select('message')
+            .eq('active', true)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) throw error;
+        if (data?.message) {
+            text.textContent = data.message;
+            banner.classList.add('show');
+        }
+    } catch (e) {
+        console.error('loadAnnouncement error:', e);
+    }
+}
+
+// ---------- notifications ----------
+const NOTIF_META = {
+    like:         { icon: 'fa-thumbs-up',    color: '#c084fc' },
+    comment:      { icon: 'fa-comment',      color: '#34d399' },
+    reply:        { icon: 'fa-reply',        color: '#a78bfa' },
+    follow:       { icon: 'fa-user-plus',    color: '#f472b6' },
+    report_reply: { icon: 'fa-shield-halved', color: '#fbbf24' },
+    announcement: { icon: 'fa-bullhorn',     color: '#fb923c' },
+    hub_apply:    { icon: 'fa-user-plus',    color: '#60a5fa' },
+    hub_accept:   { icon: 'fa-circle-check', color: '#4ade80' },
+    hub_announce: { icon: 'fa-bullhorn',     color: '#c084fc' },
+};
+
+// النص المخزّن بيبدأ بإيموجي (👍 💬 ↩️) — بنشيله لأن الأيقونة بتتعرض لوحدها
+function cleanNotifText(t) {
+    return String(t || '').replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '').trim();
+}
+
+function setNotifBadge(count) {
+    const badge = document.getElementById('notifBadge');
+    const markAll = document.getElementById('notifMarkAll');
+    if (badge) {
+        if (count > 0) { badge.textContent = count > 9 ? '9+' : String(count); badge.classList.add('show'); }
+        else badge.classList.remove('show');
+    }
+    if (markAll) markAll.style.display = count > 0 ? '' : 'none';
+}
+
+async function loadNotifications() {
+    const list = document.getElementById('notifList');
+    if (!list || !notifUid) return;
+
+    try {
+        const fetchList = cols => supabase.from('notifications')
+                .select(cols)
+                .eq('user_id', notifUid)
+                .order('created_at', { ascending: false })
+                .limit(20);
+        const [listRes0, countRes] = await Promise.all([
+            fetchList('id, type, text, created_at, read, script_id, link'),
+            supabase.from('notifications')
+                .select('id', { count: 'exact', head: true })
+                .eq('user_id', notifUid)
+                .eq('read', false),
+        ]);
+
+        // لو عمود link لسه متضافش، نرجع للاستعلام القديم
+        const listRes = listRes0.error ? await fetchList('id, type, text, created_at, read, script_id') : listRes0;
+        if (listRes.error) throw listRes.error;
+        const data = listRes.data || [];
+        setNotifBadge(countRes.count || 0);
+
+        if (data.length === 0) {
+            list.innerHTML = `<div class="notif-empty">لا توجد إشعارات</div>`;
+            return;
+        }
+
+        list.innerHTML = data.map(n => {
+            const meta = NOTIF_META[n.type] || { icon: 'fa-bell', color: '#a78bfa' };
+            const safeLink = (typeof n.link === 'string' && /^[a-z0-9._-]+\.html(\?[a-z0-9._=&-]+)?$/.test(n.link)) ? n.link : '';
+            const hasLink = !!n.script_id || !!safeLink;
+            return `
+            <div class="notif-item ${n.read ? '' : 'unread'} ${hasLink ? 'clickable' : ''}"
+                 onclick="openNotif('${n.id}', ${n.script_id ? `'${n.script_id}'` : 'null'}, ${n.read ? 'true' : 'false'}, '${safeLink}')">
+                <div class="ni-ico" style="--nc:${meta.color}"><i class="fa-solid ${meta.icon}"></i></div>
+                <div class="ni-body">
+                    <div class="ni-text">${escapeHtml(cleanNotifText(n.text))}</div>
+                    <div class="ni-time">${timeAgo(n.created_at)}</div>
+                </div>
+                ${n.read ? '' : '<span class="ni-dot"></span>'}
+            </div>`;
+        }).join('');
+    } catch (e) {
+        console.error('loadNotifications error:', e);
+        list.innerHTML = `<div class="notif-empty">تعذّر تحميل الإشعارات</div>`;
+    }
+}
+
+async function markNotifsRead(ids) {
+    if (!notifUid || !ids || !ids.length) return;
+    try {
+        await supabase.from('notifications').update({ read: true }).in('id', ids).eq('user_id', notifUid);
+    } catch (e) { console.error('markNotifsRead error:', e); }
+}
+
+// ضغطة على إشعار: يتعلّم مقروء، ولو مرتبط بسكربت يفتحه
+window.openNotif = async function (id, scriptId, isRead, link) {
+    if (!isRead) await markNotifsRead([id]);
+    if (link && /^[a-z0-9._-]+\.html(\?[a-z0-9._=&-]+)?$/.test(link)) { location.href = link; return; }
+    if (scriptId) { location.href = `script.html?id=${encodeURIComponent(scriptId)}`; return; }
+    loadNotifications();
+};
+
+window.markAllNotifRead = async function () {
+    if (!notifUid) return;
+    try {
+        await supabase.from('notifications').update({ read: true }).eq('user_id', notifUid).eq('read', false);
+    } catch (e) { console.error('markAllNotifRead error:', e); }
+    loadNotifications();
+};
+
+// تحديث البادج تلقائيًا: لما التاب يرجع يتفتح + كل دقيقتين وهو ظاهر
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && notifUid) loadNotifications();
+});
+setInterval(() => {
+    if (document.visibilityState === 'visible' && notifUid) loadNotifications();
+}, 120000);
+
+window.toggleNotifPanel = function () {
+    const panel = document.getElementById('notifPanel');
+    if (!panel) return;
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) loadNotifications();
+};
+
+document.addEventListener('click', (e) => {
+    const widget = document.getElementById('notifWidget');
+    const panel = document.getElementById('notifPanel');
+    if (widget && panel && !widget.contains(e.target)) {
+        panel.classList.remove('open');
+    }
+});
+
+// ---------- Roblox account link ----------
+const ROBLOX_LOOKUP_BASE = 'https://api.ccraftspace.dpdns.org';
+
+function applyRobloxLinkState() {
+    const linkBtn = document.getElementById('linkRobloxBtn');
+    const linkedBadge = document.getElementById('rlLinkedBadge');
+    const linkedName = document.getElementById('rlLinkedName');
+    const linkedAvatar = document.getElementById('rlLinkedAvatar');
+    if (!linkedBadge) return;
+
+    // currentUser.roblox is populated by loadCurrentUserProfile() from users.extra.roblox
+    // (same shape profile.html writes: {userId, username, avatarUrl, linkedAt}).
+    const roblox = currentUser?.roblox;
+    if (currentUser && roblox && roblox.username) {
+        if (linkBtn) linkBtn.style.display = 'none';
+        linkedBadge.style.display = 'flex';
+        if (linkedName) linkedName.textContent = roblox.username;
+        if (linkedAvatar) {
+            // /lookup's avatarUrl field isn't reliably populated by the backend — the actual
+            // working avatar image comes from a separate endpoint keyed by roblox userId,
+            // same as profile.html's "استخدمها كصورة بروفايل" button uses.
+            linkedAvatar.src = roblox.userId
+                ? `${ROBLOX_LOOKUP_BASE}/avatar/${roblox.userId}`
+                : (roblox.avatarUrl && roblox.avatarUrl.trim() ? roblox.avatarUrl : 'cCraft.jpg');
+        }
+    } else {
+        if (linkBtn) linkBtn.style.display = 'inline-flex';
+        linkedBadge.style.display = 'none';
+    }
+}
+
+window.openRobloxLinkModal = function () {
+    if (!currentUser) {
+        location.href = 'login.html';
+        return;
+    }
+    document.getElementById('robloxLinkModal')?.classList.add('open');
+};
+
+window.closeRobloxLinkModal = function () {
+    document.getElementById('robloxLinkModal')?.classList.remove('open');
+};
+
+window.verifyRobloxLink = async function () {
+    const input = document.getElementById('rlUsername');
+    const resultBox = document.getElementById('rlResult');
+    const username = input?.value.trim();
+    if (!username) return;
+    if (!currentUser?.rowId) {
+        resultBox.textContent = 'تعذّر تحديد حسابك، حاول تسجل الدخول تاني.';
+        return;
+    }
+
+    resultBox.textContent = 'جارٍ التحقق...';
+    try {
+        // Same endpoint + payload shape as profile.html (POST /lookup, not GET /roblox-lookup)
+        const res = await fetch(`${ROBLOX_LOOKUP_BASE}/lookup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+            resultBox.textContent = data.message || 'لم يتم العثور على مستخدم بهذا الاسم.';
+            return;
+        }
+
+        const robloxData = {
+            userId: data.userId,
+            username: data.username,
+            avatarUrl: data.avatarUrl || null,
+            linkedAt: Date.now(),
+        };
+
+        // Roblox link data lives in users.extra.roblox (jsonb) — same shape/helper as profile.html
+        const extra = await patchUserExtra(currentUser.rowId, { roblox: robloxData });
+        currentUser.extra = extra;
+        currentUser.roblox = robloxData;
+        applyRobloxLinkState();
+        closeRobloxLinkModal();
+        resultBox.textContent = '';
+    } catch (e) {
+        console.error('verifyRobloxLink error:', e);
+        resultBox.textContent = 'حدث خطأ أثناء الربط، حاول مرة أخرى.';
+    }
+};
+
+window.unlinkRoblox = async function (event) {
+    event.stopPropagation();
+    if (!currentUser?.rowId) return;
+    try {
+        const extra = await patchUserExtra(currentUser.rowId, { roblox: null });
+        currentUser.extra = extra;
+        currentUser.roblox = null;
+        applyRobloxLinkState();
+    } catch (e) {
+        console.error('unlinkRoblox error:', e);
+    }
+};
+
+// ---------- utility ----------
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ---------- boot ----------
+(async () => {
+    await initCurrentUser();
+    loadAnnouncement();
+    // النبضة (presence) بقت في visit-tracker.js وبتشتغل على كل الصفحات
+})();
+</script>
+
+
+<!-- ===== UI UX Pro Max: keyboard access for card-links + 3D tilt (no dependencies) ===== -->
+<script>
+(() => {
+    const CARDS = '.action-card,.feat-card,.user-card,.page-card';
+    const mark = () => document.querySelectorAll(CARDS).forEach(el => {
+        if (!el.hasAttribute('tabindex') && typeof el.onclick === 'function') { el.tabIndex = 0; el.setAttribute('role', 'link'); }
+    });
+    mark();
+    new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(CARDS)) {
+            e.preventDefault(); e.target.click();
+        }
+    });
+
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || calm) return;
+    const TILT = '.nav-btn,.action-card,.feat-card,.user-card,.page-card';
+    let cur = null, raf = 0, mx = 0, my = 0;
+    const reset = el => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); };
+    document.addEventListener('pointermove', e => {
+        const el = e.target.closest ? e.target.closest(TILT) : null;
+        if (cur && cur !== el) reset(cur);
+        cur = el; mx = e.clientX; my = e.clientY;
+        if (!raf) raf = requestAnimationFrame(() => {
+            raf = 0;
+            const root = document.documentElement.style;
+            root.setProperty('--lry', ((mx / innerWidth - 0.5) * 22).toFixed(1) + 'deg');
+            root.setProperty('--lrx', ((0.5 - my / innerHeight) * 18).toFixed(1) + 'deg');
+            if (!cur) return;
+            const r = cur.getBoundingClientRect();
+            cur.style.setProperty('--ry', (((mx - r.left) / r.width - 0.5) * 14).toFixed(1) + 'deg');
+            cur.style.setProperty('--rx', ((0.5 - (my - r.top) / r.height) * 14).toFixed(1) + 'deg');
+        });
+    }, { passive: true });
+    document.addEventListener('pointerout', e => {
+        if (cur && !cur.contains(e.relatedTarget)) { reset(cur); cur = null; }
+    });
+})();
+</script>
+
+<!-- ===== UI UX Pro Max threejs rules: one renderer, DPR cap, <=3000 particles, touch + reduced-motion, graceful fallback ===== -->
+<script type="module">
+const canvas = document.getElementById('gl3d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = matchMedia('(max-width: 640px)').matches;
+
+function webglOK() {
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+    catch { return false; }
+}
+const idle = fn => ('requestIdleCallback' in window) ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
+
+// أجهزة ضعيفة / وضع توفير البيانات / نت بطيء: من غير مشهد 3D (مكتبة Three.js تقيلة)
+const conn = navigator.connection || {};
+const lowEnd = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '')
+    || (navigator.deviceMemory && navigator.deviceMemory <= 2)
+    || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+
+if (canvas && !lowEnd && webglOK()) idle(async () => {
+    let THREE;
+    try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'); }
+    catch (e) { console.warn('3D disabled:', e); return; }
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' });
+    let pr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
+    renderer.setPixelRatio(pr);
+    const scene = new THREE.Scene();
+    const DIST = 12;
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+    camera.position.z = DIST;
+
+    let W = 1, H = 1, upp = 0.01;
+    const VIOLET = 0x7C3AED, LAV = 0xA78BFA, ROSE = 0xF43F5E;
+
+    // ---- lights (physically based, r155+)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const key = new THREE.DirectionalLight(0xf5f3ff, 2.4); key.position.set(4, 8, 10); scene.add(key);
+    const rim = new THREE.PointLight(ROSE, 90, 0, 2); rim.position.set(-6, -3, 6); scene.add(rim);
+
+    // ---- starfield: Points + BufferGeometry, vertex colours, soft sprite
+    const COUNT = small ? 1100 : 2400;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(COUNT * 3), starCol = new Float32Array(COUNT * 3);
+    const seed = Array.from({ length: COUNT }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
+    const palette = [new THREE.Color(0xffffff), new THREE.Color(LAV), new THREE.Color(0xddd6fe), new THREE.Color(ROSE)];
+    seed.forEach((r, i) => {
+        const c = palette[r[3] < 0.62 ? 0 : r[3] < 0.86 ? 1 : r[3] < 0.96 ? 2 : 3];
+        const k = 0.55 + r[2] * 0.45;
+        starCol.set([c.r * k, c.g * k, c.b * k], i * 3);
+    });
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const spr = document.createElement('canvas'); spr.width = spr.height = 64;
+    const sg = spr.getContext('2d').createRadialGradient(32, 32, 0, 32, 32, 32);
+    sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.35, 'rgba(255,255,255,0.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    const sctx = spr.getContext('2d'); sctx.fillStyle = sg; sctx.fillRect(0, 0, 64, 64);
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+        size: 0.1, sizeAttenuation: true, vertexColors: true, map: new THREE.CanvasTexture(spr),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95
+    }));
+    stars.frustumCulled = false;
+    scene.add(stars);
+
+    function buildStars() {
+        const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * DIST, halfW = halfH * camera.aspect;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - H);
+        const extra = 2 * 0.25 * (maxScroll / H) * 1.25 + 0.3;
+        seed.forEach((r, i) => {
+            const z = -2 - r[2] * 44, f = (DIST - z) / DIST;
+            starPos[i * 3]     = (r[0] * 2.3 - 1.15) * halfW * f;
+            starPos[i * 3 + 1] = (1.15 - r[1] * (2.3 + extra)) * halfH * f;
+            starPos[i * 3 + 2] = z;
+        });
+        starGeo.attributes.position.needsUpdate = true;
+    }
+
+    // ---- halo around the logo: built in CSS-pixel units, scaled to world by upp
+    const halo = new THREE.Group(); scene.add(halo);
+    const rings = [
+        { r: 92,  t: 1.7, c: LAV,  o: 0.95, rx: 1.15, ry: 0.35, sp: 0.5 },
+        { r: 108, t: 1.4, c: ROSE, o: 0.8,  rx: -0.95, ry: 0.55, sp: -0.38 },
+        { r: 124, t: 1.0, c: 0xffffff, o: 0.3, rx: 0.55, ry: -0.35, sp: 0.25 }
+    ].map(d => {
+        const m = new THREE.Mesh(new THREE.TorusGeometry(d.r, d.t, 8, 160), new THREE.MeshBasicMaterial({ color: d.c, transparent: true, opacity: d.o }));
+        m.rotation.set(d.rx, d.ry, 0); m.userData = d; halo.add(m); return m;
+    });
+    const shardMat = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.28, flatShading: true });
+    const shards = [
+        [10, VIOLET, 100, 0.0, 0.5, 0.9], [13, ROSE, 118, 1.2, -0.7, 0.7], [8, LAV, 96, 2.4, 0.9, 1.1],
+        [11, VIOLET, 128, 3.6, -0.4, 0.55], [7, 0xffffff, 110, 4.6, 0.3, 1.3], [12, ROSE, 122, 5.5, 0.8, 0.8]
+    ].map(([size, col, rad, ph, inc, sp]) => {
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(size, 0), shardMat(col));
+        m.userData = { rad, ph, inc, sp }; halo.add(m); return m;
+    });
+
+    // ---- big wireframe solids drifting in the depth (ambient, slow)
+    const wireMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: o });
+    const drifters = [
+        [new THREE.IcosahedronGeometry(1.7, 0), LAV, 0.38, -1, -2.5, -7, 0.22],
+        [new THREE.OctahedronGeometry(1.5, 0), ROSE, 0.32, 1, -9, -8, -0.18],
+        [new THREE.TorusGeometry(1.25, 0.4, 10, 36), VIOLET, 0.5, -1, -16, -7, 0.2],
+        [new THREE.IcosahedronGeometry(1.3, 1), LAV, 0.3, 1, -23, -9, -0.16]
+    ].map(([g, c, o, side, y, z, sp]) => {
+        const m = new THREE.Mesh(g, wireMat(c, small ? o * 0.7 : o));
+        m.position.set(0, y, z); m.scale.setScalar(small ? 0.75 : 1);
+        m.userData = { sp, side }; scene.add(m); return m;
+    });
+
+    // ---- sizing
+    function resize() {
+        W = innerWidth; H = innerHeight;
+        renderer.setSize(W, H, false);
+        camera.aspect = W / H; camera.updateProjectionMatrix();
+        upp = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * DIST / H;
+        halo.scale.setScalar(upp);
+        const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * DIST;
+        drifters.forEach(m => { m.position.x = m.userData.side * hh * camera.aspect * ((DIST - m.position.z) / DIST) * 0.92; });
+        buildStars();
+        if (calm) draw(0);
+    }
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+
+    // ---- pointer + scroll (mouse and touch)
+    const ptr = { x: 0, y: 0 };
+    addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
+    const logo = document.querySelector('.logo-wrap');
+    if (calm) addEventListener('scroll', () => requestAnimationFrame(() => draw(0)), { passive: true });
+
+    function draw(t) {
+        const sy = scrollY;
+        camera.position.x += ((ptr.x * 0.7) - camera.position.x) * 0.05;
+        camera.position.y = -sy * upp * 0.25 + (ptr.y * 0.35);
+
+        stars.rotation.z = t * 0.004;
+
+        const r = logo ? logo.getBoundingClientRect() : null;
+        halo.visible = !!r && r.bottom > -220 && r.top < H + 220;
+        if (halo.visible) {
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            halo.position.set((cx - W / 2) * upp + camera.position.x, -(cy - H / 2) * upp + camera.position.y, 0);
+            halo.rotation.y += ((ptr.x * 0.35) - halo.rotation.y) * 0.06;
+            halo.rotation.x += ((-ptr.y * 0.25) - halo.rotation.x) * 0.06;
+            rings.forEach(m => { m.rotation.z = t * m.userData.sp; });
+            shards.forEach(m => {
+                const d = m.userData, a = t * d.sp + d.ph;
+                m.position.set(Math.cos(a) * d.rad, Math.sin(a) * d.rad * Math.sin(d.inc), Math.sin(a) * d.rad * Math.cos(d.inc));
+                m.rotation.x = t * 0.9 + d.ph; m.rotation.y = t * 0.7;
+            });
+        }
+        drifters.forEach((m, i) => { m.rotation.x = t * m.userData.sp; m.rotation.y = t * m.userData.sp * 1.4; });
+        renderer.render(scene, camera);
+    }
+
+    // ---- loop: pauses when the tab is hidden; sheds load if the device is slow
+    let raf = 0, last = performance.now(), t0 = last, frames = 0, acc = 0, shed = false, shown = false;
+    function loop(now) {
+        raf = requestAnimationFrame(loop);
+        const dt = now - last; last = now;
+        draw((now - t0) / 1000);
+        if (!shown) { shown = true; document.documentElement.classList.add('gl3d'); }
+        if (!shed && ++frames > 20) {
+            acc += dt;
+            if (frames === 110) {
+                if (acc / 90 > 30) { shed = true; renderer.setPixelRatio(1); starGeo.setDrawRange(0, Math.floor(COUNT / 2)); resize(); }
+            }
+        }
+    }
+    function start() { if (!raf && !calm) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); document.documentElement.classList.remove('gl3d'); });
+    canvas.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('gl3d'); start(); });
+
+    resize();
+    if (calm) { draw(0); document.documentElement.classList.add('gl3d'); } else start();
+});
+</script>
+</body>
+</html>

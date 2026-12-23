@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Raw Script</title>
+<style>
+    body { margin: 0; }
+    pre  { margin: 0; padding: 12px; white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left; }
+</style>
+</head>
+<body>
+
+<pre id="script">Loading...</pre>
+
+<!-- نسخة احتياطية لو Supabase مش متاح -->
+<script src="scripts-data.js"></script>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-keys.js";
+
+const out      = document.getElementById('script');
+const scriptId = new URLSearchParams(location.search).get('id');
+
+// بيسحب عمود الكود بس (مش الصف كله) عشان يفضل الاستهلاك أقل ما يمكن
+// بيرجع null لو السكربت مش موجود، وبيرمي خطأ لو الطلب فشل (402 / شبكة / ...)
+async function fetchCode(id) {
+    const url = `${SUPABASE_URL}/rest/v1/scripts?id=eq.${encodeURIComponent(id)}&select=code`;
+    const res = await fetch(url, {
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return rows.length ? (rows[0].code ?? '') : null;
+}
+
+(async () => {
+    if (!scriptId) { out.textContent = '-- missing script id'; return; }
+
+    try {
+        const code = await fetchCode(scriptId);
+        out.textContent = code === null ? '-- script not found' : code;
+    } catch (e) {
+        // Supabase وقع أو رجّع 402 → نستخدم الملف الثابت
+        const s = window.__SCRIPTS_DATA__ && window.__SCRIPTS_DATA__[scriptId];
+        out.textContent = s ? (s.code || '') : '-- failed to load script, try again later';
+    }
+})();
+</script>
+
+</body>
+</html>

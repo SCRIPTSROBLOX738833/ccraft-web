@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <title>Adsterra Test | CCRAFT SPACE</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#09090f; --panel:#12121d; --line:#29263d;
+      --purple:#9b78ff; --cyan:#61d9ee; --muted:#a5a1b5;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; padding:28px 16px;
+      background:radial-gradient(ellipse at 50% -10%, #292044 0, var(--bg) 48%);
+      color:#f4f1ff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    .wrap { max-width:850px; margin:auto }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:26px }
+    .logo {
+      width:45px;height:45px;border-radius:13px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#8b5cf6,#34245f);
+      font-weight:900;font-size:22px;box-shadow:0 8px 28px #8b5cf633
+    }
+    h1 {font-size:19px;margin:0}
+    .sub {color:var(--muted);font-size:12px;margin-top:4px}
+    .tag {margin-right:auto;border:1px solid #514276;color:#c8b7ff;padding:6px 10px;border-radius:99px;font-size:11px}
+    .hero {margin:25px 0}
+    .eyebrow {color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.08em}
+    h2 {font-size:clamp(25px,5vw,36px);margin:8px 0}
+    p {color:var(--muted);line-height:1.8;margin:8px 0}
+    .card {
+      background:linear-gradient(160deg,#171525,#101019);
+      border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;
+      box-shadow:0 14px 40px #0004
+    }
+    .card-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+    .card h3 {font-size:16px;margin:0}
+    .status {font-size:11px;color:#b8f5d0;background:#153324;border:1px solid #245b3c;padding:5px 9px;border-radius:99px}
+    .ad-stage {
+      min-height:118px;display:flex;align-items:center;justify-content:center;
+      padding:14px;background:#0b0b12;border:1px dashed #514276;border-radius:12px;
+      overflow:hidden;
+    }
+    .ad-frame {width:100%;max-width:320px;min-height:50px;display:flex;align-items:center;justify-content:center}
+    .ad-frame iframe {max-width:100%}
+    .placeholder {text-align:center;color:#8d879f;font-size:12px}
+    .placeholder strong {display:block;color:#d8d0f5;font-size:14px;margin-bottom:5px}
+    .grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .metric {background:#0d0d15;border:1px solid var(--line);border-radius:12px;padding:13px}
+    .metric span {display:block;color:var(--muted);font-size:11px}
+    .metric b {display:block;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+    .checks {display:grid;gap:10px}
+    .check {display:flex;align-items:flex-start;gap:10px;color:#d7d3e4;font-size:13px;line-height:1.6}
+    .check input {accent-color:var(--purple);margin-top:4px}
+    .notice {border-right:3px solid var(--cyan);padding:10px 13px;background:#101b22;border-radius:8px;font-size:12px;color:#c4dce3}
+    button {
+      border:0;border-radius:10px;padding:11px 15px;background:#7954d8;color:white;
+      font-weight:700;cursor:pointer
+    }
+    button.secondary {background:#242236;border:1px solid #3b3653}
+    .actions {display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+    footer {text-align:center;color:#777287;font-size:11px;padding:22px 0}
+    @media(max-width:520px) {
+      body {padding:20px 12px}
+      .card {padding:15px 6px}
+      .tag {display:none}
+      .grid {grid-template-columns:1fr 1fr}
+      .ad-stage {padding:8px 0}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo">C</div>
+      <div>
+        <h1>CCRAFT SPACE</h1>
+        <div class="sub">Advertising Lab · Adsterra</div>
+      </div>
+      <div class="tag">TEST ENVIRONMENT</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">AD QUALITY CHECK</div>
+      <h2>اختبار جودة الإعلانات</h2>
+      <p>صفحة تجريبية لمراجعة شكل إعلان Adsterra، توافقه مع الموبايل، وسلوكه قبل إضافته للموقع الأساسي.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>معاينة الإعلان</h3>
+        <span class="status">Test unit</span>
+      </div>
+      <div class="ad-stage">
+        <div class="ad-frame" id="adFrame">
+          <div class="placeholder" id="placeholder">
+            <strong>مساحة الإعلان 320 × 50</strong>
+            لو الإعلان مش ظاهر، راجع مانع الإعلانات أو إعدادات الوحدة.
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="loadAd">تحميل الإعلان</button>
+        <button class="secondary" id="reloadPage">إعادة تحميل الصفحة</button>
+      </div>
+      <p class="sub">الإعلان لا يُحمّل تلقائياً؛ اضغط تحميل الإعلان لبدء الاختبار.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>معلومات الوحدة</h3></div>
+      <div class="grid">
+        <div class="metric"><span>الشبكة</span><b>Adsterra</b></div>
+        <div class="metric"><span>Format</span><b>iframe</b></div>
+        <div class="metric"><span>المقاس الأصلي</span><b>320 × 50 px</b></div>
+        <div class="metric"><span>Key</span><b>2827…51f8</b></div>
+        <div class="metric"><span>عرض الشاشة</span><b id="screenWidth">—</b></div>
+        <div class="metric"><span>حالة الاتصال</span><b id="connection">—</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>قائمة مراجعة الجودة</h3></div>
+      <div class="checks">
+        <label class="check"><input type="checkbox"> الإعلان مناسب لمحتوى مجتمع Roblox.</label>
+        <label class="check"><input type="checkbox"> لا توجد نوافذ أو تحويلات مفاجئة.</label>
+        <label class="check"><input type="checkbox"> الإعلان لا يخرج عن حدود الشاشة.</label>
+        <label class="check"><input type="checkbox"> لا توجد تنبيهات تحميل أو روابط مشبوهة.</label>
+        <label class="check"><input type="checkbox"> الصفحة تظل سريعة ومستقرة.</label>
+      </div>
+    </section>
+
+    <div class="notice">
+      تنبيه: لا تضغط على الإعلان ولا تتفاعل معه بهدف الاختبار أو زيادة الأرباح. راقب ظهوره فقط، ولو ظهر محتوى غير مناسب أوقف الوحدة وبلّغ Adsterra. إيقاف إعلانات البالغين لا يضمن وحده خلو كل الإعلانات من المحتوى المضلل.
+    </div>
+
+    <footer>CCRAFT SPACE · صفحة اختبار مستقلة وليست جزءاً من الموقع الأساسي</footer>
+  </main>
+
+  <script>
+    const adFrame = document.getElementById('adFrame');
+    const loadButton = document.getElementById('loadAd');
+    let loaded = false;
+
+    document.getElementById('screenWidth').textContent =
+      window.innerWidth + ' px';
+    document.getElementById('connection').textContent =
+      navigator.onLine ? 'متصل' : 'غير متصل';
+
+    window.addEventListener('resize', () => {
+      document.getElementById('screenWidth').textContent =
+        window.innerWidth + ' px';
+    });
+    window.addEventListener('online', () => {
+      document.getElementById('connection').textContent = 'متصل';
+    });
+    window.addEventListener('offline', () => {
+      document.getElementById('connection').textContent = 'غير متصل';
+    });
+
+    loadButton.addEventListener('click', () => {
+      if (loaded) return;
+      loaded = true;
+      loadButton.disabled = true;
+      loadButton.textContent = 'تم طلب تحميل الإعلان';
+
+      document.getElementById('placeholder')?.remove();
+
+      // الإعلان جوه iframe معزول: ميقدرش يقرا localStorage ولا يحوّل الصفحة
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      frame.src = '/ad-banner';
+      frame.title = 'إعلان';
+      frame.width = 320;
+      frame.height = 50;
+      frame.scrolling = 'no';
+      frame.style.border = '0';
+      adFrame.appendChild(frame);
+    });
+
+    document.getElementById('reloadPage').addEventListener('click', () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+<script src="i18n.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نشر سكربت | CCRAFT SPACE</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="نشر سكربت | CCRAFT SPACE">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+
+    html, body { overflow-x: hidden; }
+
+    #authNotice { max-width: 800px; margin: 40px auto; padding: 0 24px; display: none; }
+
+    .notice-card {
+        background: var(--bg-card); border: 1px solid rgba(139,92,246,0.3);
+        border-radius: 20px; padding: 40px 32px; text-align: center;
+        animation: fadeIn 0.5s ease both;
+    }
+
+    .notice-card .n-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+    .notice-card h2 { font-size: 1.4rem; font-weight: 900; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .notice-card p  { color: var(--text-muted); margin-bottom: 24px; font-size: 0.95rem; line-height: 1.7; }
+    .notice-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .notice-btns button { background: var(--accent-gradient); color: white; border: none; border-radius: var(--radius-btn); padding: 13px 28px; box-shadow: 0 8px 20px rgba(139,92,246,0.3); }
+    .notice-btns .ghost { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-color); box-shadow: none; }
+
+    #successBadge { display: none; max-width: 800px; margin: 0 auto 24px; padding: 0 24px; }
+
+    .badge-earned {
+        background: linear-gradient(135deg,rgba(74,222,128,0.1) 0%,rgba(124,58,237,0.05) 100%);
+        border: 1px solid rgba(74,222,128,0.3); border-radius: 16px;
+        padding: 16px 22px; display: flex; align-items: center; gap: 14px;
+        margin-bottom: 10px; animation: fadeIn 0.4s ease both;
+    }
+    .badge-earned .be-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .badge-earned .be-text h4 { font-size: 0.9rem; font-weight: 800; color: var(--success); margin-bottom: 2px; }
+    .badge-earned .be-text p  { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+
+    #userInfo { display: none; max-width: 800px; margin: 0 auto 20px; padding: 0 24px; }
+    .user-bar { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 18px; }
+    .ub-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-weight: 900; color: white; font-size: 0.9rem; flex-shrink: 0; }
+    .ub-name  { font-weight: 800; font-size: 0.9rem; }
+    .ub-badge { margin-right: auto; background: var(--primary-dim); color: var(--primary); font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 50px; }
+    .ub-badge.auto-verify { background: rgba(168,85,247,0.1); color: #d8b4fe; }
+
+    /* ============================================================
+         🧭 خطوة 0: نوع السكربت — كل المابات ولا ماب معين
+         ============================================================ */
+    #step0 { display: none; max-width: 800px; margin: 0 auto 22px; padding: 0 24px; }
+    .step0-card {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 20px; padding: 26px 24px; animation: fadeIn 0.4s ease both;
+    }
+    .step0-card h2 { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; }
+    .step0-card .step0-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 20px; }
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width:560px){ .scope-grid{ grid-template-columns: 1fr; } }
+    .scope-card {
+        background: rgba(255,255,255,0.03); border: 2px solid var(--border-color);
+        border-radius: 16px; padding: 22px 18px; text-align: center; cursor: pointer;
+        font-family: 'Tajawal', sans-serif; transition: var(--transition); margin: 0;
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .scope-card:hover { border-color: rgba(139,92,246,0.5); transform: translateY(-3px); filter:none; }
+    .scope-card .sc-icon { font-size: 2.2rem; }
+    .scope-card .sc-title { font-weight: 900; font-size: 0.98rem; color: var(--text-main); }
+    .scope-card .sc-desc  { font-size: 0.76rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ---- بحث الماب ---- */
+    #mapSearchStep { display: none; max-width: 800px; margin: 0 auto 22px; padding: 0 24px; }
+    .back-to-step0 {
+        background: none; border: none; color: var(--text-muted);
+        font-family:'Tajawal',sans-serif; font-size: 0.82rem; font-weight: 700;
+        cursor: pointer; margin: 0 0 14px; padding: 0; box-shadow:none;
+    }
+    .back-to-step0:hover { color: var(--text-main); transform:none; filter:none; }
+    #mapSearchInput { margin: 0 0 14px; border-radius: 14px; padding: 13px 18px; font-size: 0.92rem; }
+    .map-results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap: 10px; margin-bottom: 14px; }
+    .map-result-card {
+        background: rgba(255,255,255,0.03); border: 1px solid var(--border-color);
+        border-radius: 14px; padding: 12px; text-align: center; cursor: pointer;
+        transition: var(--transition); display:flex; flex-direction:column; align-items:center; gap:8px;
+    }
+    .map-result-card:hover { border-color: rgba(139,92,246,0.45); transform: translateY(-2px); }
+    .map-result-card img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: rgba(255,255,255,0.06); }
+    .map-result-card .mrc-fallback { width: 52px; height: 52px; border-radius: 12px; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .map-result-card .mrc-name { font-size: 0.78rem; font-weight: 800; color: var(--text-main); line-height: 1.3; }
+    .map-search-status { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+    .map-manual-row { display:flex; gap:10px; align-items:center; margin-top: 6px; }
+    .map-manual-row input { flex:1; margin:0; border-radius:14px; padding:11px 16px; font-size:0.85rem; }
+    .map-manual-row button { white-space:nowrap; padding: 11px 18px; }
+
+    /* ---- شريحة الماب المختار ---- */
+    #selectedMapChip { display: none; max-width: 800px; margin: 0 auto 18px; padding: 0 24px; }
+    .chip-card {
+        background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(168,85,247,0.05));
+        border: 1px solid rgba(139,92,246,0.3); border-radius: 16px;
+        padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .chip-card img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink:0; }
+    .chip-card .chip-icon-fallback { width:42px; height:42px; border-radius:10px; flex-shrink:0; background:var(--accent-gradient); display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
+    .chip-card .chip-text { flex: 1; }
+    .chip-card .chip-label { font-size: 0.72rem; color: var(--text-muted); font-weight:700; }
+    .chip-card .chip-name  { font-size: 0.95rem; font-weight: 900; color: var(--text-main); }
+    .chip-card .chip-change {
+        background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border-color);
+        border-radius: 10px; padding: 8px 14px; font-size: 0.76rem; font-weight: 800; margin: 0;
+        font-family:'Tajawal',sans-serif; cursor:pointer; box-shadow:none;
+    }
+    .chip-card .chip-change:hover { color: var(--text-main); transform:none; filter:none; }
+
+    /* ============================================================
+         📘 دليل النشر السريع — عشان اللي مش فاهم يبدأ منين
+         ============================================================ */
+    #quickGuide { display: none; max-width: 800px; margin: 0 auto 22px; padding: 0 24px; }
+    .guide-card {
+        background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(168,85,247,0.05));
+        border: 1px solid rgba(139,92,246,0.25);
+        border-radius: 18px; padding: 20px 22px;
+        animation: fadeIn 0.4s ease both;
+    }
+    .guide-card summary {
+        cursor: pointer; list-style: none; user-select: none;
+        display: flex; align-items: center; gap: 10px;
+        font-weight: 900; font-size: 0.95rem; color: var(--text-main);
+    }
+    .guide-card summary::-webkit-details-marker { display: none; }
+    .guide-card summary::before {
+        content: '▾'; color: #a78bfa; font-size: 0.8rem;
+        transition: transform 0.2s ease;
+    }
+    .guide-card[open] summary::before { transform: rotate(-90deg); }
+    .guide-steps {
+        display: flex; flex-direction: column; gap: 12px;
+        margin-top: 16px; padding-top: 16px;
+        border-top: 1px solid rgba(139,92,246,0.15);
+    }
+    .guide-step { display: flex; gap: 12px; align-items: flex-start; }
+    .guide-step .gs-num {
+        flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent-gradient); color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 0.8rem;
+    }
+    .guide-step .gs-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+    .guide-step .gs-text strong { color: var(--text-main); }
+
+    /* ============================================================
+         🔢 أقسام الفورم المرقّمة — عشان النشر يبقى خطوات واضحة
+         ============================================================ */
+    .form-section {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+    }
+    .fs-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .fs-num {
+        flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--primary-dim); color: var(--primary);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 0.82rem;
+    }
+    .fs-title { font-weight: 900; font-size: 0.95rem; color: var(--text-main); }
+    .fs-sub { font-size: 0.76rem; color: var(--text-muted); margin-right: 38px; margin-top: -12px; margin-bottom: 14px; }
+    .fs-optional-note {
+        background: rgba(255,255,255,0.04); border-radius: 10px;
+        padding: 6px 12px; font-size: 0.72rem; color: var(--text-muted);
+        margin-right: 38px; margin-bottom: 14px; display: inline-block;
+    }
+
+    /* ---- Image Upload ---- */
+    .image-upload-section {
+        margin-top: 4px;
+    }
+
+    .image-upload-label {
+        display: block; color: var(--text-muted); font-size: 0.85rem;
+        font-weight: 700; margin-bottom: 10px;
+    }
+
+    .map-auto-badge {
+        display: none; align-items: center; gap: 8px;
+        background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3);
+        border-radius: 12px; padding: 10px 14px; margin-bottom: 10px;
+        font-size: 0.78rem; font-weight: 700; color: #c4b5fd;
+    }
+    .map-auto-badge.show { display: flex; }
+
+    .upload-zone {
+        border: 2px dashed var(--border-color);
+        border-radius: 16px;
+        padding: 28px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        background: rgba(255,255,255,0.02);
+    }
+
+    .upload-zone:hover { border-color: var(--primary); background: rgba(139,92,246,0.05); }
+    .upload-zone.drag-over { border-color: var(--primary); background: rgba(139,92,246,0.1); }
+    .upload-zone.has-image { border-style: solid; border-color: rgba(139,92,246,0.4); padding: 0; }
+    .upload-zone.map-image { border-color: rgba(168,85,247,0.4); }
+
+    .uz-icon  { font-size: 2.2rem; display: block; margin-bottom: 10px; }
+    .uz-text  { font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .uz-sub   { font-size: 0.72rem; color: var(--text-muted); opacity: 0.7; }
+    .uz-limit { font-size: 0.68rem; color: var(--text-muted); margin-top: 6px; opacity: 0.6; }
+
+    #imageInput { display: none; }
+
+    #imagePreview {
+        width: 100%; max-height: 280px;
+        object-fit: cover; border-radius: 14px;
+        display: none;
+    }
+
+    .image-overlay {
+        display: none;
+        position: absolute; inset: 0;
+        background: rgba(0,0,0,0.5);
+        border-radius: 14px;
+        align-items: center; justify-content: center; gap: 10px;
+    }
+
+    .upload-zone.has-image:hover .image-overlay { display: flex; }
+
+    .img-ov-btn {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 10px; padding: 8px 16px;
+        font-size: 0.78rem; font-weight: 800; color: var(--text-main);
+        cursor: pointer; font-family: 'Tajawal', sans-serif; margin: 0;
+        transition: var(--transition);
+    }
+    .img-ov-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+    .img-ov-btn.del   { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+
+    /* Image status */
+    .img-status {
+        display: none;
+        align-items: center; gap: 8px;
+        margin-top: 8px; font-size: 0.78rem; font-weight: 700;
+    }
+    .img-status.show { display: flex; }
+    .img-status.ok   { color: var(--success); }
+    .img-status.err  { color: var(--danger); }
+    .img-status.warn { color: #fbbf24; }
+
+    /* Progress bar for compression */
+    .compress-progress {
+        display: none;
+        height: 3px; border-radius: 2px;
+        background: var(--border-color);
+        margin-top: 8px; overflow: hidden;
+    }
+    .compress-progress.show { display: block; }
+    .compress-progress .cp-bar {
+        height: 100%; border-radius: 2px;
+        background: var(--accent-gradient);
+        width: 0%; transition: width 0.4s ease;
+    }
+
+    /* ---- Key Field (optional) ---- */
+    .key-section {
+        margin-top: 4px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .key-label {
+        display: flex; align-items: center; gap: 8px;
+        color: var(--text-muted); font-size: 0.85rem; font-weight: 700;
+    }
+    .key-optional-tag {
+        background: rgba(255,255,255,0.06); color: var(--text-muted);
+        font-size: 0.65rem; font-weight: 800; padding: 2px 10px;
+        border-radius: 50px; border: 1px solid var(--border-color);
+    }
+    #scriptKey { margin: 0; border-radius: 14px; padding: 12px 18px; font-size: 0.9rem; }
+    .key-hint { font-size: 0.72rem; color: var(--text-muted); opacity: 0.75; }
+
+    .no-map-btn { background: rgba(255,255,255,0.04); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: var(--radius-btn); padding: 10px 20px; font-size: 0.88rem; font-family: 'Tajawal', sans-serif; font-weight: 700; cursor: pointer; transition: var(--transition); margin: 0; }
+    .no-map-btn.active { background: rgba(74,222,128,0.1); color: var(--success); border-color: rgba(74,222,128,0.4); }
+    .no-map-btn:hover  { transform: translateY(-2px); filter: none; }
+
+    /* ---- Tag chips ---- */
+    .tag-chip {
+        display:inline-flex;align-items:center;gap:6px;
+        background:rgba(139,92,246,0.12);color:#a78bfa;
+        border:1px solid rgba(139,92,246,0.25);
+        padding:5px 12px;border-radius:50px;
+        font-size:0.78rem;font-weight:800;cursor:pointer;margin:0;
+    }
+    .tag-chip:hover { background:rgba(139,92,246,0.22); transform:none; filter:none; }
+
+    /* ---- Add tag button ---- */
+    #addTagBtn { white-space: nowrap; padding: 10px 18px; }
+
+    #publishBtn { margin-top: 4px; }
+
+    /* ---- 🕳️ Honeypot field: مخفي بالكامل عن المستخدم الحقيقي (CSS + عن الـ screen readers + عن الـ tab order).
+         بوتات كتير بتعمل auto-fill لكل input موجود في الـ DOM حتى لو مخفي بـ display:none،
+         فبنستخدم تركيبة إخفاء visual مش display:none (بعض البوتات بتتفادى display:none تحديدًا). ---- */
+    .hp-field {
+        position: absolute !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        clip: rect(0,0,0,0) !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap !important;
+    }
+
+    /* ---- تنبيه عمر الحساب (لو الحساب جديد جدًا) ---- */
+    .account-age-notice {
+        display: none;
+        background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3);
+        border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+        font-size: 0.85rem; color: #fbbf24; line-height: 1.7;
+    }
+    .account-age-notice.show { display: block; }
+
+    /* ---- Custom confirm modal (بدل confirm() الأصلي عشان يفضل شغال في المتصفحات
+         اللي بتفصل الـ user-gesture بعد أي modal نيتف، وبيمنع فتح اختيار الملفات) ---- */
+    .custom-confirm-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+        z-index: 9999; align-items: center; justify-content: center; padding: 24px;
+    }
+    .custom-confirm-box {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 18px; padding: 26px 22px; max-width: 380px; width: 100%;
+        text-align: center; animation: fadeIn 0.25s ease both;
+    }
+    .custom-confirm-box p { font-size: 0.92rem; color: var(--text-main); line-height: 1.8; margin-bottom: 20px; white-space: pre-line; }
+    .custom-confirm-btns { display: flex; gap: 10px; justify-content: center; }
+    .custom-confirm-btns button { margin: 0; padding: 11px 22px; }
+
+  
+    /* ===== نشر أسهل ===== */
+    .code-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 8px; }
+    .code-label-row .no-map-btn { padding: 8px 14px; font-size: .8rem; }
+    .extra-details { padding: 0 !important; }
+    .extra-details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 18px 20px; -webkit-tap-highlight-color: transparent; }
+    .extra-details > summary::-webkit-details-marker { display: none; }
+    .extra-details > summary .ed-arrow { margin-inline-start: auto; opacity: .6; transition: transform .2s; }
+    .extra-details[open] > summary .ed-arrow { transform: rotate(180deg); }
+    .extra-details > :not(summary) { margin-inline: 20px; }
+    .extra-details > .hp-field { margin: 0; }
+    .extra-details[open] { padding-bottom: 20px !important; }
+    @media (max-width: 640px) {
+      #publishBtn { position: sticky; bottom: 10px; z-index: 20; width: 100%; min-height: 54px; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    }
+</style>
+
+  <style id="calm-publish">
+    /* ===== تصميم هادي للنشر ===== */
+    #publishMain { max-width: 640px !important; margin: 8px auto 90px !important; padding: 0 16px !important; }
+    #publishMain h1 { font-size: 1.35rem !important; font-weight: 800; margin: 18px 0 6px !important; display: flex; align-items: center; gap: 10px; background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text-main) !important; text-shadow: none !important; }
+    #publishMain h1 i { color: #a78bfa; font-size: 1.05rem; }
+    #publishMain h1::after { content: none !important; }
+    #publishMain h1 + .account-age-notice:empty { display: none; }
+    #publishForm { display: flex; flex-direction: column; gap: 14px; }
+    #publishForm .form-section { margin: 0 !important; padding: 22px 20px !important; background: rgba(255,255,255,.025) !important; border: 1px solid rgba(167,139,250,.12) !important; border-radius: 20px !important; box-shadow: none !important; transform: none !important; }
+    #publishForm .fs-head { margin-bottom: 18px !important; }
+    #publishForm .fs-num { background: rgba(139,92,246,.14) !important; color: #c4b5fd !important; width: 26px; height: 26px; font-size: .78rem; }
+    #publishForm .fs-title { font-size: 1rem !important; font-weight: 800; }
+    #publishForm .fs-sub { margin: -10px 36px 16px 0 !important; font-size: .78rem; opacity: .8; }
+    .pf-label { display: block; margin: 0 2px 7px; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+    .pf-hint { min-height: 18px; margin: 6px 4px 12px; font-size: .76rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .pf-hint.ok { color: #4ade80; } .pf-hint.taken { color: #f87171; } .pf-hint.checking { opacity: .7; }
+    #publishForm input[type=text], #publishForm select, #publishForm textarea { width: 100%; box-sizing: border-box; margin: 0 0 14px !important; padding: 13px 16px !important; font-size: 16px !important; border-radius: 14px !important; background: rgba(0,0,0,.28) !important; border: 1px solid rgba(255,255,255,.08) !important; color: var(--text-main) !important; box-shadow: none !important; transform: none !important; transition: border-color .2s, box-shadow .2s; font-family: 'Tajawal', sans-serif; }
+    #publishForm #scriptTitle + .pf-hint { margin-top: -8px; }
+    #publishForm input[type=text]:focus, #publishForm select:focus, #publishForm textarea:focus { border-color: rgba(167,139,250,.55) !important; box-shadow: 0 0 0 3px rgba(139,92,246,.12) !important; background: rgba(0,0,0,.36) !important; }
+    #publishForm input.pf-bad { border-color: rgba(248,113,113,.6) !important; }
+    #publishForm input.pf-ok { border-color: rgba(74,222,128,.4) !important; }
+    #publishForm #scriptCode { font-family: 'Fira Code', monospace !important; font-size: 13px !important; min-height: 190px; line-height: 1.7; color: #86efac !important; direction: ltr; text-align: left; }
+    #publishForm select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a78bfa' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: 16px center !important; padding-left: 38px !important; }
+    #publishBtn { width: 100%; padding: 15px !important; border-radius: 16px !important; font-size: 1rem !important; font-weight: 800; box-shadow: 0 10px 26px -12px rgba(139,92,246,.7) !important; transform: none !important; }
+    #publishBtn:disabled { opacity: .6; }
+    .key-section, .image-upload-section { background: none; }
+    .upload-zone { border-radius: 16px !important; }
+    .guide-card { border-radius: 18px !important; box-shadow: none !important; }
+    .step0-card, .scope-card { box-shadow: none !important; }
+    .hub-promo { align-items: center; gap: 12px; margin: 4px 0 0; padding: 12px 14px; text-decoration: none; color: inherit; background: rgba(139,92,246,.07); border: 1px dashed rgba(167,139,250,.35); border-radius: 14px; }
+    .hub-promo > i:first-child { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(139,92,246,.2); color: #c4b5fd; flex: none; }
+    .hub-promo span { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .hub-promo b { font-size: .86rem; } .hub-promo small { font-size: .74rem; opacity: .7; line-height: 1.5; }
+    .hub-promo > i:last-child { opacity: .5; font-size: .75rem; }
+
+    /* ===== v2: اختيار النوع والماب والدليل ===== */
+    #userInfo, #step0, #mapSearchStep, #selectedMapChip, #quickGuide { max-width: 640px !important; padding: 0 16px !important; }
+    .user-bar { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(167,139,250,.12) !important; border-radius: 16px !important; padding: 10px 14px !important; }
+    .ub-avatar { width: 34px; height: 34px; background: rgba(139,92,246,.22) !important; color: #ddd6fe !important; }
+    .ub-badge { background: rgba(74,222,128,.1) !important; color: #86efac !important; font-weight: 700 !important; }
+    #pubSteps { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 640px; margin: 4px auto 18px; padding: 0 16px; }
+    #pubSteps .ps { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; color: var(--text-muted); opacity: .6; }
+    #pubSteps .ps b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; background: rgba(255,255,255,.06); color: var(--text-muted); }
+    #pubSteps .ps.on { opacity: 1; color: var(--text-main); }
+    #pubSteps .ps.on b { background: rgba(139,92,246,.25); color: #ddd6fe; box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
+    #pubSteps .ps.done { opacity: .9; } #pubSteps .ps.done b { background: rgba(74,222,128,.16); color: #86efac; }
+    #pubSteps .ln { flex: 0 0 22px; height: 1px; background: rgba(255,255,255,.12); }
+    .step0-card { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(167,139,250,.12) !important; border-radius: 22px !important; padding: 26px 20px !important; box-shadow: none !important; }
+    .step0-card h2 { font-size: 1.15rem !important; font-weight: 800 !important; margin: 0 0 6px !important; display: flex; align-items: center; gap: 10px; background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text-main) !important; }
+    .step0-card h2 i { color: #a78bfa; font-size: 1rem; }
+    .step0-card .step0-sub { margin-bottom: 20px !important; }
+    .scope-grid { gap: 12px !important; }
+    .scope-card { position: relative; flex-direction: row !important; text-align: right !important; align-items: center !important; gap: 14px !important; padding: 18px 18px !important; background: rgba(0,0,0,.22) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 18px !important; box-shadow: none !important; transition: border-color .25s, background .25s !important; flex-wrap: wrap; }
+    .scope-card:hover { transform: none !important; border-color: rgba(167,139,250,.45) !important; background: rgba(139,92,246,.07) !important; }
+    .scope-card .sc-icon { width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 1.15rem !important; background: rgba(139,92,246,.14); color: #c4b5fd; }
+    .scope-card .sc-title { display: block; font-size: 1rem !important; font-weight: 800 !important; }
+    .scope-card .sc-desc { display: block; font-size: .78rem !important; margin-top: 2px; }
+    .scope-card::after { content: "\f104"; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-inline-start: auto; color: var(--text-muted); opacity: .5; }
+    .scope-card { display: grid !important; grid-template-columns: 48px 1fr auto; grid-template-rows: auto auto; column-gap: 14px !important; row-gap: 2px; align-items: center !important; }
+    .scope-card { width: 100%; box-sizing: border-box; min-width: 0; }
+    .scope-card .sc-icon { grid-row: 1 / span 2; }
+    .scope-card .sc-title { grid-column: 2; align-self: end; }
+    .scope-card .sc-desc { grid-column: 2; align-self: start; margin: 0 !important; }
+    .scope-card::after { grid-column: 3; grid-row: 1 / span 2; margin: 0 !important; }
+    #mapSearchStep .form-section { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(167,139,250,.12) !important; border-radius: 22px !important; padding: 22px 18px !important; box-shadow: none !important; }
+    .back-to-step0 { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px !important; border-radius: 50px !important; background: rgba(255,255,255,.05) !important; margin-bottom: 18px !important; font-size: .8rem !important; }
+    #mapSearchInput, .map-manual-row input { background: rgba(0,0,0,.28) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 14px !important; padding: 13px 16px !important; font-size: 16px !important; box-shadow: none !important; transform: none !important; font-family: 'Tajawal', sans-serif; color: var(--text-main) !important; }
+    #mapSearchInput:focus, .map-manual-row input:focus { border-color: rgba(167,139,250,.55) !important; box-shadow: 0 0 0 3px rgba(139,92,246,.12) !important; }
+    .map-results-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important; gap: 10px !important; }
+    .map-result-card { background: rgba(0,0,0,.22) !important; border: 1px solid rgba(255,255,255,.07) !important; border-radius: 16px !important; padding: 14px 10px !important; box-shadow: none !important; }
+    .map-result-card:hover { transform: none !important; border-color: rgba(167,139,250,.45) !important; background: rgba(139,92,246,.07) !important; }
+    .map-result-card img, .map-result-card .mrc-fallback { width: 56px !important; height: 56px !important; border-radius: 14px !important; }
+    .map-result-card .mrc-fallback { background: rgba(139,92,246,.2) !important; color: #c4b5fd; }
+    .map-result-card .mrc-name { font-weight: 700 !important; font-size: .8rem !important; }
+    .map-manual-row .no-map-btn { padding: 12px 16px !important; }
+    .chip-card { background: rgba(139,92,246,.07) !important; border: 1px solid rgba(167,139,250,.25) !important; border-radius: 18px !important; padding: 12px 14px !important; }
+    .chip-card .chip-icon-fallback { background: rgba(139,92,246,.2) !important; color: #c4b5fd; }
+    .chip-card .chip-change { border-radius: 50px !important; padding: 7px 14px !important; }
+    .guide-card { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(167,139,250,.12) !important; border-radius: 18px !important; padding: 16px 18px !important; }
+    .guide-card summary { font-size: .9rem !important; font-weight: 700 !important; }
+    .guide-step .gs-num { background: rgba(139,92,246,.2) !important; color: #ddd6fe !important; }
+    #publishForm .no-map-btn { margin: 0 !important; padding: 10px 16px !important; font-size: .85rem !important; font-weight: 700; border-radius: 12px !important; background: rgba(255,255,255,.04) !important; color: var(--text-muted) !important; border: 1px solid rgba(255,255,255,.08) !important; box-shadow: none !important; transform: none !important; filter: none !important; }
+    #publishForm .no-map-btn.active { background: rgba(139,92,246,.16) !important; color: #ddd6fe !important; border-color: rgba(167,139,250,.4) !important; }
+    #publishForm .key-label, #publishForm .image-upload-label { font-size: .85rem; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    #publishForm select { margin-bottom: 4px !important; }
+    #publishForm .key-section { margin-bottom: 22px !important; }
+
+    /* ===== v3: إصلاحات اختيار الماب على الموبايل + توست النقاط ===== */
+    .map-manual-row input { min-width: 0; width: auto; }
+    .map-result-card { min-width: 0; -webkit-tap-highlight-color: transparent; }
+    .map-result-card .mrc-name { max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .map-search-status { min-height: 1.2em; }
+    @media (max-width: 480px) {
+      #pubSteps { gap: 4px; padding: 0 10px; }
+      #pubSteps .ps { font-size: .72rem; gap: 5px; }
+      #pubSteps .ps b { width: 22px; height: 22px; }
+      #pubSteps .ln { flex: 0 0 10px; }
+      #mapSearchStep .form-section { padding: 18px 14px !important; }
+      .map-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .map-manual-row { flex-direction: column; align-items: stretch; }
+      .map-manual-row input { width: 100%; }
+      .map-manual-row .no-map-btn { width: 100%; justify-content: center; }
+    }
+    @media (hover: none) {
+      .scope-card:hover, .map-result-card:hover, .chip-card .chip-change:hover { transform: none !important; filter: none !important; }
+    }
+    .pub-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: rgba(20,20,30,.96); border: 1px solid rgba(74,222,128,.4); color: #bbf7d0; font-weight: 800; font-size: .9rem; box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: fadeIn .3s ease both; }
+  </style>
+  <style id="calm-publish-2">
+    /* ===== هدوء v2: ألوان مطفية، من غير توهج، ولا أي لون سماوي (بنفسجي هادي + رمادي دافي) ===== */
+    :root {
+      --bg-base: #0e0e13; --bg-surface: #121218; --bg-card: #15151c;
+      --primary: #a898e6; --primary-dim: rgba(168,152,230,.12); --secondary: #a898e6;
+      --accent-gradient: linear-gradient(135deg, #8d7bdc, #7b69cc);
+      --text-main: #ece9f4; --text-muted: #9c99ad; --success: #86c9a0; --danger: #e58a8a;
+      --border-color: rgba(255,255,255,.07); --border-hover: rgba(168,152,230,.35);
+      --glass-bg: rgba(14,14,19,.9);
+    }
+    body { background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(141,123,220,.08), transparent 70%) !important; background-attachment: scroll !important; }
+    ::selection { background: rgba(168,152,230,.3); }
+    :focus-visible { outline: 2px solid rgba(168,152,230,.6); outline-offset: 2px; }
+
+    header { background: rgba(14,14,19,.92) !important; border-bottom: 1px solid rgba(255,255,255,.06) !important; box-shadow: none !important; }
+    header button { background: rgba(255,255,255,.05) !important; color: var(--text-main) !important; border: 1px solid rgba(255,255,255,.08) !important; box-shadow: none !important; font-weight: 700 !important; }
+    header button:hover { background: rgba(255,255,255,.09) !important; transform: none !important; }
+
+    #publishMain { max-width: 620px !important; }
+    #publishMain h1 { font-size: 1.3rem !important; font-weight: 800 !important; letter-spacing: 0; }
+    #publishMain h1 i { color: var(--primary) !important; }
+
+    #publishForm { gap: 16px !important; }
+    #publishForm .form-section, #mapSearchStep .form-section, .step0-card, .guide-card, .user-bar {
+      background: var(--bg-card) !important; border: 1px solid rgba(255,255,255,.06) !important;
+      border-radius: 22px !important; box-shadow: none !important;
+    }
+    #publishForm .form-section { padding: 24px 20px !important; }
+    #publishForm .fs-head { margin-bottom: 20px !important; }
+    #publishForm .fs-num { background: rgba(168,152,230,.12) !important; color: var(--primary) !important; }
+    #publishForm .fs-title { color: var(--text-main); font-size: 1.02rem !important; }
+    #publishForm .fs-sub { color: var(--text-muted); opacity: 1 !important; line-height: 1.7; }
+    .pf-label { color: #b9b6c8 !important; font-weight: 600 !important; font-size: .82rem !important; margin-bottom: 8px !important; }
+
+    #publishForm input[type=text], #publishForm select, #publishForm textarea, #mapSearchInput, .map-manual-row input {
+      background: #0f0f15 !important; border: 1px solid rgba(255,255,255,.08) !important; color: var(--text-main) !important;
+      border-radius: 14px !important; box-shadow: none !important;
+    }
+    #publishForm input[type=text]::placeholder, #publishForm textarea::placeholder { color: #6f6c80 !important; }
+    #publishForm input[type=text]:focus, #publishForm select:focus, #publishForm textarea:focus, #mapSearchInput:focus, .map-manual-row input:focus {
+      border-color: rgba(168,152,230,.5) !important; box-shadow: 0 0 0 3px rgba(168,152,230,.1) !important; background: #0f0f15 !important;
+    }
+    #publishForm #scriptCode { color: #d9d5ec !important; background: #0c0c11 !important; }
+    #publishForm input.pf-ok { border-color: rgba(134,201,160,.45) !important; }
+    #publishForm input.pf-bad { border-color: rgba(229,138,138,.55) !important; }
+    .pf-hint.ok { color: var(--success) !important; } .pf-hint.taken { color: var(--danger) !important; }
+
+    #publishBtn {
+      background: linear-gradient(135deg, #8d7bdc, #7b69cc) !important; color: #fff !important; border: 0 !important;
+      border-radius: 16px !important; box-shadow: 0 8px 22px -14px rgba(123,105,204,.8) !important; font-weight: 800 !important;
+    }
+    #publishBtn:hover { filter: brightness(1.06); transform: none !important; }
+
+    .code-label-row .no-map-btn, #publishForm .no-map-btn { background: rgba(255,255,255,.05) !important; color: #cfccdc !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 12px !important; }
+    #publishForm .no-map-btn.active { background: rgba(168,152,230,.14) !important; color: #e4def8 !important; border-color: rgba(168,152,230,.4) !important; }
+    .no-map-btn:hover { transform: none !important; background: rgba(255,255,255,.08) !important; }
+
+    .extra-details > summary:hover { background: rgba(255,255,255,.02); border-radius: 22px; }
+    .fs-optional-note { background: rgba(255,255,255,.04) !important; color: var(--text-muted) !important; border-radius: 12px !important; }
+    .key-optional-tag { background: rgba(255,255,255,.05) !important; color: var(--text-muted) !important; border: 1px solid rgba(255,255,255,.07) !important; }
+
+    .guide-card { padding: 16px 18px !important; }
+    .guide-card summary { color: var(--text-main) !important; }
+    .guide-card summary::before { color: var(--primary) !important; }
+    .guide-steps { border-top-color: rgba(255,255,255,.06) !important; }
+    .guide-step .gs-num { background: rgba(168,152,230,.14) !important; color: var(--primary) !important; }
+
+    #pubSteps .ps.on b { background: rgba(168,152,230,.18) !important; color: #e4def8 !important; box-shadow: none !important; }
+    #pubSteps .ps.done b { background: rgba(134,201,160,.14) !important; color: var(--success) !important; }
+
+    .scope-card { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(255,255,255,.07) !important; border-radius: 18px !important; }
+    .scope-card:hover { background: rgba(168,152,230,.07) !important; border-color: rgba(168,152,230,.35) !important; }
+    .scope-card .sc-icon, .hub-promo > i:first-child { background: rgba(168,152,230,.12) !important; color: var(--primary) !important; }
+    .map-result-card { background: rgba(255,255,255,.025) !important; border: 1px solid rgba(255,255,255,.07) !important; }
+    .map-result-card:hover { background: rgba(168,152,230,.07) !important; border-color: rgba(168,152,230,.35) !important; }
+    .chip-card { background: rgba(168,152,230,.06) !important; border-color: rgba(168,152,230,.22) !important; }
+    .hub-promo { background: rgba(168,152,230,.05) !important; border: 1px dashed rgba(168,152,230,.3) !important; }
+
+    .upload-zone { background: rgba(255,255,255,.02) !important; border: 1.5px dashed rgba(255,255,255,.12) !important; }
+    .upload-zone:hover, .upload-zone.drag-over { background: rgba(168,152,230,.05) !important; border-color: rgba(168,152,230,.4) !important; }
+    .tag-chip { background: rgba(168,152,230,.1) !important; color: #cfc6f3 !important; border-color: rgba(168,152,230,.22) !important; }
+    .ub-avatar { background: rgba(168,152,230,.18) !important; color: #e4def8 !important; }
+    .map-auto-badge { background: rgba(168,152,230,.08) !important; border-color: rgba(168,152,230,.25) !important; color: #d6cff4 !important; }
+    .notice-card { border-color: rgba(255,255,255,.08) !important; }
+    .notice-card h2 { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text-main); }
+    .notice-btns button { background: linear-gradient(135deg, #8d7bdc, #7b69cc) !important; box-shadow: none !important; }
+    .notice-btns .ghost { background: rgba(255,255,255,.05) !important; }
+    @media (max-width: 640px) { #publishBtn { box-shadow: 0 10px 28px rgba(0,0,0,.55) !important; } }
+    /* تظبيطات */
+    #publishMain { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+    header { justify-content: center !important; gap: 8px !important; flex-wrap: nowrap !important; padding-inline: 12px !important; }
+    header button { padding: 9px 14px !important; font-size: .84rem !important; margin: 0 !important; white-space: nowrap; }
+    #publishForm { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    .pf-hint:empty { display: none !important; }
+    #publishForm #scriptTitle { margin-bottom: 14px !important; }
+    #publishForm .extra-details { padding: 0 !important; }
+    #publishForm .extra-details[open] { padding-bottom: 22px !important; }
+    .code-label-row { margin: 4px 0 8px !important; }
+    #publishForm input[type=text]:focus-visible, #publishForm textarea:focus-visible, #publishForm select:focus-visible, #mapSearchInput:focus-visible { outline: none; }
+  </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+<script src="img-utils.js"></script>
+</head>
+<body>
+
+<header>
+  <button onclick="location.href='scripts.html'"><i class="fa-solid fa-scroll" aria-hidden="true"></i> قائمة السكربتات</button>
+  <button class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</header>
+
+<div id="authNotice">
+    <div class="notice-card">
+        <span class="n-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+        <h2>محتاج تسجّل دخول الأول</h2>
+        <p>عشان تنشر سكربت وتحسب في بروفايلك وتاخد البادجات،<br>لازم يكون عندك حساب على CCRAFT SPACE.</p>
+        <div class="notice-btns">
+            <button onclick="location.href='login.html'"><i class="fa-solid fa-rocket" aria-hidden="true"></i> تسجيل الدخول</button>
+            <button class="ghost" onclick="location.href='index.html'">رجوع للرئيسية</button>
+        </div>
+    </div>
+</div>
+
+<div id="userInfo">
+    <div class="user-bar">
+        <div class="ub-avatar" id="ubAvatar">أ</div>
+        <div>
+            <div class="ub-name"  id="ubName">—</div>
+        </div>
+        <span class="ub-badge" id="ubBadge"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> مسجل دخول</span>
+    </div>
+</div>
+
+<!-- ============================================================
+     خطوة 0: هتنشر سكربت لكل المابات ولا لماب معين؟
+     ============================================================ -->
+<div id="pubSteps" aria-label="خطوات النشر">
+    <div class="ps on" id="ps1"><b>1</b><span>النوع</span></div><span class="ln"></span>
+    <div class="ps" id="ps2"><b>2</b><span>الماب</span></div><span class="ln"></span>
+    <div class="ps" id="ps3"><b>3</b><span>التفاصيل</span></div>
+</div>
+
+<div id="step0">
+    <div class="step0-card">
+        <h2><i class="fa-solid fa-upload" aria-hidden="true"></i> هتنشر سكربت لأنهي حاجة؟</h2>
+        <div class="step0-sub">اختار الأول عشان نظبطلك باقي خطوات النشر</div>
+        <div class="scope-grid">
+            <button type="button" class="scope-card" id="scopeAllBtn">
+                <span class="sc-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+                <span class="sc-title">سكربت لكل المابات</span>
+                <span class="sc-desc">مش مخصص للعبة معينة، شغال بشكل عام</span>
+            </button>
+            <button type="button" class="scope-card" id="scopeMapBtn">
+                <span class="sc-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span>
+                <span class="sc-title">سكربت لماب معين</span>
+                <span class="sc-desc">مخصص للعبة (ماب) واحدة بالتحديد</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     بحث واختيار الماب (يظهر لو اختار "ماب معين")
+     ============================================================ -->
+<div id="mapSearchStep">
+    <div class="form-section">
+        <button type="button" class="back-to-step0" id="backToStep0Btn"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> رجوع لاختيار النوع</button>
+        <div class="fs-head"><span class="fs-num"><i class="fa-solid fa-map" aria-hidden="true"></i></span><span class="fs-title">دور على الماب</span></div>
+        <div class="fs-sub">اكتب اسم اللعبة (مثال: steal) وهيظهرلك أقرب 5 مابات، اختار الصح منهم</div>
+
+        <input type="text" id="mapSearchInput" placeholder="اكتب اسم اللعبة هنا...">
+        <div class="map-search-status" id="mapSearchStatus"></div>
+        <div class="map-results-grid" id="mapResultsGrid"></div>
+
+        <div class="key-hint" style="margin-bottom:6px">مش لاقي الماب في النتايج؟ اكتب اسمه يدوي (من غير صورة تلقائية):</div>
+        <div class="map-manual-row">
+            <input type="text" id="manualMapInput" placeholder="اسم اللعبة يدوي...">
+            <button type="button" class="no-map-btn" id="confirmManualMapBtn"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> تأكيد</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     شريحة الماب المختار
+     ============================================================ -->
+<div id="selectedMapChip">
+    <div class="chip-card">
+        <img id="chipImg" alt="" referrerpolicy="no-referrer">
+        <div class="chip-icon-fallback" id="chipImgFallback" style="display:none"><i class="fa-solid fa-map" aria-hidden="true"></i></div>
+        <div class="chip-text">
+            <div class="chip-label">الماب المختار</div>
+            <div class="chip-name" id="chipName">—</div>
+        </div>
+        <button type="button" class="chip-change" id="chipChangeBtn"><i class="fa-solid fa-rotate" aria-hidden="true"></i> تغيير</button>
+    </div>
+</div>
+
+<!-- ============================================================
+     دليل سريع لأي حد أول مرة ينشر سكربت
+     ============================================================ -->
+<div id="quickGuide">
+    <details class="guide-card" open>
+        <summary><i class="fa-solid fa-book" aria-hidden="true"></i> مش فاهم تنشر إزاي؟ (3 خطوات بس)</summary>
+        <div class="guide-steps">
+            <div class="guide-step">
+                <span class="gs-num">1</span>
+                <span class="gs-text"><strong>اكتب عنوان</strong> واضح للسكربت (3 حروف على الأقل).</span>
+            </div>
+            <div class="guide-step">
+                <span class="gs-num">2</span>
+                <span class="gs-text"><strong>الصق الكود</strong> واكتب وصف في سطر واحد.</span>
+            </div>
+            <div class="guide-step">
+                <span class="gs-num">3</span>
+                <span class="gs-text"><strong>اضغط "نشر السكربت"</strong>. المفتاح والتاجات والصورة اختيارية، سيبها فاضية وانشر على طول.</span>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div id="successBadge"></div>
+
+<main id="publishMain" style="display:none">
+  <h1><i class="fa-solid fa-upload" aria-hidden="true"></i> نشر سكربت جديد</h1>
+
+  <div class="account-age-notice" id="accountAgeNotice"></div>
+
+  <form id="publishForm">
+
+    <!-- ============================================================
+         1️⃣ معلومات السكربت الأساسية (مطلوبة)
+         ============================================================ -->
+    <div class="form-section">
+        <div class="fs-head"><span class="fs-num">1</span><span class="fs-title">بيانات السكربت</span></div>
+        <div class="fs-sub">اللي مطلوب بس: عنوان + كود + وصف. باقي الحاجات اختيارية تحت.</div>
+
+        <label class="pf-label" for="scriptTitle">عنوان السكربت</label>
+        <input type="text" id="scriptTitle" maxlength="60" placeholder="مثال: سكربت سرعة ونط لا نهائي" required autocomplete="off">
+        <div class="pf-hint" id="titleHint" aria-live="polite"></div>
+
+        <div class="code-label-row">
+            <label class="pf-label" for="scriptCode" style="margin:0">كود السكربت</label>
+            <button type="button" class="no-map-btn" id="pasteCodeBtn"><i class="fa-regular fa-paste" aria-hidden="true"></i> لصق</button>
+        </div>
+        <textarea id="scriptCode" placeholder="-- الصق كود السكربت هنا كامل" rows="8" required></textarea>
+
+        <label class="pf-label" for="scriptDescription">وصف في سطر واحد</label>
+        <input type="text" id="scriptDescription" maxlength="300" placeholder="السكربت بيعمل إيه؟" required autocomplete="off">
+
+        <a href="hubs.html" id="hubPromo" class="hub-promo" style="display:none">
+          <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
+          <span><b>عندك فريق؟ أنشئ مجموعة</b><small>انشر سكربتاتك باسم المجموعة وخلّيها تظهر في ترتيب الأكثر مشاهدة</small></span>
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </a>
+
+        <div id="hubPickWrap" style="display:none;margin-top:12px">
+          <label class="pf-label" for="hubSelect">النشر باسم <span style="color:#f87171">*</span></label>
+          <select id="hubSelect">
+            <option value="" selected disabled>اختار: حسابي ولا مجموعة؟</option>
+            <option value="me">حسابي الشخصي</option>
+          </select>
+          <div class="fs-sub" style="margin-top:6px">لازم تختار. لو اخترت مجموعة، السكربت هيظهر باسمك وتحته اسم المجموعة.</div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         3️⃣ تفاصيل إضافية (كلها اختيارية — ممكن تتخطاها)
+         ============================================================ -->
+    <details class="form-section extra-details" id="extraDetails">
+        <summary><span class="fs-num">2</span><span class="fs-title">خيارات إضافية</span><span class="key-optional-tag">اختياري</span><i class="fa-solid fa-chevron-down ed-arrow" aria-hidden="true"></i></summary>
+        <div class="fs-optional-note"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> مفتاح، تاجات، صورة. سيبها فاضية وانشر على طول لو مش محتاجها</div>
+
+        <!-- المفتاح -->
+        <div class="key-section" style="margin-bottom:18px">
+            <label class="key-label"><i class="fa-solid fa-key" aria-hidden="true"></i> هل السكربت يحتاج مفتاح (Key)؟</label>
+            <div class="map-toggle-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <button type="button" class="no-map-btn active" id="noKeyBtn"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> لا، بدون مفتاح</button>
+                <button type="button" class="no-map-btn" id="yesKeyBtn"><i class="fa-solid fa-lock" aria-hidden="true"></i> نعم، يحتاج مفتاح</button>
+            </div>
+            <input type="text" id="scriptKey" placeholder="اكتب المفتاح هنا (اختياري)..." style="display:none">
+            <div class="key-hint">المفتاح هو كود بيطلبه السكربت قبل ما يشتغل (زي اشتراك في قناة أو رابط لينكفيز). لو سكربتك من غير مفتاح، سيب الاختيار "بدون مفتاح".</div>
+        </div>
+
+        <!-- التاجات -->
+        <div class="key-section" style="margin-bottom:18px">
+            <label class="key-label"><i class="fa-solid fa-tag" aria-hidden="true"></i> تاجات السكربت <span class="key-optional-tag">اختياري</span></label>
+            <div class="custom-map-row" style="display:flex;gap:10px;align-items:center">
+                <input type="text" id="tagInput" placeholder="اكتب تاج واضغط Enter (مثال: ESP، سرعة، مجاني)...">
+                <button type="button" class="no-map-btn" id="addTagBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> إضافة</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px" id="tagsPreview"></div>
+            <div class="key-hint">التاجات بتساعد الزوار يلاقوا سكربتك بسهولة بالبحث والفلترة.</div>
+        </div>
+
+        <!-- الصورة -->
+        <div class="image-upload-section">
+            <label class="image-upload-label"><i class="fa-solid fa-image" aria-hidden="true"></i> صورة السكربت <span class="key-optional-tag">اختياري — حد أقصى 12 ميجا</span></label>
+
+            <div class="map-auto-badge" id="mapAutoBadge">
+                <i class="fa-solid fa-map" aria-hidden="true"></i> <span>الصورة دي صورة الماب "<strong id="mapAutoBadgeName">—</strong>" — اتحطت تلقائيًا، مش لازم ترفع صورة تانية</span>
+            </div>
+
+            <div class="upload-zone" id="uploadZone">
+                <img id="imagePreview" alt="معاينة الصورة" referrerpolicy="no-referrer">
+                <div class="image-overlay" id="imageOverlay">
+                    <button class="img-ov-btn" onclick="triggerUpload(event)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> تغيير</button>
+                    <button class="img-ov-btn del" onclick="removeImage(event)"><i class="fa-solid fa-trash" aria-hidden="true"></i> حذف</button>
+                </div>
+                <div id="uploadPlaceholder">
+                    <span class="uz-icon"><i class="fa-solid fa-image" aria-hidden="true"></i></span>
+                    <div class="uz-text">اسحب الصورة هنا أو اضغط للاختيار</div>
+                    <div class="uz-sub">PNG، JPG، WebP</div>
+                    <div class="uz-limit">الحد الأقصى: 12 ميجابايت</div>
+                </div>
+            </div>
+
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif">
+
+            <div class="img-status" id="imgStatus"></div>
+            <div class="compress-progress" id="compressProgress">
+                <div class="cp-bar" id="cpBar"></div>
+            </div>
+        </div>
+
+        <!-- HONEYPOT: حقل وهمي مخفي بصريًا فقط عن المستخدم الحقيقي.
+             بوتات كتير (خصوصًا اللي بتعمل submit عبر headless browsers) بتملأ
+             كل حقول الفورم تلقائيًا من غير ما تفرق مخفي ولا لأ. لو الحقل ده
+             اتملى، معناها اللي بينشر بوت — نرفض بهدوء من غير ما نوريه إنه اتكشف. -->
+        <div class="hp-field" aria-hidden="true">
+            <label for="websiteUrl">Website</label>
+            <input type="text" id="websiteUrl" name="websiteUrl" tabindex="-1" autocomplete="off">
+        </div>
+    </details>
+
+    <button type="button" id="publishBtn"><i class="fa-solid fa-upload" aria-hidden="true"></i> نشر السكربت</button>
+  </form>
+</main>
+
+<!-- ============================================================
+     مودال تأكيد مخصص (بدل confirm() الأصلي بتاع المتصفح)
+     ============================================================ -->
+<div id="customConfirmOverlay" class="custom-confirm-overlay">
+    <div class="custom-confirm-box">
+        <p id="customConfirmMsg"></p>
+        <div class="custom-confirm-btns">
+            <button type="button" class="no-map-btn active" id="customConfirmYes"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> متأكد</button>
+            <button type="button" class="no-map-btn" id="customConfirmNo">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+(function(){
+  function vis(id){var e=document.getElementById(id);return !!e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none';}
+  function sync(){
+    var main=vis('publishMain'), map=vis('mapSearchStep'), p=document.getElementById('pubSteps');
+    if(!p) return;
+    var st=main?3:(map?2:1);
+    for(var i=1;i<=3;i++){var el=document.getElementById('ps'+i);var c='ps'+(i===st?' on':(i<st?' done':''));if(el.className!==c)el.className=c;}
+    var d=(vis('step0')||map||main)?'flex':'none';if(p.style.display!==d)p.style.display=d;
+  }
+  var mo=new MutationObserver(sync);['step0','mapSearchStep','publishMain'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style']});});
+  document.addEventListener('DOMContentLoaded',function(){['step0','mapSearchStep','publishMain'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style']});});sync();});
+})();
+</script>
+<script type="module">
+  import { supabase } from "./supabase-config.js";
+  import { guardAgainstBanned } from "./auth-guard.js";
+
+  // ⚠️ تأكد إن توقيع الدالة ده مطابق للنسخة الحالية من auth-guard.js
+  guardAgainstBanned(supabase);
+
+  let currentUser  = null; // Supabase auth user (من supabase.auth.getUser())
+  let dbUser       = null; // الصف بتاعه في جدول users (فيه id الداخلي، username، extra...)
+  let myUsername   = 'cCraft Space User'; // ✅ اسم المستخدم الحقيقي (مش الإيميل) — بيتحمّل من البروفايل
+  let imageBlob    = null;   // 📦 الصورة المضغوطة (Blob) جاهزة للرفع على Supabase Storage — لو المستخدم رفع صورة بنفسه
+  let hasKey       = false;  // ✅ هل السكربت يحتاج مفتاح
+  let scriptTags   = [];     // ✅ تاجات السكربت
+  let isAutoVerified = false; // 🎖️ هل صاحب الحساب موثّق دائم
+  let hubChoiceRequired = false; // 👥 true لو عنده مجموعات → لازم يختار حسابه أو مجموعة
+
+  // 🕳️ لحظة تحميل الصفحة — نستخدمها لفحص "سرعة النشر غير الطبيعية" (بوت بيملأ الفورم فورًا)
+  const PAGE_LOAD_TIME = Date.now();
+  const MIN_FORM_FILL_SECONDS = 3; // أقل زمن منطقي بين ظهور الفورم والنشر (بشري حقيقي محتاج وقت أكتر من كده أكيد)
+
+  // 🕐 حد أدنى لعمر الحساب قبل أول نشر (بالساعات) — تحذير فرونت إند فقط،
+  // الإنفاذ الحقيقي غير القابل للتلاعب لازم يتم عبر SQL trigger في Postgres (شوف رسالة الشات)
+  const MIN_ACCOUNT_AGE_HOURS_WARN = 1;
+
+  // 🧭 خطوة 0: نوع السكربت + الماب
+  let scriptScope     = null;  // 'all' | 'specific'
+  let selectedMap      = null; // اسم الماب المختار (لو فيه)
+  let mapAutoImageUrl  = null; // رابط صورة الماب التلقائية (لو موجودة)
+  let mapImageOverridden = false; // هل المستخدم اختار يرفع صورة بنفسه بدل صورة الماب
+  let mapImageRetried  = false; // 🔁 هل عملنا محاولة إعادة تحميل واحدة لصورة الماب الحالية
+  let imgGeneration    = 0;     // 🔁 عداد يمنع إن حدث (load/error) متأخر من صورة قديمة يبوّظ حالة الصورة الحالية
+
+  const MAX_SIZE_MB   = 12;
+  const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+  const TARGET_WIDTH   = 800;  // العرض المستهدف بعد الضغط
+  const WEBP_QUALITY   = 0.78; // جودة الضغط (WebP، ولو مش مدعوم بيرجع JPEG تلقائي)
+  const PUBLISH_COOLDOWN_MS = 60 * 1000; // ⏳ دقيقة بين كل نشر والتاني (app-level، مش أمان كامل)
+  const IMAGES_BUCKET  = 'script-images'; // 🗄️ اسم bucket تخزين الصور
+
+  // 🎮 باك إند Nova AI (نفس السيرفر المستخدم لبحث المابات وبروكسي الصور)
+  const NOVA_BACKEND = "https://api.ccraftspace.dpdns.org";
+  const MAP_SEARCH_URL   = NOVA_BACKEND + "/roblox-search-games";
+
+  // 🖼️ الباك إند بيرجّع رابط صورة الماب كمسار نسبي زي "/roblox-image-proxy?url=..."
+  // (بروكسي بيجيب الصورة من Roblox نيابة عن المتصفح عشان يضمن إنها تتحمّل دايمًا).
+  // بما إن الفرونت إند شغال على دومين مختلف عن الباك إند، لازم نكمّل الرابط بدومين
+  // الباك إند نفسه (NOVA_BACKEND) قبل ما نحطه في src أي صورة — وإلا هيتفسّر كمسار
+  // نسبي على دومين الفرونت إند نفسه وهيفشل التحميل.
+  function resolveBackendUrl(url) {
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url)) return url; // رابط كامل أصلاً (نادر، بس لو حصل نسيبه زي ما هو)
+    return NOVA_BACKEND + (url.startsWith('/') ? url : '/' + url);
+  }
+
+  /* ============================================================
+     🪟 مودال تأكيد مخصص — بدل confirm() الأصلي.
+     ============================================================ */
+  const confirmOverlay = document.getElementById('customConfirmOverlay');
+  const confirmMsgEl   = document.getElementById('customConfirmMsg');
+  const confirmYesBtn  = document.getElementById('customConfirmYes');
+  const confirmNoBtn   = document.getElementById('customConfirmNo');
+  let pendingConfirmAction = null;
+
+  function askConfirm(message, onYes){
+    pendingConfirmAction = onYes;
+    confirmMsgEl.textContent = message;
+    confirmOverlay.style.display = 'flex';
+  }
+
+  confirmYesBtn.addEventListener('click', () => {
+    confirmOverlay.style.display = 'none';
+    const action = pendingConfirmAction;
+    pendingConfirmAction = null;
+    if (action) action();
+  });
+
+  confirmNoBtn.addEventListener('click', () => {
+    confirmOverlay.style.display = 'none';
+    pendingConfirmAction = null;
+  });
+
+  const ALL_BADGES = [
+    { id:'first_script',   icon:'<i class="fa-solid fa-rocket" aria-hidden="true"></i>', name:'الانطلاقة',   desc:'نشر أول سكربت',      check:s=>s.scripts>=1    },
+    { id:'five_scripts',   icon:'<i class="fa-solid fa-box" aria-hidden="true"></i>', name:'مجموعة',      desc:'نشر 5 سكربتات',      check:s=>s.scripts>=5    },
+    { id:'ten_scripts',    icon:'<i class="fa-solid fa-gem" aria-hidden="true"></i>', name:'محترف',        desc:'نشر 10 سكربتات',     check:s=>s.scripts>=10   },
+    { id:'first_like',     icon:'<i class="fa-solid fa-thumbs-up" aria-hidden="true"></i>', name:'محبوب',        desc:'أول لايك',            check:s=>s.totalLikes>=1   },
+    { id:'ten_likes',      icon:'<i class="fa-solid fa-fire" aria-hidden="true"></i>', name:'مشهور',        desc:'10 لايكات',           check:s=>s.totalLikes>=10  },
+    { id:'fifty_likes',    icon:'<i class="fa-solid fa-star" aria-hidden="true"></i>', name:'نجم',          desc:'50 لايك',             check:s=>s.totalLikes>=50  },
+    { id:'hundred_likes',  icon:'<i class="fa-solid fa-crown" aria-hidden="true"></i>', name:'أسطورة',       desc:'100 لايك',            check:s=>s.totalLikes>=100 },
+    { id:'good_rating',    icon:'<i class="fa-solid fa-trophy" aria-hidden="true"></i>', name:'تقييم ممتاز',  desc:'متوسط تقييم 4+',     check:s=>s.avgRating>=4    },
+    { id:'all_categories', icon:'<i class="fa-solid fa-rainbow" aria-hidden="true"></i>', name:'متنوع',        desc:'3 أقسام مختلفة',     check:s=>s.categories>=3   },
+    { id:'veteran',        icon:'<i class="fa-solid fa-medal" aria-hidden="true"></i>', name:'مخضرم',       desc:'عضو أكثر من 30 يوم', check:s=>s.daysOld>=30     },
+  ];
+
+  /* ---- Auth: Supabase بدل Firebase ---- */
+  function showLoggedOut(){
+    document.getElementById('authNotice').style.display  = 'block';
+    document.getElementById('publishMain').style.display = 'none';
+    document.getElementById('userInfo').style.display    = 'none';
+    document.getElementById('quickGuide').style.display  = 'none';
+    document.getElementById('step0').style.display       = 'none';
+    document.getElementById('mapSearchStep').style.display = 'none';
+    document.getElementById('selectedMapChip').style.display = 'none';
+  }
+
+  // 🕐 يحسب فرق الوقت بالساعات بين إنشاء الحساب ودلوقتي، ويوضح تنبيه لو الحساب جديد جدًا.
+  // ده تنبيه واجهة بس (المستخدم يقدر يتجاهله) — الإنفاذ الحقيقي في الـ SQL trigger.
+  function checkAccountAge(createdAt){
+    const notice = document.getElementById('accountAgeNotice');
+    if (!createdAt) { notice.classList.remove('show'); return; }
+
+    const ageHours = (Date.now() - new Date(createdAt).getTime()) / 3600000;
+    if (ageHours < MIN_ACCOUNT_AGE_HOURS_WARN) {
+        notice.classList.add('show');
+        notice.textContent = '⏳ حسابك اتعمل من شوية — بعض السكربتات ممكن تتحط في مراجعة الأدمن الأول قبل ما تظهر للكل، وده إجراء عادي لحماية الموقع من الحسابات المزيفة.';
+    } else {
+        notice.classList.remove('show');
+    }
+  }
+
+  async function initAuth(){
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { showLoggedOut(); return; }
+
+    currentUser = user;
+
+    // ✅ اسم المستخدم الحقيقي وباقي بيانات الصف بتاعه في جدول users
+    const { data: row, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('auth_uid', user.id)
+        .maybeSingle();
+
+    if (error || !row) {
+        // الحساب موجود في Supabase Auth بس مفيش صف مرتبط في جدول users لسه
+        showLoggedOut();
+        return;
+    }
+
+    dbUser = row;
+
+    // 🚧 لسه ما اختارش اسم مستخدم — لازم يختار الأول قبل ما ينشر أي حاجة باسمه
+    if (!row.username) {
+        location.href = 'profile.html';
+        return;
+    }
+
+    myUsername = row.username;
+
+    // 👥 لو المستخدم عضو نشط في مجموعة، نظهر له اختيار النشر باسم المجموعة
+    // (الافتراضي "ولا حاجة" — لازم يختار حسابه أو مجموعة بنفسه)
+    (async () => {
+        try {
+            const { data: ms } = await supabase.from('hub_members').select('hub_id').eq('user_id', row.id).eq('status', 'active');
+            const ids = (ms || []).map(m => m.hub_id);
+            if (!ids.length) { const pr = document.getElementById('hubPromo'); if (pr) pr.style.display = 'flex'; return; }
+            const { data: hs } = await supabase.from('hubs').select('id, name').in('id', ids).eq('is_suspended', false);
+            if (!hs || !hs.length) return;
+            const sel = document.getElementById('hubSelect');
+            hs.forEach(h => {
+                const o = document.createElement('option');
+                o.value = h.id; o.textContent = 'مجموعة: ' + h.name; // textContent: آمن من XSS
+                sel.appendChild(o);
+            });
+            document.getElementById('hubPickWrap').style.display = 'block';
+            hubChoiceRequired = true; // عنده مجموعات → لازم يختار (حسابه أو مجموعة) قبل النشر
+        } catch (e) { /* الاختيار اختياري، نتجاهل أي فشل */ }
+    })();
+
+    document.getElementById('ubAvatar').innerText = myUsername.charAt(0).toUpperCase();
+    document.getElementById('ubName').innerText   = myUsername;
+    document.getElementById('userInfo').style.display    = 'block';
+    document.getElementById('authNotice').style.display  = 'none';
+
+    // 🎖️ توثيق دائم — متخزن جوه extra.verified لأن عمود مخصص مش موجود في users
+    isAutoVerified = !!(row.extra && row.extra.verified === true);
+    if (isAutoVerified) {
+        const b = document.getElementById('ubBadge');
+        b.textContent = 'موثّق دائم';
+        b.classList.add('auto-verify');
+    }
+
+    checkAccountAge(row.created_at);
+
+    // 🧭 بعد التأكد من تسجيل الدخول: نبدأ من خطوة 0 (نوع السكربت)
+    goToStep0();
+  }
+
+  initAuth();
+  supabase.auth.onAuthStateChange(() => { initAuth(); });
+
+  /* ============================================================
+     🧭 خطوة 0: نوع السكربت (كل المابات / ماب معين) + بحث الماب
+     ============================================================ */
+
+  const step0El          = document.getElementById('step0');
+  const mapSearchStepEl   = document.getElementById('mapSearchStep');
+  const selectedMapChipEl = document.getElementById('selectedMapChip');
+  const quickGuideEl      = document.getElementById('quickGuide');
+  const publishMainEl     = document.getElementById('publishMain');
+
+  const scopeAllBtn   = document.getElementById('scopeAllBtn');
+  const scopeMapBtn   = document.getElementById('scopeMapBtn');
+  const backToStep0Btn = document.getElementById('backToStep0Btn');
+  const chipChangeBtn  = document.getElementById('chipChangeBtn');
+
+  const mapSearchInput  = document.getElementById('mapSearchInput');
+  const mapSearchStatus = document.getElementById('mapSearchStatus');
+  const mapResultsGrid  = document.getElementById('mapResultsGrid');
+  const manualMapInput  = document.getElementById('manualMapInput');
+  const confirmManualMapBtn = document.getElementById('confirmManualMapBtn');
+
+  const chipImg         = document.getElementById('chipImg');
+  const chipImgFallback = document.getElementById('chipImgFallback');
+  const chipName        = document.getElementById('chipName');
+
+  const mapAutoBadge     = document.getElementById('mapAutoBadge');
+  const mapAutoBadgeName = document.getElementById('mapAutoBadgeName');
+
+  // 🖼️ لو صورة شريحة الماب المختار (chipImg) فشلت تحمّل، ارجع للأيقونة الاحتياطية
+  chipImg.addEventListener('error', () => {
+    chipImg.style.display = 'none';
+    chipImgFallback.style.display = 'flex';
+  });
+
+  function hideAllSteps(){
+    step0El.style.display = 'none';
+    mapSearchStepEl.style.display = 'none';
+    selectedMapChipEl.style.display = 'none';
+    quickGuideEl.style.display = 'none';
+    publishMainEl.style.display = 'none';
+  }
+
+  function goToStep0(){
+    hideAllSteps();
+    scriptScope = null;
+    selectedMap = null;
+    mapAutoImageUrl = null;
+    mapImageOverridden = false;
+    mapImageRetried = false;
+    mapSearchInput.value = '';
+    manualMapInput.value = '';
+    mapResultsGrid.innerHTML = '';
+    mapSearchStatus.textContent = '';
+    updateMapAutoBadge();
+    step0El.style.display = 'block';
+  }
+
+  function goToMapSearch(){
+    hideAllSteps();
+    mapSearchStepEl.style.display = 'block';
+    window.scrollTo({ top: 0 });
+    if (window.matchMedia && matchMedia('(pointer: fine)').matches) mapSearchInput.focus();
+  }
+
+  function revealMainForm(){
+    quickGuideEl.style.display = 'block';
+    publishMainEl.style.display = 'block';
+    if (scriptScope === 'specific' && selectedMap) {
+        selectedMapChipEl.style.display = 'block';
+    } else {
+        selectedMapChipEl.style.display = 'none';
+    }
+  }
+
+  document.getElementById('pasteCodeBtn').addEventListener('click', async () => {
+    const ta = document.getElementById('scriptCode');
+    try {
+      const t = await navigator.clipboard.readText();
+      if (!t) { alert('الحافظة فاضية'); return; }
+      ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    } catch { alert('المتصفح منع اللصق التلقائي، اضغط على خانة الكود والصق يدوي'); ta.focus(); }
+  });
+
+  scopeAllBtn.addEventListener('click', () => {
+    scriptScope = 'all';
+    selectedMap = null;
+    mapAutoImageUrl = null;
+    mapImageOverridden = false;
+    updateMapAutoBadge();
+    step0El.style.display = 'none';
+    revealMainForm();
+  });
+
+  scopeMapBtn.addEventListener('click', () => {
+    scriptScope = 'specific';
+    goToMapSearch();
+  });
+
+  backToStep0Btn.addEventListener('click', goToStep0);
+  chipChangeBtn.addEventListener('click', () => {
+    mapImageOverridden = false;
+    goToMapSearch();
+  });
+
+  // ---- بحث المابات (debounce) ----
+  let mapSearchTimer = null;
+  mapSearchInput.addEventListener('input', () => {
+    clearTimeout(mapSearchTimer);
+    const q = mapSearchInput.value.trim();
+    if (!q || q.length < 2) {
+        mapSearchSeq++;
+        mapResultsGrid.innerHTML = '';
+        mapSearchStatus.textContent = '';
+        return;
+    }
+    mapSearchStatus.textContent = '⏳ جارٍ البحث...';
+    mapSearchTimer = setTimeout(() => runMapSearch(q), 400);
+  });
+
+  let mapSearchSeq = 0;
+  async function runMapSearch(query){
+    const mySeq = ++mapSearchSeq;
+    try {
+        const res = await fetch(`${MAP_SEARCH_URL}?query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (mySeq !== mapSearchSeq) return; // نتيجة قديمة — فيه بحث أحدث
+        const games = (data.games || []).slice(0, 5).map(g => ({
+            ...g,
+            icon: resolveBackendUrl(g.icon),
+        }));
+
+        if (!games.length) {
+            mapResultsGrid.innerHTML = '';
+            mapSearchStatus.textContent = '😕 مفيش نتايج — جرب اسم تاني أو اكتبه يدوي تحت';
+            return;
+        }
+
+        mapSearchStatus.textContent = `${games.length} نتيجة — اختار الماب الصح`;
+        mapResultsGrid.innerHTML = games.map((g, i) => `
+            <div class="map-result-card" data-i="${i}">
+                <img src="${escP(g.icon || '')}" alt="${escP(g.name)}" referrerpolicy="no-referrer"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="mrc-fallback" style="display:none"><i class="fa-solid fa-map" aria-hidden="true"></i></div>
+                <div class="mrc-name">${escP(g.name)}</div>
+            </div>
+        `).join('');
+
+        mapResultsGrid.querySelectorAll('.map-result-card').forEach((el, i) => {
+            el.addEventListener('click', () => selectMap(games[i].name, games[i].icon || null));
+        });
+    } catch (e) {
+        if (mySeq !== mapSearchSeq) return;
+        mapSearchStatus.textContent = 'حصل خطأ في البحث، جرب تاني أو اكتب اسم اللعبة يدوي';
+    }
+  }
+
+  confirmManualMapBtn.addEventListener('click', () => {
+    const val = manualMapInput.value.trim();
+    if (!val) { manualMapInput.focus(); return; }
+    selectMap(val, null);
+  });
+
+  function selectMap(name, iconUrl){
+    selectedMap = name;
+    mapAutoImageUrl = iconUrl || null;
+    mapImageOverridden = false;
+    mapImageRetried = false;
+
+    chipName.textContent = name;
+    if (iconUrl) {
+        chipImg.src = iconUrl;
+        chipImg.style.display = 'block';
+        chipImgFallback.style.display = 'none';
+    } else {
+        chipImg.style.display = 'none';
+        chipImgFallback.style.display = 'flex';
+    }
+
+    updateMapAutoBadge();
+    applyMapImageToUploadZone();
+
+    mapSearchStepEl.style.display = 'none';
+    revealMainForm();
+    window.scrollTo({ top: 0 });
+  }
+
+  function updateMapAutoBadge(){
+    if (scriptScope === 'specific' && mapAutoImageUrl && !mapImageOverridden) {
+        mapAutoBadgeName.textContent = selectedMap || '';
+        mapAutoBadge.classList.add('show');
+    } else {
+        mapAutoBadge.classList.remove('show');
+    }
+  }
+
+  /* ============================================================
+     🔑 هل يحتاج مفتاح؟ (Toggle)
+     ============================================================ */
+  const noKeyBtn  = document.getElementById('noKeyBtn');
+  const yesKeyBtn = document.getElementById('yesKeyBtn');
+  const scriptKeyInput = document.getElementById('scriptKey');
+
+  function escP(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+  noKeyBtn.addEventListener('click', () => {
+    hasKey = false;
+    noKeyBtn.classList.add('active');
+    yesKeyBtn.classList.remove('active');
+    scriptKeyInput.style.display = 'none';
+  });
+
+  yesKeyBtn.addEventListener('click', () => {
+    hasKey = true;
+    yesKeyBtn.classList.add('active');
+    noKeyBtn.classList.remove('active');
+    scriptKeyInput.style.display = 'block';
+  });
+
+  /* ============================================================
+     🏷️ التاجات
+     ============================================================ */
+  const tagInput   = document.getElementById('tagInput');
+  const tagsPreview = document.getElementById('tagsPreview');
+  const addTagBtn   = document.getElementById('addTagBtn');
+
+  function renderTags() {
+    tagsPreview.innerHTML = scriptTags.map((t,i) =>
+        `<span class="tag-chip" data-i="${i}">#${escP(t)} <i class="fa-solid fa-xmark" aria-hidden="true"></i></span>`).join('');
+    tagsPreview.querySelectorAll('.tag-chip').forEach(el => {
+        el.addEventListener('click', () => {
+            scriptTags.splice(parseInt(el.dataset.i), 1);
+            renderTags();
+        });
+    });
+  }
+
+  function addTag() {
+    const val = tagInput.value.trim().replace(/^#/, '');
+    if (val && !scriptTags.includes(val) && scriptTags.length < 8) {
+        scriptTags.push(val);
+        renderTags();
+    }
+    tagInput.value = '';
+    tagInput.focus();
+  }
+
+  tagInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addTag();
+    }
+  });
+
+  addTagBtn.addEventListener('click', addTag);
+
+  /* ============================================================
+     Image Upload System
+     ============================================================ */
+
+  const uploadZone    = document.getElementById('uploadZone');
+  const imageInput    = document.getElementById('imageInput');
+  const imagePreview  = document.getElementById('imagePreview');
+  const imgStatus     = document.getElementById('imgStatus');
+  const compressBar   = document.getElementById('compressProgress');
+  const cpBar         = document.getElementById('cpBar');
+  const placeholder   = document.getElementById('uploadPlaceholder');
+
+  function applyMapImageToUploadZone(){
+    if (mapAutoImageUrl && !mapImageOverridden) {
+        if (imageBlob) {
+            if (imagePreview.src && imagePreview.src.startsWith('blob:')) URL.revokeObjectURL(imagePreview.src);
+            imageBlob = null;
+        }
+        mapImageRetried = false;
+        const myGen = ++imgGeneration;
+        imagePreview.dataset.gen = String(myGen);
+        imagePreview.src = mapAutoImageUrl;
+        imagePreview.style.display = 'block';
+        placeholder.style.display  = 'none';
+        uploadZone.classList.add('has-image');
+        uploadZone.classList.add('map-image');
+        setImgStatus('ok', `صورة الماب "${escP(selectedMap||'')}" اتحطت تلقائيًا`);
+    }
+  }
+
+  uploadZone.addEventListener('click', () => {
+    if (uploadZone.classList.contains('has-image')) return;
+    imageInput.click();
+  });
+
+  window.triggerUpload = (e) => {
+    e.stopPropagation();
+    if (mapAutoImageUrl && !mapImageOverridden) {
+        askConfirm(
+            `صورة الماب "${selectedMap}" محطوطة تلقائيًا، مش محتاج ترفع صورة تانية.\n\nهل متأكد إنك عايز تستبدلها بصورة من عندك؟`,
+            () => {
+                mapImageOverridden = true;
+                updateMapAutoBadge();
+                uploadZone.classList.remove('map-image');
+                imageInput.click();
+            }
+        );
+        return;
+    }
+    imageInput.click();
+  };
+
+  window.removeImage   = (e) => {
+    e.stopPropagation();
+
+    if (mapAutoImageUrl && !mapImageOverridden) {
+        askConfirm(
+            `دي صورة الماب "${selectedMap}" التلقائية. لو مسحتها مش هيبقى فيه صورة للسكربت خالص.\n\nمتأكد إنك عايز تمسحها؟`,
+            () => {
+                mapImageOverridden = true;
+                mapAutoImageUrl = null;
+                updateMapAutoBadge();
+                doRemoveImage();
+            }
+        );
+        return;
+    }
+
+    doRemoveImage();
+  };
+
+  function doRemoveImage(){
+    if (imagePreview.src && imagePreview.src.startsWith('blob:')) URL.revokeObjectURL(imagePreview.src);
+    imageBlob = null;
+    imgGeneration++;
+    imagePreview.removeAttribute('src');
+    imagePreview.style.display = 'none';
+    placeholder.style.display  = 'block';
+    uploadZone.classList.remove('has-image');
+    uploadZone.classList.remove('map-image');
+    imageInput.value = '';
+    setImgStatus('', '');
+  }
+
+  imagePreview.addEventListener('error', () => {
+    const myGen = imagePreview.dataset.gen;
+
+    if (mapAutoImageUrl && !mapImageOverridden) {
+        if (!mapImageRetried) {
+            mapImageRetried = true;
+            const sep = mapAutoImageUrl.includes('?') ? '&' : '?';
+            const retryUrl = mapAutoImageUrl + sep + '_retry=' + Date.now();
+            setTimeout(() => {
+                if (imagePreview.dataset.gen !== myGen) return;
+                imagePreview.src = retryUrl;
+            }, 500);
+            return;
+        }
+
+        console.warn('فشل تحميل صورة الماب بعد محاولتين. الرابط:', mapAutoImageUrl);
+        setImgStatus('err', 'تعذر تحميل صورة الماب تلقائيًا — جرب ترفع صورة بنفسك');
+        imagePreview.style.display = 'none';
+        placeholder.style.display  = 'block';
+        uploadZone.classList.remove('has-image', 'map-image');
+        mapAutoImageUrl = null;
+        updateMapAutoBadge();
+    } else if (imageBlob) {
+        setImgStatus('err', 'تعذر عرض الصورة اللي رفعتها — جرب صورة تانية (JPG أو PNG)');
+    }
+  });
+
+  imagePreview.addEventListener('load', () => {
+    if (imgStatus.classList.contains('err')) {
+        if (mapAutoImageUrl && !mapImageOverridden) {
+            setImgStatus('ok', `صورة الماب "${escP(selectedMap||'')}" اتحطت تلقائيًا`);
+        } else if (imageBlob) {
+            setImgStatus('', '');
+        }
+    }
+  });
+
+  uploadZone.addEventListener('dragover',  e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+
+    if (mapAutoImageUrl && !mapImageOverridden) {
+        askConfirm(
+            `صورة الماب "${selectedMap}" محطوطة تلقائيًا، مش محتاج ترفع صورة تانية.\n\nهل متأكد إنك عايز تستبدلها بصورة من عندك؟`,
+            () => {
+                mapImageOverridden = true;
+                updateMapAutoBadge();
+                uploadZone.classList.remove('map-image');
+                processImage(file);
+            }
+        );
+        return;
+    }
+    processImage(file);
+  });
+
+  imageInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) processImage(file);
+  });
+
+  async function processImage(file) {
+    if (!file.type.startsWith('image/')) {
+        setImgStatus('err', 'الملف المختار ليس صورة');
+        return;
+    }
+
+    if (file.size > MAX_SIZE_BYTES) {
+        setImgStatus('err', `الصورة أكبر من ${MAX_SIZE_MB} ميجا (${(file.size/1024/1024).toFixed(1)} MB)`);
+        return;
+    }
+
+    const nameLower = (file.name || '').toLowerCase();
+    const isLikelyHeic = file.type === 'image/heic' || file.type === 'image/heif'
+        || nameLower.endsWith('.heic') || nameLower.endsWith('.heif');
+    if (isLikelyHeic) {
+        setImgStatus('err', 'صيغة HEIC مش مدعومة في المتصفح — حوّل الصورة لـ JPG أو PNG الأول (من إعدادات الكاميرا أو أي أداة تحويل) وارفعها تاني');
+        return;
+    }
+
+    setImgStatus('info', '⏳ جارٍ معالجة الصورة...');
+    showProgress(20);
+
+    try {
+        const compressedBlob = await compressImage(file);
+        showProgress(90);
+
+        imageBlob = compressedBlob;
+        mapImageOverridden = true;
+        updateMapAutoBadge();
+
+        const myGen = ++imgGeneration;
+        imagePreview.dataset.gen = String(myGen);
+        if (imagePreview.src && imagePreview.src.startsWith('blob:')) URL.revokeObjectURL(imagePreview.src);
+        imagePreview.src = URL.createObjectURL(compressedBlob);
+        imagePreview.style.display = 'block';
+        placeholder.style.display  = 'none';
+        uploadZone.classList.add('has-image');
+        uploadZone.classList.remove('map-image');
+
+        const sizeMB = (compressedBlob.size / 1024 / 1024).toFixed(2);
+        setImgStatus('ok', `الصورة جاهزة — حجم تقريبي: ${sizeMB} MB`);
+        showProgress(100);
+        setTimeout(() => { compressBar.classList.remove('show'); }, 600);
+
+    } catch (err) {
+        setImgStatus('err', 'حدث خطأ أثناء معالجة الصورة');
+        compressBar.classList.remove('show');
+    }
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas  = document.createElement('canvas');
+                let { width, height } = img;
+
+                if (width > TARGET_WIDTH) {
+                    height = Math.round(height * TARGET_WIDTH / width);
+                    width  = TARGET_WIDTH;
+                }
+
+                canvas.width  = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                CCImg.encode(canvas, WEBP_QUALITY).then(resolve, reject);
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+  }
+
+  function setImgStatus(type, msg) {
+    imgStatus.className = `img-status${type ? ' show ' + type : ''}`;
+    imgStatus.innerHTML = msg;
+  }
+
+  function showProgress(pct) {
+    compressBar.classList.add('show');
+    cpBar.style.width = pct + '%';
+  }
+
+  /* ============================================================
+     نشر السكربت
+     ============================================================ */
+
+  document.getElementById('publishBtn').addEventListener('click', async () => {
+    if (!currentUser || !dbUser) { location.href = 'login.html'; return; }
+
+    // 🕳️ فحص الـ Honeypot: لو الحقل المخفي اتملى، ده بوت — نرفض بهدوء من غير
+    // ما نديله رسالة واضحة إنه اتكشف (عشان ميعدلش سلوكه ويتخطاه المرة الجاية).
+    const honeypotVal = document.getElementById('websiteUrl').value;
+    if (honeypotVal) {
+        console.warn('Honeypot triggered — silent reject');
+        // رسالة عادية بتوهم البوت إن النشر "نجح" أو "معلّق"، من غير ما نديله فيدباك حقيقي
+        const btn = document.getElementById('publishBtn');
+        btn.disabled = true;
+        btn.innerText = '⏳ جارٍ المعالجة...';
+        return; // مفيش أي insert فعلي
+    }
+
+    // ⏱️ فحص سرعة النشر: لو المستخدم نشر في أقل من MIN_FORM_FILL_SECONDS من ظهور
+    // الفورم، ده مش سلوك بشري طبيعي (بشري محتاج وقت يقرأ ويكتب على الأقل)
+    const secondsSincePageLoad = (Date.now() - PAGE_LOAD_TIME) / 1000;
+    if (secondsSincePageLoad < MIN_FORM_FILL_SECONDS) {
+        alert('⏳ استنى شوية وحاول تاني (فيه فحص أمان بسيط بيتأكد إنك مش بوت).');
+        return;
+    }
+
+    if (!scriptScope) { alert('اختار الأول نوع السكربت (كل المابات / ماب معين)'); goToStep0(); return; }
+    if (scriptScope === 'specific' && !selectedMap) { alert('اختار الماب الأول'); goToMapSearch(); return; }
+
+    const title       = document.getElementById('scriptTitle').value.trim();
+    const code        = document.getElementById('scriptCode').value.trim();
+    const category    = 'game';   // القسم اتشال من الواجهة؛ القيمة الافتراضية بتفضل عشان الجدول والفلاتر
+    const description = document.getElementById('scriptDescription').value.trim();
+    const key         = document.getElementById('scriptKey').value.trim();
+
+    if (!title) { alert('اكتب عنوان السكربت'); document.getElementById('scriptTitle').focus(); return; }
+    if (title.length < 3) { alert('العنوان لازم يكون 3 حروف على الأقل'); document.getElementById('scriptTitle').focus(); return; }
+    if (!code) { alert('الصق كود السكربت'); document.getElementById('scriptCode').focus(); return; }
+    if (!description) { alert('اكتب وصف في سطر واحد'); document.getElementById('scriptDescription').focus(); return; }
+
+    // 👥 لو عنده مجموعات: لازم يختار النشر باسم حسابه أو باسم مجموعة (مفيش اختيار تلقائي)
+    const hubPickEl = document.getElementById('hubSelect');
+    if (hubChoiceRequired && hubPickEl && !hubPickEl.value) {
+        alert('اختار الأول: هتنشر السكربت على حسابك ولا على مجموعة؟');
+        hubPickEl.focus();
+        return;
+    }
+
+    if (title.length > 60) {
+        alert('عنوان السكربت لازم ميزيدش عن 60 حرف (الحالي: ' + title.length + ').');
+        document.getElementById('scriptTitle').focus();
+        return;
+    }
+
+    if (description.replace(/\s/g, '').length < 1) {
+        alert('اكتب وصف قصير للسكربت (سطر واحد عادي).');
+        document.getElementById('scriptDescription').focus();
+        return;
+    }
+
+    // عنوان مكرر؟ نتأكد قبل ما نكمّل (السيرفر برضه بيمنعه)
+    if (await titleIsTaken(title)) {
+        setTitleHint('taken');
+        alert('⚠️ فيه سكربت منشور قبل كده بنفس العنوان. غيّر العنوان شوية.');
+        document.getElementById('scriptTitle').focus();
+        return;
+    }
+
+    const btn = document.getElementById('publishBtn');
+    btn.disabled  = true;
+    btn.innerText = '⏳ جارٍ النشر...';
+
+    const lastPublished = dbUser.extra && dbUser.extra.lastPublished ? dbUser.extra.lastPublished : 0;
+    if (Date.now() - lastPublished < PUBLISH_COOLDOWN_MS) {
+        alert('⏳ لازم تستنى دقيقة على الأقل بين كل نشر سكربت والتاني. حاول تاني بعد شوية.');
+        btn.disabled  = false;
+        btn.innerText = 'نشر السكربت';
+        return;
+    }
+
+    let imageUrl = null;
+
+    if (imageBlob) {
+        btn.innerText = '⏳ جارٍ رفع الصورة...';
+        const fileName = `scripts/${dbUser.id}-${Date.now()}.${CCImg.ext(imageBlob)}`;
+        const { error: uploadError } = await supabase.storage
+            .from(IMAGES_BUCKET)
+            .upload(fileName, imageBlob, { contentType: imageBlob.type, upsert: true, cacheControl: CCImg.CACHE_1Y });
+
+        if (uploadError) {
+            alert('فشل رفع الصورة: ' + uploadError.message);
+            btn.disabled  = false;
+            btn.innerText = 'نشر السكربت';
+            return;
+        }
+
+        const { data: urlData } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(fileName);
+        imageUrl = urlData.publicUrl;
+    } else if (mapAutoImageUrl && !mapImageOverridden) {
+        imageUrl = mapAutoImageUrl;
+    }
+
+    btn.innerText = '⏳ جارٍ النشر...';
+
+    const extraData = {};
+    if (scriptScope === 'specific' && selectedMap) extraData.map = selectedMap;
+    if (key) extraData.key = key;
+
+    // 🕐 حسابات جديدة جدًا: نحط السكربت "غير موثّق" ونعلّمه للمراجعة بدل الرفض الكامل،
+    // بدل ما نمنعه من النشر خالص (تجربة مستخدم أفضل، مع تقليل ظهور محتوى الحسابات المشبوهة فورًا)
+  const accountAgeHours = dbUser.created_at ? (Date.now() - new Date(dbUser.created_at).getTime()) / 3600000 : 999;
+  const needsReview = accountAgeHours < MIN_ACCOUNT_AGE_HOURS_WARN;
+  if (needsReview) extraData.pending_review = true;
+
+    const scriptData = {
+        title,
+        code,
+        category,
+        description,
+        uploader_id:  dbUser.id,
+        author_name:  myUsername,
+        rating:       0,
+        votes:        0,
+        likes_count:  0,
+        has_key:      hasKey,
+        tags:         scriptTags.length ? scriptTags : null,
+        image_url:    imageUrl || null,
+        extra:        Object.keys(extraData).length ? extraData : null,
+    };
+
+    const hubPick = document.getElementById('hubSelect');
+    if (hubPick && hubPick.value && hubPick.value !== 'me') scriptData.hub_id = hubPick.value; // السيرفر (trigger) بيتأكد إنك عضو نشط
+
+    if (isAutoVerified) {
+        scriptData.is_verified = true;
+        scriptData.verified_at = new Date().toISOString();
+    }
+
+    try {
+        const { error: insertErr } = await supabase.from('scripts').insert(scriptData);
+        if (insertErr) throw insertErr;
+
+        const newExtra = { ...(dbUser.extra || {}), lastPublished: Date.now() };
+        const { error: updateErr } = await supabase
+            .from('users')
+            .update({ extra: newExtra })
+            .eq('id', dbUser.id);
+        if (!updateErr) dbUser.extra = newExtra;
+
+        await checkAndAwardBadges();
+        // النقط بتتضاف من السيرفر (trigger) — نقرا الرصيد الجديد ونعرض الفرق الحقيقي بس
+        let gained = 0;
+        try {
+            const { data: pr } = await supabase.from('users').select('points').eq('id', dbUser.id).maybeSingle();
+            if (pr && typeof pr.points === 'number') {
+                gained = pr.points - (Number(dbUser.points) || 0);
+                dbUser.points = pr.points;
+            }
+        } catch (e) { /* مش مهم */ }
+        showPubToast(gained > 0 ? `تم نشر السكربت — حصلت على +${gained} نقطة` : 'تم نشر السكربت');
+
+        document.getElementById('publishForm').reset();
+        removeImageSilently();
+        setTitleHint('');
+
+        hasKey = false;
+        scriptTags = [];
+        noKeyBtn.click();
+        renderTags();
+
+        goToStep0();
+    } catch (err) {
+        console.error(err);
+        const hint = err && err.hint;
+        if (hint === 'DUP_TITLE' || hint === 'DUP_CODE' || hint === 'BAD_DESCRIPTION' || hint === 'BAD_TITLE') {
+            // رسالة قاعدة البيانات واضحة وبالعربي
+            alert('⚠️ ' + (err.message || 'تعذّر نشر السكربت'));
+        } else {
+            alert('حصل خطأ أثناء النشر، حاول تاني.');
+        }
+    } finally {
+        btn.disabled  = false;
+        btn.innerText = 'نشر السكربت';
+    }
+  });
+
+  function showPubToast(msg){
+    const t = document.createElement('div');
+    t.className = 'pub-toast';
+    t.setAttribute('role', 'status');
+    t.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ';
+    t.appendChild(document.createTextNode(msg));
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  // ---------- فحص العنوان المكرر لحظيًا ----------
+  const titleInput = document.getElementById('scriptTitle');
+  const titleHintEl = document.getElementById('titleHint');
+  let titleTimer = null, titleSeq = 0;
+  async function titleIsTaken(t) {
+    if (!t || t.length < 3) return false;
+    try {
+      const { data, error } = await supabase.rpc('script_title_taken', { p_title: t });
+      return !error && data === true;
+    } catch { return false; }
+  }
+  function setTitleHint(state) {
+    titleInput.classList.toggle('pf-bad', state === 'taken');
+    titleInput.classList.toggle('pf-ok', state === 'ok');
+    if (state === 'taken') titleHintEl.innerHTML = '<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> فيه سكربت بنفس العنوان ده، غيّره شوية';
+    else if (state === 'ok') titleHintEl.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> العنوان متاح';
+    else if (state === 'checking') titleHintEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> بنتأكد من العنوان';
+    else titleHintEl.textContent = '';
+    titleHintEl.className = 'pf-hint' + (state ? ' ' + state : '');
+  }
+  titleInput.addEventListener('input', () => {
+    clearTimeout(titleTimer);
+    const t = titleInput.value.trim();
+    if (t.length < 3) { setTitleHint(''); return; }
+    setTitleHint('checking');
+    const my = ++titleSeq;
+    titleTimer = setTimeout(async () => {
+      const taken = await titleIsTaken(t);
+      if (my === titleSeq) setTitleHint(taken ? 'taken' : 'ok');
+    }, 450);
+  });
+
+  function removeImageSilently(){
+    if (imagePreview.src && imagePreview.src.startsWith('blob:')) URL.revokeObjectURL(imagePreview.src);
+    imageBlob = null;
+    imgGeneration++;
+    imagePreview.removeAttribute('src');
+    imagePreview.style.display = 'none';
+    placeholder.style.display  = 'block';
+    uploadZone.classList.remove('has-image');
+    uploadZone.classList.remove('map-image');
+    imageInput.value = '';
+    setImgStatus('', '');
+  }
+
+  /* ============================================================
+     البادجات
+     ============================================================ */
+
+  async function checkAndAwardBadges() {
+    const { data: mine, error } = await supabase
+        .from('scripts')
+        .select('likes_count, rating, votes, category')
+        .eq('uploader_id', dbUser.id);
+
+    if (error || !mine) return;
+
+    let totalLikes=0, totalRating=0, totalVotes=0;
+    const cats = new Set();
+    mine.forEach(s => {
+        totalLikes  += s.likes_count || 0;
+        totalRating += s.rating || 0;
+        totalVotes  += s.votes  || 0;
+        if (s.category) cats.add(s.category);
+    });
+
+    const stats = {
+        scripts:    mine.length,
+        totalLikes,
+        avgRating:  totalVotes > 0 ? totalRating/totalVotes : 0,
+        categories: cats.size,
+        daysOld:    (Date.now() - new Date(dbUser.created_at).getTime()) / 86400000,
+    };
+
+    const saved = (dbUser.extra && dbUser.extra.badges) ? dbUser.extra.badges : {};
+    const newBadges = { ...saved };
+    const newlyEarned = [];
+
+    for (const badge of ALL_BADGES) {
+        if (badge.check(stats) && !saved[badge.id]) {
+            newBadges[badge.id] = { earnedAt: Date.now() };
+            newlyEarned.push(badge);
+        }
+    }
+
+    if (newlyEarned.length > 0) {
+        const newExtra = { ...(dbUser.extra || {}), badges: newBadges };
+        const { error: updErr } = await supabase.from('users').update({ extra: newExtra }).eq('id', dbUser.id);
+        if (!updErr) dbUser.extra = newExtra;
+        showNewBadges(newlyEarned);
+    } else {
+        showSuccessOnly();
+    }
+  }
+
+  function showNewBadges(badges) {
+    const c = document.getElementById('successBadge');
+    c.style.display = 'block';
+    c.innerHTML = `<div class="badge-earned"><div class="be-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div class="be-text"><h4>تم نشر السكربت بنجاح!</h4><p>ظهر في قائمة السكربتات وفي بروفايلك</p></div></div>`;
+    badges.forEach((badge, i) => {
+        const div = document.createElement('div');
+        div.className = 'badge-earned';
+        div.style.animationDelay = `${i * 0.15}s`;
+        div.innerHTML = `<div class="be-icon">${badge.icon}</div><div class="be-text"><h4><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> بادج جديد: ${badge.name}!</h4><p>${badge.desc} — ظهر على بروفايلك</p></div>`;
+        c.appendChild(div);
+    });
+    c.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function showSuccessOnly() {
+    const c = document.getElementById('successBadge');
+    c.style.display = 'block';
+    c.innerHTML = `<div class="badge-earned"><div class="be-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div class="be-text"><h4>تم نشر السكربت بنجاح!</h4><p>ظهر في قائمة السكربتات وفي بروفايلك</p></div></div>`;
+    c.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+</script>
+</body>
+</html>
