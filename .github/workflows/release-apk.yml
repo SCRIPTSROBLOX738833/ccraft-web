@@ -1,0 +1,27 @@
+name: release-apk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-apk.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      SRC: https://files.catbox.moe/tm2t89.apk
+      FILE: ccraft-exe-v1.0.apk
+      TAG: exe-v1.0
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download and verify
+        run: |
+          curl -fL --retry 3 -o "$FILE" "$SRC"
+          unzip -l "$FILE" | grep -q AndroidManifest.xml
+          ls -l "$FILE"; sha256sum "$FILE"
+      - name: Publish release
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "CCraft EXE v1.0" --notes "CCraft EXE v1.0 (Android)"
+          gh release upload "$TAG" "$FILE" --clobber
