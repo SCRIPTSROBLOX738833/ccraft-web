@@ -178,7 +178,7 @@ async function load() {
         $txt.textContent = 'رابط التحميل قريبًا';
         return;
     }
-    $dl.href = url; $dl.removeAttribute('aria-disabled'); $dl.target = '_blank';
+    $dl.href = url; $dl.removeAttribute('aria-disabled');
     setIcon('fa-solid fa-download');
     $txt.textContent = 'تحميل دلتا عربي';
     if (cfg && cfg.version) chip('fa-code-branch', 'الإصدار ' + String(cfg.version).slice(0, 20));
