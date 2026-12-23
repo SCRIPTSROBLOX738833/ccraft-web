@@ -78,6 +78,7 @@ h1 .grad{background:linear-gradient(135deg,#c4b5fd,#f472b6 60%,#fbbf24);-webkit-
 .dl[aria-disabled="true"]::after{display:none}
 .meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--mid);font-size:.82rem;font-weight:700;min-height:26px}
 .meta span{padding:3px 12px;border-radius:50px;background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.meta[hidden]{display:none}
 .meta i{margin-inline-end:6px;color:var(--lilac)}
 .note{margin-top:22px;padding:14px 16px;border-radius:16px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.28);
     color:#e9dcae;font-size:.85rem;text-align:right}
@@ -123,6 +124,7 @@ h1 .grad{background:linear-gradient(135deg,#c4b5fd,#f472b6 60%,#fbbf24);-webkit-
             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span id="dlTxt">جاري تجهيز الرابط...</span>
         </a>
         <div class="meta" id="meta"></div>
+        <div class="meta" id="countWrap" hidden><span><i class="fa-solid fa-download" aria-hidden="true"></i>عدد التحميلات: <b id="count">0</b></span></div>
         <div class="note support"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> هذا دلتا لكن معدّل.</div>
         <div class="note support"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             <b>ملاحظة:</b> جميع الهواتف غير مدعومة. إذا التطبيق ما يشتغل، أرسل المشكلة في
@@ -187,6 +189,30 @@ async function load() {
     if (cfg && cfg.platform) chip('fa-mobile-screen', String(cfg.platform).slice(0, 30));
 }
 load();
+
+// عداد التحميلات: كل جهاز بيتحسب مرة واحدة (السيرفر هو اللي بيمنع التكرار)
+const VKEY = 'ccraft_dl_visitor';
+let visitor = '';
+try { visitor = localStorage.getItem(VKEY) || ''; } catch {}
+if (!visitor) {
+    visitor = crypto.randomUUID ? crypto.randomUUID()
+        : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+    try { localStorage.setItem(VKEY, visitor); } catch {}
+}
+
+async function counter(fn, args) {
+    try {
+        const { supabase } = await import('./supabase-config.js');
+        const { data, error } = await supabase.rpc(fn, args);
+        if (error || data == null) return;
+        document.getElementById('count').textContent = Number(data).toLocaleString('en-US');
+        document.getElementById('countWrap').hidden = false;
+    } catch { /* العداد مش أساسي، التحميل يشتغل من غيره */ }
+}
+counter('delta_download_count');
+$dl.addEventListener('click', () => {
+    if ($dl.getAttribute('aria-disabled') !== 'true') counter('register_delta_download', { p_visitor: visitor });
+});
 </script>
 </body>
 </html>
