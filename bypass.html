@@ -1,22 +1,595 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <title>تم الإيقاف مؤقتاً | CCraft Space</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#f5f5f5;font-family:Tajawal,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-    a{display:inline-block;margin-top:16px;padding:12px 28px;border:1px solid #a855f7;border-radius:12px;color:#c084fc;text-decoration:none}
-  </style>
-</head>
+  <head>
+    <meta charset="UTF-8">
+    <script src="i18n.js"></script>
+    <script>(function(s){s.dataset.zone='11585956',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+:root{--line:#262626;--text:#f5f5f5;--muted:#8c8c8c;--err:#ff8b8b;--warn:#ffd98a;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  display:flex;justify-content:center;align-items:center;
+  padding:28px 18px;font-family:'IBM Plex Sans Arabic',sans-serif;
+  color:var(--text);background:#000;overflow-x:hidden;
+}
+.bg{position:fixed;inset:0;z-index:-1;background:#000}
+.bg::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.3px);
+  background-size:26px 26px;
+  -webkit-mask:radial-gradient(65% 55% at 50% 40%,#000,transparent);
+          mask:radial-gradient(65% 55% at 50% 40%,#000,transparent);
+}
+.bg::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(45% 32% at 50% 26%,rgba(255,255,255,.09),transparent);
+  animation:breathe 7s ease-in-out infinite;
+}
+@keyframes breathe{50%{opacity:.4}}
+.ad-slot { width: min(320px, calc(100vw - 36px)); height: 50px; margin: 20px auto; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
+.ad-slot iframe { display: block; max-width: 100% !important; width: 100% !important; height: 50px !important; border: 0; }
+.wrap{width:100%;max-width:420px;text-align:center}
+.rise{opacity:0;animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--i)*.15s + .1s)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.emblem{position:relative;width:104px;height:104px;margin:0 auto 18px}
+.emblem svg{display:block;width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:#2a2a2a;stroke-width:1.5;transition:stroke .4s}
+.arc{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:90 237;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s,stroke-dasharray .7s var(--ease);}
+.dot{transform-box:view-box;transform-origin:60px 60px;animation:spin 12s linear infinite;transition:opacity .3s}
+.glyph{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:opacity .35s}
+.key{animation:float 5s ease-in-out infinite}
+.ok,.no{stroke-dasharray:60;stroke-dashoffset:60;opacity:0}
+.emblem[data-state="loading"] .arc{opacity:1;animation:spin 1s linear infinite}
+.emblem[data-state="loading"] .dot{opacity:0}
+.emblem[data-state="success"] .arc{opacity:1;stroke-dasharray:327 0}
+.emblem[data-state="success"] .dot,.emblem[data-state="success"] .key,
+.emblem[data-state="error"] .dot,.emblem[data-state="error"] .key{opacity:0}
+.emblem[data-state="success"] .ok{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .6s .2s var(--ease),opacity .2s}
+.emblem[data-state="error"] .ring{stroke:var(--err)}
+.emblem[data-state="error"] .no{opacity:1;stroke:var(--err);stroke-dashoffset:0;transition:stroke-dashoffset .5s var(--ease),opacity .2s}
+.emblem[data-state="error"]{animation:shake .5s}
+.emblem[data-state="warn"] .ring{stroke:var(--warn)}
+.emblem[data-state="warn"] .arc{opacity:1;stroke-dasharray:327 0;stroke:var(--warn)}
+.emblem[data-state="warn"] .dot,.emblem[data-state="warn"] .key{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-3px)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.spark{position:absolute;left:50%;top:50%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;pointer-events:none;animation:pop 1s cubic-bezier(.1,.7,.3,1) forwards;}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(0);opacity:0}}
+h1{margin:0;font-weight:700;font-size:clamp(2rem,9.5vw,2.6rem);line-height:1.15;letter-spacing:.06em;background:linear-gradient(100deg,#bdbdbd 30%,#fff 50%,#bdbdbd 70%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sheen 6s linear infinite;}
+@keyframes sheen{to{background-position:200% 0}}
+.sub{margin:10px 0 12px;font-size:1rem;color:var(--muted);font-weight:400}
+.badge-new{display:inline-block;margin:0 0 20px;padding:6px 14px;border-radius:999px;background:rgba(255,196,74,.1);color:#ffd98a;font-size:.82rem;font-weight:600;border:1px solid rgba(255,196,74,.3);}
+.panel{text-align:right;padding:22px;border-radius:22px;background:#0a0a0a;border:1px solid var(--line)}
+label{display:block;margin-bottom:9px;font-size:.92rem;font-weight:500;color:#d4d4d4}
+.field{display:flex;gap:8px}
+input{flex:1;min-width:0;height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#000;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .25s,box-shadow .25s;}
+input::placeholder{color:#555}
+input:focus{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+button{font-family:'IBM Plex Sans Arabic',sans-serif;cursor:pointer;border:none;transition:transform .2s var(--ease),box-shadow .25s,background .25s,color .25s}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn-ghost{flex:none;height:50px;padding:0 18px;border-radius:14px;background:#fff;color:#000;font-weight:600;font-size:.95rem}
+.btn-ghost:hover{transform:translateY(-1px);box-shadow:0 8px 22px -10px rgba(255,255,255,.5)}
+.btn-ghost:active{transform:scale(.95)}
+.btn-main{position:relative;overflow:hidden;width:100%;height:54px;margin-top:14px;border-radius:14px;background:#fff;color:#000;font-weight:600;font-size:1.05rem;}
+.btn-main::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(0,0,0,.09),transparent);transform:translateX(-160%) skewX(-20deg);animation:glint 4.5s ease-in-out 1.4s infinite;}
+@keyframes glint{35%,100%{transform:translateX(380%) skewX(-20deg)}}
+.btn-main:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 32px -10px rgba(255,255,255,.5)}
+.btn-main:active:not(:disabled){transform:scale(.98)}
+.btn-main:disabled{background:#1a1a1a;color:#6b6b6b;cursor:not-allowed}
+.btn-main:disabled::after{display:none}
+.status{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.94rem;line-height:1.7;word-break:break-word;animation:rise .5s var(--ease);}
+.status.loading{color:#fff;background:rgba(255,255,255,.05)}
+.status.loading::after{content:"";display:block;height:2px;margin-top:10px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff,transparent) -100% 0/50% 100% no-repeat,rgba(255,255,255,.12);animation:load 1.3s ease-in-out infinite;}
+@keyframes load{to{background-position:200% 0,0 0}}
+.status.error{color:var(--err);background:rgba(255,139,139,.08)}
+.status.success{color:#fff;background:rgba(255,255,255,.07)}
+.status.warn{color:var(--warn);background:rgba(255,196,74,.08);border:1px solid rgba(255,196,74,.25)}
+.status.warn .oauth-step{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,196,74,.2);font-size:.9rem;line-height:1.9;color:#ffe3a8}
+.status.warn .oauth-step ol{margin:8px 0 0;padding-inline-start:20px}
+.status.warn .oauth-step li{margin-bottom:6px}
+.status.warn .oauth-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:10px 20px;border-radius:10px;background:rgba(255,196,74,.18);color:#ffe3a8;text-decoration:none;font-weight:700;border:1px solid rgba(255,196,74,.45);transition:transform .2s var(--ease),background .2s;font-family:'IBM Plex Sans Arabic',sans-serif;cursor:pointer;font-size:.95rem;}
+.status.warn .oauth-btn:hover{background:rgba(255,196,74,.28);transform:translateY(-1px)}
+.loot-box{display:none;margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#060606;text-align:right}
+.loot-box p{margin:0 0 8px;font-size:.84rem;color:var(--muted);line-height:1.7}
+.loot-box iframe{width:100%;height:400px;border:0;border-radius:10px;background:#000;display:block}
+.loot-open{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);color:#fff;text-decoration:none;font-size:.85rem}
+#tsWidget{min-height:70px;display:flex;justify-content:center}
+.result-box{display:none;margin-top:16px;filter:drop-shadow(0 12px 32px rgba(255,255,255,.1))}
+.ticket{--foot:74px;border-radius:18px;background:#f5f5f2;color:#000;-webkit-mask:radial-gradient(circle 11px at 0 calc(100% - var(--foot)),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - var(--foot)),#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 calc(100% - var(--foot)),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% calc(100% - var(--foot)),#0000 98%,#000) right/51% 100% no-repeat;animation:print .9s var(--ease);}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-18px)}to{clip-path:inset(0);transform:none}}
+.key-display{padding:26px 20px;direction:ltr;text-align:center;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:1.05rem;letter-spacing:.05em;line-height:1.7;color:#000;word-break:break-all;user-select:all;}
+.ticket-foot{height:var(--foot);padding:10px 14px;border-top:2px dashed rgba(0,0,0,.22)}
+.btn-copy{width:100%;height:100%;border-radius:12px;background:#000;color:#fff;font-weight:600;font-size:1rem}
+.btn-copy:hover{transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+.btn-copy:active{transform:scale(.97)}
+.btn-open{display:none;width:100%;height:48px;margin-top:10px;border-radius:14px;background:linear-gradient(180deg,#34d399,#16a34a);color:#04120a;font-weight:700;font-size:1rem;text-decoration:none;align-items:center;justify-content:center;font-family:'IBM Plex Sans Arabic',sans-serif;box-shadow:0 12px 28px -12px rgba(52,211,153,.6)}
+.btn-open.show{display:flex}
+.btn-open:hover{transform:translateY(-1px)}
+.signup-cta{display:none;margin-top:16px;padding:18px;border-radius:18px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line);animation:rise .6s var(--ease);}
+.signup-cta .cta-icon{font-size:1.5rem;color:#fff;margin-bottom:8px}
+.signup-cta p{margin:0 0 14px;font-size:.98rem;line-height:1.9;color:var(--text)}
+.signup-cta .cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;background:#fff;color:#000;font-weight:700;font-size:1rem;text-decoration:none;font-family:'IBM Plex Sans Arabic',sans-serif;transition:transform .2s var(--ease),box-shadow .25s;}
+.signup-cta .cta-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px -10px rgba(255,255,255,.5)}
+.signup-cta .cta-btn:active{transform:scale(.98)}
+.signup-cta .cta-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:380px){.panel{padding:18px}.btn-ghost{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+  </head>
 <body>
-  <main>
-    <h1>تم الإيقاف مؤقتاً</h1>
-    <p>الصفحة دي مش متاحة دلوقتي.</p>
-    <p>الموعد التقريبي للرجوع: <b dir="ltr">2027/1/8</b></p>
-    <a href="index.html">الرجوع للرئيسية</a>
-  </main>
+<div class="bg" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="rise" style="--i:0">
+    <div class="emblem" id="emblem" data-state="idle" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring" cx="60" cy="60" r="52"/>
+        <circle class="arc" cx="60" cy="60" r="52"/>
+        <g class="dot"><circle cx="60" cy="8" r="3.2" fill="#fff"/></g>
+        <g class="glyph key"><circle cx="46" cy="60" r="9"/><path d="M55 60h30M76 60v8M84 60v6"/></g>
+        <path class="glyph ok" d="M43 62l11 11 23-26"/>
+        <path class="glyph no" d="M46 46l28 28M74 46L46 74"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="rise" style="--i:1">
+    <h1>CCRAFT SPACE</h1>
+    <p class="sub">عمل مفتاح دلتا في ثواني</p>
+    <span class="badge-new">🎉 Lootlabs أصبح مدعوماً</span>
+  </div>
+
+  <section class="panel rise" style="--i:2">
+    <label for="urlInput">رابط دلتا أو Lootlabs</label>
+    <div class="field">
+      <input type="text" id="urlInput" placeholder="https://auth.platorelay.com/a?d=... أو https://loot-link.com/s?..." autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+      <button type="button" id="pasteBtn" class="btn-ghost">لصق</button>
+    </div>
+
+    <button id="startBtn" class="btn-main">ابدأ عمل المفتاح</button>
+
+    <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+    <div id="tsBox" class="loot-box">
+      <p>تحقق سريع قبل البدء</p>
+      <div id="tsWidget"></div>
+    </div>
+
+    <div id="lootBox" class="loot-box">
+      <p>علّم الـ checkbox، اضغط <b>Continue</b> لو ظهر، وبعدها <b>Done</b> لو ظهر. سيب الصفحة مفتوحة — ممكن تاخد لحد 3 دقايق.</p>
+      <iframe id="lootFrame" title="verification" referrerpolicy="no-referrer"></iframe>
+      <a id="lootOpen" class="loot-open" target="_blank" rel="noopener">فتح في تبويب</a>
+    </div>
+
+    <div id="resultBox" class="result-box">
+      <div class="ticket">
+        <div class="key-display" id="keyText"></div>
+        <div class="ticket-foot">
+          <button type="button" id="copyBtn" class="btn-copy"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> <span id="copyLabel">نسخ المفتاح</span></button>
+        </div>
+      </div>
+      <a id="openLinkBtn" class="btn-open" target="_blank" rel="noopener">فتح الرابط</a>
+    </div>
+
+    <div id="signupCta" class="signup-cta" role="region" aria-label="دعوة للتسجيل">
+      <div class="cta-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+      <p>عندك سكربتك؟ تريد تحميه بأقوى حماية عربية؟ احميه من موقع CCRAFT SPACE!</p>
+      <a class="cta-btn" href="protect.html">احمي سكربتك <span aria-hidden="true">👇</span></a>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = "https://api.ccraftspace.dpdns.org/solve";
+const LOOT_API = "https://api.ccraftspace.dpdns.org/loot";
+const TURNSTILE_SITEKEY = "0x4AAAAAAGsUnua0YI4mKObb";
+
+const LOOT_RE = /^https?:\/\/(?:[\w-]+\.)*(?:loot-link\.(?:com|me|net)|lootlabs\.gg|lootdest\.(?:com|org|info|net)|loot-labs\.com)\//i;
+
+const COOLDOWN_SEC = 5;
+const MAX_PER_MIN = 5;
+const BTN_LABEL = 'ابدأ عمل المفتاح';
+const COPY_LABEL = 'نسخ المفتاح';
+
+const GENERIC_ERROR = 'حصل خطأ غير متوقع، حاول مرة تانية بعد شوية';
+
+const SAFE_ERRORS = {
+  'no key': 'لم يتم استخراج المفتاح — الرابط محروق أو منتهي',
+  'invalid ticket': 'الرابط غير صالح',
+  'rate limited': '⏳ طلبات كتير، استنى شوية وجرب تاني',
+  'busy': '⏳ في طلب شغال دلوقتي، استنى لحد ما يخلص',
+  'captcha_failed': 'فشل التحقق، حاول تاني',
+  'loot_disabled': '❌ تخطي Lootlabs مش متاح دلوقتي، جرب رابط دلتا مباشر'
+};
+
+const urlInput = document.getElementById('urlInput');
+const startBtn = document.getElementById('startBtn');
+const pasteBtn = document.getElementById('pasteBtn');
+const copyBtn = document.getElementById('copyBtn');
+const copyLabel = document.getElementById('copyLabel');
+const statusBox = document.getElementById('statusBox');
+const resultBox = document.getElementById('resultBox');
+const keyText = document.getElementById('keyText');
+const emblem = document.getElementById('emblem');
+const signupCta = document.getElementById('signupCta');
+const lootBox = document.getElementById('lootBox');
+const lootFrame = document.getElementById('lootFrame');
+const lootOpen = document.getElementById('lootOpen');
+const tsBox = document.getElementById('tsBox');
+const openLinkBtn = document.getElementById('openLinkBtn');
+
+function isLoggedIn() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sb-') && k.endsWith('-auth-token') && localStorage.getItem(k)) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+if (!isLoggedIn()) signupCta.style.display = 'block';
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let busy = false;
+let hits = [];
+let timer = null;
+let rv = null;
+let currentKey = '';
+
+/* ---------- Turnstile ---------- */
+let tsWidgetId = null;
+let tsToken = null;
+let tsWaiters = [];
+
+function onTurnstileToken(token) {
+  tsToken = token;
+  tsWaiters.forEach(w => w.resolve(token));
+  tsWaiters = [];
+  if (tsBox) tsBox.style.display = 'none';
+}
+
+function getTurnstileToken() {
+  return new Promise((resolve, reject) => {
+    if (tsToken) { resolve(tsToken); return; }
+    if (!window.turnstile) { reject(new Error('Turnstile not loaded')); return; }
+    tsWaiters.push({ resolve, reject });
+    if (tsBox) tsBox.style.display = 'block';
+    if (tsWidgetId === null) {
+      tsWidgetId = window.turnstile.render('#tsWidget', {
+        sitekey: TURNSTILE_SITEKEY,
+        callback: onTurnstileToken,
+        'error-callback': () => {
+          tsWaiters.forEach(w => w.reject(new Error('captcha error')));
+          tsWaiters = [];
+        },
+        'expired-callback': () => { tsToken = null; },
+        theme: 'dark'
+      });
+    } else {
+      try { window.turnstile.reset(tsWidgetId); } catch (e) {}
+    }
+  });
+}
+
+function resetTurnstile() {
+  tsToken = null;
+  if (tsWidgetId !== null && window.turnstile) {
+    try { window.turnstile.reset(tsWidgetId); } catch (e) {}
+  }
+}
+
+function setStatus(type, text) {
+  statusBox.style.display = 'block';
+  statusBox.className = 'status ' + type;
+  statusBox.innerHTML = text;
+  statusBox.style.animation = 'none';
+  void statusBox.offsetWidth;
+  statusBox.style.animation = '';
+}
+
+function setEmblem(state) { emblem.dataset.state = state; }
+
+function showError(msg) {
+  setEmblem('error');
+  setStatus('error', '❌ ' + (msg || GENERIC_ERROR));
+}
+
+function resetResultButtons() {
+  if (copyLabel) copyLabel.textContent = COPY_LABEL;
+  if (openLinkBtn) { openLinkBtn.classList.remove('show'); openLinkBtn.removeAttribute('href'); }
+}
+
+function showKey(key) {
+  setEmblem('success');
+  resultBox.style.display = 'block';
+  currentKey = String(key);
+  keyText.textContent = '';
+  reveal(keyText, currentKey);
+  if (copyLabel) copyLabel.textContent = COPY_LABEL;
+  if (openLinkBtn) { openLinkBtn.classList.remove('show'); openLinkBtn.removeAttribute('href'); }
+  burst();
+}
+
+function showLink(url) {
+  setEmblem('success');
+  setStatus('success', '✅ تم فك الرابط');
+  resultBox.style.display = 'block';
+  currentKey = url;
+  keyText.textContent = url;
+  if (copyLabel) copyLabel.textContent = 'نسخ الرابط';
+  if (openLinkBtn) { openLinkBtn.href = url; openLinkBtn.classList.add('show'); }
+  burst();
+}
+
+function showOAuthRequired(ticketUrl) {
+  setEmblem('warn');
+  const safeUrl = String(ticketUrl || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const msg = `
+    ⚠️ الرابط ده محتاج تسجيل دخول Google/Discord الأول.
+    <div class="oauth-step">
+      الخطوات:
+      <ol>
+        <li>اضغط <b>"افتح التذكرة"</b> تحت وسجّل دخول Google/Discord</li>
+        <li>بعد التسجيل هتتحوّل على صفحة <b>Lootlabs</b> — انسخ الرابط من المتصفح</li>
+        <li>الصق رابط <b>Lootlabs</b> هنا في الخانة اللي فوق</li>
+      </ol>
+      ${safeUrl ? `<button type="button" class="oauth-btn" data-ticket="${safeUrl}"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> افتح التذكرة</button>` : ''}
+    </div>
+  `;
+  setStatus('warn', msg);
+  const ticketBtn = document.querySelector('.oauth-btn[data-ticket]');
+  if (ticketBtn && /^https?:\/\//i.test(ticketUrl)) ticketBtn.onclick = () => window.open(ticketUrl, '_blank', 'noopener');
+}
+
+function burst() {
+  if (RM) return;
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('i');
+    const a = Math.random() * Math.PI * 2;
+    const d = 60 + Math.random() * 80;
+    p.className = 'spark';
+    p.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--s:${3 + Math.random() * 4}px`;
+    emblem.appendChild(p);
+    setTimeout(() => p.remove(), 1100);
+  }
+}
+
+function reveal(el, text) {
+  clearInterval(rv);
+  if (RM) { el.textContent = text; return; }
+  const set = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+  const step = Math.max(1, Math.ceil(text.length / 24));
+  let n = 0;
+  rv = setInterval(() => {
+    el.textContent = [...text].map((c, i) =>
+      (i < n || /[^A-Za-z0-9]/.test(c)) ? c : set[Math.random() * set.length | 0]
+    ).join('');
+    n += step;
+    if (n >= text.length) { clearInterval(rv); el.textContent = text; }
+  }, 45);
+}
+
+function cooldown(sec) {
+  clearInterval(timer);
+  startBtn.disabled = true;
+  let left = sec;
+  startBtn.innerText = `انتظر ${left} ثواني...`;
+  timer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(timer);
+      startBtn.disabled = false;
+      startBtn.innerText = BTN_LABEL;
+    } else {
+      startBtn.innerText = `انتظر ${left} ثواني...`;
+    }
+  }, 1000);
+}
+
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    urlInput.value = text.trim();
+    urlInput.focus();
+  } catch (e) {
+    setStatus('error', '❌ المتصفح منع اللصق التلقائي — الصق الرابط يدويًا');
+  }
+});
+
+urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startBtn.click(); });
+
+async function runDelta(url, token, sigInfo, fromLoot) {
+  setEmblem('loading');
+  setStatus('loading', 'جاري استخراج المفتاح...');
+  resultBox.style.display = 'none';
+  currentKey = '';
+  resetResultButtons();
+
+  const t0 = Date.now();
+
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url,
+        captcha_token: token,
+        loot_sig: sigInfo?.sig,
+        loot_exp: sigInfo?.exp
+      })
+    });
+
+    if (res.status === 429) { showError(SAFE_ERRORS['rate limited']); return; }
+
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+
+    const seconds = ((Date.now() - t0) / 1000).toFixed(1);
+
+    if (res.ok && data && data.ok && data.key) {
+      setStatus('success', `✅ تم التخطي بنجاح في ${seconds} ثانية`);
+      showKey(data.key);
+      return;
+    }
+
+    const serverMsg = data && typeof data.error === 'string' ? data.error : '';
+
+    // جاي من LootLabs — أي فشل نعرض رابط الدلتا نفسه كنتيجة
+    if (fromLoot) {
+      showLink(url);
+      return;
+    }
+
+    // رابط دلتا مباشر — أظهر الخطأ
+    if (serverMsg === 'oauth_required') { showOAuthRequired(url); return; }
+    if (serverMsg === 'captcha_failed') { showError(SAFE_ERRORS['captcha_failed']); return; }
+    showError(SAFE_ERRORS[serverMsg] || (serverMsg ? serverMsg : GENERIC_ERROR));
+  } catch (err) {
+    if (fromLoot) { showLink(url); return; }
+    showError('فشل الاتصال بالسيرفر، حاول مرة تانية');
+  }
+}
+
+async function runLoot(rawUrl, token) {
+  lootBox.style.display = 'none';
+  lootFrame.removeAttribute('src');
+  resultBox.style.display = 'none';
+  currentKey = '';
+  resetResultButtons();
+  setEmblem('loading');
+  setStatus('loading', 'جاري فك الرابط... ممكن تاخد لحد 3 دقايق');
+
+  const resp = await fetch(LOOT_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: rawUrl })
+  });
+
+  if (resp.status === 503) throw new Error(SAFE_ERRORS['loot_disabled']);
+  if (!resp.ok || !resp.body) throw new Error('فشل الاتصال، جرب تاني');
+
+  const reader = resp.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', ticket = null, ticketSig = null, ticketExp = null;
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+
+    let idx;
+    while ((idx = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, idx);
+      buf = buf.slice(idx + 1);
+      if (!line.trim()) continue;
+
+      let ev;
+      try { ev = JSON.parse(line); } catch (e) { continue; }
+
+      if (ev.event === 'captcha') {
+        lootFrame.src = ev.pageUrl;
+        lootOpen.href = ev.pageUrl;
+        lootBox.style.display = 'block';
+        setEmblem('warn');
+        setStatus('warn', '⚠️ علّم الـ checkbox، اضغط Continue لو ظهر، وبعدها Done');
+      } else if (ev.event === 'done') {
+        ticket = ev.url;
+        ticketSig = ev.sig || null;
+        ticketExp = ev.exp || null;
+      } else if (ev.event === 'error') {
+        throw new Error('فشل فك الرابط، جرب تاني');
+      }
+    }
+  }
+
+  if (!ticket) throw new Error('فشل فك الرابط، جرب تاني');
+  lootBox.style.display = 'none';
+
+  const isDeltaTicket = /^https?:\/\/auth\.platorelay\.com\/a\?/i.test(ticket);
+  if (!isDeltaTicket) {
+    showLink(ticket);
+    return;
+  }
+
+  await runDelta(ticket, token, { sig: ticketSig, exp: ticketExp }, true);
+}
+
+startBtn.addEventListener('click', async () => {
+  if (busy || startBtn.disabled) return;
+
+  const raw = urlInput.value.trim();
+  if (!raw) { setEmblem('error'); return setStatus('error', '❌ يرجى وضع الرابط أولاً!'); }
+  if (!raw.startsWith('http')) { setEmblem('error'); return setStatus('error', '❌ الرابط غير صحيح — لازم يبدأ بـ https://'); }
+
+  const now = Date.now();
+  hits = hits.filter(t => now - t < 60000);
+  if (hits.length >= MAX_PER_MIN) {
+    const wait = Math.ceil((60000 - (now - hits[0])) / 1000);
+    setEmblem('error');
+    return setStatus('error', `⏳ محاولات كتير، جرب بعد ${wait} ثانية`);
+  }
+  hits.push(now);
+
+  busy = true;
+  startBtn.disabled = true;
+  startBtn.innerText = 'جاري الاستخراج...';
+
+  try {
+    // 1) Turnstile أولاً (قبل أي تخطي)
+    let token;
+    try {
+      token = await getTurnstileToken();
+    } catch (e) {
+      showError('فشل التحقق، حاول تاني');
+      return;
+    }
+    if (tsBox) tsBox.style.display = 'none';
+
+    // 2) بعدها ابدأ التخطي
+    if (LOOT_RE.test(raw)) {
+      await runLoot(raw, token);
+    } else {
+      if (!raw.includes('d=')) {
+        setEmblem('error');
+        setStatus('error', '❌ الرابط مش فيه ticket — تأكد إنه رابط دلتا كامل');
+        return;
+      }
+      await runDelta(raw, token, null, false);
+    }
+  } catch (err) {
+    showError(err && err.message ? err.message : 'فشل الاتصال بالسيرفر، حاول مرة تانية');
+  } finally {
+    busy = false;
+    cooldown(COOLDOWN_SEC);
+    resetTurnstile();
+  }
+});
+
+copyBtn.addEventListener('click', async () => {
+  const text = currentKey || keyText.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const range = document.createRange();
+    range.selectNodeContents(keyText);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    if (copyLabel) copyLabel.textContent = 'حدد وانسخ يدويًا';
+    setTimeout(() => { if (copyLabel) copyLabel.textContent = COPY_LABEL; }, 2500);
+    return;
+  }
+  if (copyLabel) copyLabel.textContent = '✅ تم النسخ';
+  setTimeout(() => { if (copyLabel) copyLabel.textContent = COPY_LABEL; }, 2000);
+});
+</script>
 </body>
 </html>
