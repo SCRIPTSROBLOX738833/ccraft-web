@@ -190,6 +190,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <script>
 const API = "https://api.ccraftspace.dpdns.org/solve";
 const LOOT_API = "https://api.ccraftspace.dpdns.org/loot";
+const SESSION_API = "https://api.ccraftspace.dpdns.org/session";
 const TURNSTILE_SITEKEY = "0x4AAAAAAGsUnua0YI4mKObb";
 
 const LOOT_RE = /^https?:\/\/(?:[\w-]+\.)*(?:loot-link\.(?:com|me|net)|lootlabs\.gg|lootdest\.(?:com|org|info|net)|loot-labs\.com)\//i;
@@ -207,7 +208,11 @@ const SAFE_ERRORS = {
   'rate limited': '⏳ طلبات كتير، استنى شوية وجرب تاني',
   'busy': '⏳ في طلب شغال دلوقتي، استنى لحد ما يخلص',
   'captcha_failed': 'فشل التحقق، حاول تاني',
-  'loot_disabled': '❌ تخطي Lootlabs مش متاح دلوقتي، جرب رابط دلتا مباشر'
+  'loot_disabled': '❌ تخطي Lootlabs مش متاح دلوقتي، جرب رابط دلتا مباشر',
+  'unauthorized': 'انتهت الجلسة — اضغط ابدأ مرة تانية',
+  'session_invalid': 'انتهت الجلسة — اضغط ابدأ مرة تانية',
+  'session_loot_limit': '⏳ وصلت حد Lootlabs في الجلسة — اضغط ابدأ مرة تانية',
+  'session_misconfigured': '❌ خطأ في إعدادات السيرفر'
 };
 
 const urlInput = document.getElementById('urlInput');
@@ -284,6 +289,22 @@ function resetTurnstile() {
   if (tsWidgetId !== null && window.turnstile) {
     try { window.turnstile.reset(tsWidgetId); } catch (e) {}
   }
+}
+
+/* ---------- Session ---------- */
+async function getSession(token) {
+  const r = await fetch(SESSION_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ captcha_token: token })
+  });
+  let d = null;
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d || !d.session_id) {
+    const msg = (d && d.error) || 'session_failed';
+    throw new Error(msg);
+  }
+  return d.session_id;
 }
 
 function setStatus(type, text) {
@@ -406,7 +427,7 @@ pasteBtn.addEventListener('click', async () => {
 
 urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startBtn.click(); });
 
-async function runDelta(url, token, sigInfo, fromLoot) {
+async function runDelta(url, session_id, sigInfo, fromLoot) {
   setEmblem('loading');
   setStatus('loading', 'جاري استخراج المفتاح...');
   resultBox.style.display = 'none';
@@ -421,13 +442,14 @@ async function runDelta(url, token, sigInfo, fromLoot) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url,
-        captcha_token: token,
+        session_id,
         loot_sig: sigInfo?.sig,
         loot_exp: sigInfo?.exp
       })
     });
 
     if (res.status === 429) { showError(SAFE_ERRORS['rate limited']); return; }
+    if (res.status === 401) { showError(SAFE_ERRORS['unauthorized']); return; }
 
     let data = null;
     try { data = await res.json(); } catch (e) { data = null; }
@@ -442,15 +464,16 @@ async function runDelta(url, token, sigInfo, fromLoot) {
 
     const serverMsg = data && typeof data.error === 'string' ? data.error : '';
 
-    // جاي من LootLabs — أي فشل نعرض رابط الدلتا نفسه كنتيجة
     if (fromLoot) {
       showLink(url);
       return;
     }
 
-    // رابط دلتا مباشر — أظهر الخطأ
     if (serverMsg === 'oauth_required') { showOAuthRequired(url); return; }
     if (serverMsg === 'captcha_failed') { showError(SAFE_ERRORS['captcha_failed']); return; }
+    if (serverMsg === 'unauthorized' || serverMsg === 'session_invalid') {
+      showError(SAFE_ERRORS['unauthorized']); return;
+    }
     showError(SAFE_ERRORS[serverMsg] || (serverMsg ? serverMsg : GENERIC_ERROR));
   } catch (err) {
     if (fromLoot) { showLink(url); return; }
@@ -458,7 +481,7 @@ async function runDelta(url, token, sigInfo, fromLoot) {
   }
 }
 
-async function runLoot(rawUrl, token) {
+async function runLoot(rawUrl, session_id) {
   lootBox.style.display = 'none';
   lootFrame.removeAttribute('src');
   resultBox.style.display = 'none';
@@ -470,10 +493,12 @@ async function runLoot(rawUrl, token) {
   const resp = await fetch(LOOT_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: rawUrl })
+    body: JSON.stringify({ url: rawUrl, session_id })
   });
 
   if (resp.status === 503) throw new Error(SAFE_ERRORS['loot_disabled']);
+  if (resp.status === 401) throw new Error(SAFE_ERRORS['session_invalid']);
+  if (resp.status === 429) throw new Error(SAFE_ERRORS['rate limited']);
   if (!resp.ok || !resp.body) throw new Error('فشل الاتصال، جرب تاني');
 
   const reader = resp.body.getReader();
@@ -519,7 +544,7 @@ async function runLoot(rawUrl, token) {
     return;
   }
 
-  await runDelta(ticket, token, { sig: ticketSig, exp: ticketExp }, true);
+  await runDelta(ticket, session_id, { sig: ticketSig, exp: ticketExp }, true);
 }
 
 startBtn.addEventListener('click', async () => {
@@ -543,7 +568,7 @@ startBtn.addEventListener('click', async () => {
   startBtn.innerText = 'جاري الاستخراج...';
 
   try {
-    // 1) Turnstile أولاً (قبل أي تخطي)
+    // 1) Turnstile
     let token;
     try {
       token = await getTurnstileToken();
@@ -553,16 +578,28 @@ startBtn.addEventListener('click', async () => {
     }
     if (tsBox) tsBox.style.display = 'none';
 
-    // 2) بعدها ابدأ التخطي
+    // 2) Session
+    let session_id;
+    try {
+      session_id = await getSession(token);
+    } catch (e) {
+      const msg = e && e.message === 'captcha_failed'
+        ? SAFE_ERRORS['captcha_failed']
+        : (SAFE_ERRORS[e && e.message] || 'فشل التحقق، حاول تاني');
+      showError(msg);
+      return;
+    }
+
+    // 3) Start
     if (LOOT_RE.test(raw)) {
-      await runLoot(raw, token);
+      await runLoot(raw, session_id);
     } else {
       if (!raw.includes('d=')) {
         setEmblem('error');
         setStatus('error', '❌ الرابط مش فيه ticket — تأكد إنه رابط دلتا كامل');
         return;
       }
-      await runDelta(raw, token, null, false);
+      await runDelta(raw, session_id, null, false);
     }
   } catch (err) {
     showError(err && err.message ? err.message : 'فشل الاتصال بالسيرفر، حاول مرة تانية');
