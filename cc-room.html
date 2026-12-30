@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>الصفحة غير موجودة | CCRAFT SPACE</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#f5f5f5;font-family:Tajawal,sans-serif;text-align:center;padding:24px}h1{font-size:4rem;margin:0}a{color:#c084fc}</style>
+</head>
+<body>
+<main><h1>404</h1><p>الصفحة غير موجودة</p><a href="index.html">الرجوع للرئيسية</a></main>
+<script type="module">
+// المحتوى متخزن في قاعدة البيانات، وسياسة RLS بترجّعه للأدمن المعتمد بس
+try {
+    const { supabase } = await import('./supabase-config.js');
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+        const { data } = await supabase.from('admin_app').select('content').eq('name', 'admin').maybeSingle();
+        if (data && data.content) { document.open(); document.write(data.content); document.close(); }
+    }
+} catch { /* تفضل 404 */ }
+</script>
+</body>
+</html>

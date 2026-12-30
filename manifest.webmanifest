@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "CCRAFT SPACE — منصة سكربتات Roblox العربية",
+  "short_name": "CCRAFT SPACE",
+  "description": "سكربتات Roblox، محرر أكواد، حماية سكربتات ونوفا AI — في تطبيق واحد.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0c10",
+  "theme_color": "#12131a",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["games", "utilities", "developer"],
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "السكربتات", "url": "/scripts" },
+    { "name": "محرر الأكواد", "url": "/editor" },
+    { "name": "حماية السكربتات", "url": "/protect" }
+  ]
+}

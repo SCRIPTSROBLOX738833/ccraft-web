@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | المجموعات</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | المجموعات">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/hubs">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/hubs">
+<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="hubs.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body class="hb">
+
+<header>
+    <button onclick="location.href='scripts.html'"><i class="fa-solid fa-scroll" aria-hidden="true"></i> السكربتات</button>
+    <button class="nav-button" onclick="location.href='index.html'">رجوع للصفحة الرئيسية</button>
+</header>
+
+<main class="hb-wrap">
+    <section class="hb-hero enter">
+        <div class="hb-title">
+            <span class="mark"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span>
+            <div>
+                <h1>المجموعات</h1>
+                <p>فرق صنّاع السكربتات. انضم لمجموعة أو ابنِ مجموعتك.</p>
+            </div>
+        </div>
+        <button class="btn" id="createToggle"><i class="fa-solid fa-plus" aria-hidden="true"></i> إنشاء مجموعة</button>
+    </section>
+
+    <section class="promo enter" id="promo" hidden>
+        <div>
+            <h2 id="promoTitle">ابنِ مجموعتك على CCRAFT SPACE</h2>
+            <p id="promoText">اجمع فريقك في مكان واحد: صفحة باسمك، شات خاص للأعضاء، وسكربتات تتنشر باسم المجموعة وتظهر في ترتيب الأكثر مشاهدة.</p>
+            <ul id="promoList"><li><i class="fa-solid fa-comments" aria-hidden="true"></i> شات خاص ومحمي</li><li><i class="fa-solid fa-scroll" aria-hidden="true"></i> سكربتات باسم المجموعة</li><li><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> ترتيب بالمشاهدات</li></ul>
+        </div>
+        <button class="btn" id="promoBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> أنشئ مجموعتك مجانًا</button>
+    </section>
+
+    <section class="create-panel" id="createForm" aria-label="إنشاء مجموعة جديدة">
+        <h2>مجموعة جديدة</h2>
+        <div class="field">
+            <label for="hName">اسم المجموعة</label>
+            <input type="text" id="hName" maxlength="40" autocomplete="off">
+            <span class="hint">من 3 إلى 40 حرف. اسم واضح من غير روابط ولا حروف متكررة ولا كلام عشوائي، ومينفعش يتكرر اسم مجموعة تانية.</span>
+        </div>
+        <div class="field">
+            <label for="hSlug">الرابط</label>
+            <input type="text" id="hSlug" maxlength="30" autocomplete="off" dir="ltr" style="text-align:left" placeholder="my-team">
+            <span class="hint">حروف إنجليزي صغيرة وأرقام وشرطة، من 3 إلى 30، ويبدأ بحرف أو رقم. مش هيتغيّر بعد الإنشاء.<br><bdi dir="ltr" id="slugPreview">hub.html?slug=…</bdi></span>
+        </div>
+        <div class="field">
+            <label for="hDesc">وصف المجموعة</label>
+            <textarea id="hDesc" class="short" rows="2" maxlength="1000" placeholder="اختياري: اكتب أي وصف، حتى كلمتين"></textarea>
+            <span class="hint">اختياري. اكتب أي كلام عادي، مفيش حد أدنى.</span>
+        </div>
+        <div class="row-actions">
+            <button class="btn ghost" id="createCancel">إلغاء</button>
+            <button class="btn" id="createSubmit"><i class="fa-solid fa-check" aria-hidden="true"></i> إنشاء المجموعة</button>
+        </div>
+    </section>
+
+    <div class="hb-search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="hubSearch" placeholder="ابحث باسم المجموعة أو رابطها" autocomplete="off" aria-label="بحث في المجموعات">
+    </div>
+
+    <div class="sortnote" id="sortNote" role="group" aria-label="ترتيب المجموعات">
+        <i class="fa-solid fa-ranking-star" aria-hidden="true"></i> ترتيب حسب:
+        <button type="button" class="sort-btn on" data-sort="top" aria-pressed="true"><i class="fa-solid fa-fire" aria-hidden="true"></i> الأفضل</button>
+        <button type="button" class="sort-btn" data-sort="new" aria-pressed="false"><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i> الأحدث</button>
+        <button type="button" class="sort-btn" data-sort="old" aria-pressed="false"><i class="fa-solid fa-arrow-up-wide-short" aria-hidden="true"></i> الأقدم</button>
+    </div>
+
+    <div class="hub-grid" id="hubGrid" aria-live="polite">
+        <div class="skel"></div><div class="skel"></div>
+    </div>
+</main>
+
+<div class="toast" id="toast" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span></span></div>
+
+<script type="module">
+import { supabase, SUPABASE_URL } from './supabase-config.js';
+
+const ERR = {
+    not_logged_in: 'سجّل دخول الأول',
+    banned: 'حسابك محظور',
+    invalid_name: 'الاسم لازم يكون من 3 إلى 40 حرف',
+    invalid_slug: 'الرابط غير صالح: حروف إنجليزي صغيرة وأرقام وشرطة، من 3 إلى 30',
+    invalid_description: 'الوصف أطول من 1000 حرف',
+    invalid_text: 'النص فيه محتوى غير مسموح',
+    already_owner: 'عندك مجموعة بالفعل. مسموح مجموعة واحدة لكل مستخدم',
+    slug_taken: 'الرابط ده مستخدم، جرّب رابط تاني',
+    name_link: 'الاسم فيه رابط أو كود، وده ممنوع',
+    name_repeated: 'الاسم فيه حروف أو كلمات متكررة، اكتب اسم واضح',
+    name_gibberish: 'الاسم شكله عشوائي، اكتب اسم واضح بيعبّر عن المجموعة',
+    name_reserved: 'الاسم ده محجوز للإدارة، اختار اسم تاني',
+    name_taken: 'فيه مجموعة بنفس الاسم، اختار اسم تاني',
+    slug_link: 'الرابط فيه كلمات ممنوعة',
+    slug_repeated: 'الرابط فيه حروف متكررة، اكتب رابط واضح',
+    slug_gibberish: 'الرابط شكله عشوائي، اكتب كلمة إنجليزي واضحة (مثلًا my-team)'
+};
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const STORAGE_PREFIX = SUPABASE_URL + '/storage/v1/object/public/';
+const safeImg = u => (typeof u === 'string' && u.startsWith(STORAGE_PREFIX)) ? u : '';
+const fmt = n => Number(n || 0).toLocaleString('ar-EG');
+const $ = id => document.getElementById(id);
+
+function toast(msg, kind = 'info', dur = 3200) {
+    const t = $('toast');
+    t.className = 'toast ' + kind;
+    t.querySelector('i').className = 'fa-solid ' + (kind === 'ok' ? 'fa-circle-check' : kind === 'err' ? 'fa-circle-exclamation' : 'fa-circle-info');
+    t.querySelector('span').textContent = msg;
+    requestAnimationFrame(() => t.classList.add('show'));
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+let hubs = [], me = null, myHub = null;
+
+// ترتيب المجموعات:
+//  top = تلقائي (الافتراضي): نقاط = المشاهدات + (الأعضاء × 10)، يعني كل عضو بيساوي 10 مشاهدات
+//  new = الأحدث، old = الأقدم (حسب تاريخ الإنشاء)
+const MEMBER_WEIGHT = 10;
+const SORTS = ['top', 'new', 'old'];
+let sortBy = 'top';
+try { const s = localStorage.getItem('hubs_sort'); if (SORTS.includes(s)) sortBy = s; } catch {}
+const stat = (h, k) => Number((h._stats || {})[k]) || 0;
+const score = h => stat(h, 'views') + stat(h, 'members') * MEMBER_WEIGHT;
+const created = h => Date.parse(h.created_at) || 0;
+function sortHubs() {
+    if (sortBy === 'new') hubs.sort((a, b) => created(b) - created(a));
+    else if (sortBy === 'old') hubs.sort((a, b) => created(a) - created(b));
+    else hubs.sort((a, b) => score(b) - score(a) || stat(b, 'members') - stat(a, 'members'));
+}
+// لو دالة list_hubs مش بترجّع تاريخ الإنشاء، نجيبه مرة واحدة من جدول hubs
+async function ensureCreatedAt() {
+    const missing = hubs.filter(h => !h.created_at && h.id).map(h => h.id);
+    if (!missing.length) return;
+    try {
+        const { data } = await supabase.from('hubs').select('id, created_at').in('id', missing);
+        const m = {}; (data || []).forEach(r => m[r.id] = r.created_at);
+        hubs.forEach(h => { if (!h.created_at && m[h.id]) h.created_at = m[h.id]; });
+    } catch {}
+}
+function syncSortButtons() {
+    document.querySelectorAll('.sort-btn').forEach(b => {
+        const on = b.dataset.sort === sortBy;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+    });
+}
+syncSortButtons();
+document.querySelectorAll('.sort-btn').forEach(b => b.addEventListener('click', async () => {
+    if (b.dataset.sort === sortBy) return;
+    sortBy = b.dataset.sort;
+    try { localStorage.setItem('hubs_sort', sortBy); } catch {}
+    syncSortButtons();
+    if (sortBy !== 'top') await ensureCreatedAt();
+    sortHubs();
+    render();
+}));
+
+async function init() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+        const { data: row } = await supabase.from('users').select('id').eq('auth_uid', user.id).maybeSingle();
+        me = row || null;
+    }
+    await loadHubs();
+}
+
+async function loadHubs() {
+    let rows = null;
+    // الأفضل: دالة السيرفر بترتّب بالمشاهدات
+    const r = await supabase.rpc('list_hubs', { p_limit: 60 });
+    if (!r.error && Array.isArray(r.data)) {
+        rows = r.data.map(h => ({ ...h, _owner: h.owner_name || 'مجهول', _stats: { members: h.members, scripts: h.scripts, views: h.views } }));
+    } else {
+        // بديل لو الدالة لسه متضافتش: نجيب القايمة ونرتّبها هنا
+        const { data, error } = await supabase.from('hubs')
+            .select('id, slug, name, description, icon_url, cover_url, owner_id, is_verified, created_at')
+            .order('created_at', { ascending: false }).limit(60);
+        if (error) {
+            $('hubGrid').innerHTML = `<div class="empty"><div class="ico"><i class="fa-solid fa-plug-circle-exclamation" aria-hidden="true"></i></div><h3>مقدرناش نحمّل المجموعات</h3><p>اتأكد من الاتصال وحدّث الصفحة.</p></div>`;
+            return;
+        }
+        rows = data || [];
+        const ownerIds = [...new Set(rows.map(h => h.owner_id).filter(Boolean))];
+        const owners = {};
+        if (ownerIds.length) {
+            const { data: ps } = await supabase.from('public_profiles').select('id, username').in('id', ownerIds);
+            (ps || []).forEach(p => owners[p.id] = p.username);
+        }
+        const stats = await Promise.all(rows.map(h => supabase.rpc('hub_stats', { p_hub: h.id }).then(x => x.data || {}, () => ({}))));
+        rows.forEach((h, i) => { h._owner = owners[h.owner_id] || 'مجهول'; h._stats = stats[i]; });
+    }
+    hubs = rows;
+    if (sortBy !== 'top') await ensureCreatedAt();
+    sortHubs();
+    myHub = me ? (hubs.find(h => h.owner_id === me.id) || null) : null;
+    if (me && !myHub) {
+        const { data } = await supabase.from('hubs').select('slug').eq('owner_id', me.id).maybeSingle();
+        if (data) myHub = data;
+    }
+    setupPromo();
+    render();
+}
+
+function setupPromo() {
+    $('promo').hidden = false;
+    const btn = $('promoBtn');
+    if (myHub) {
+        $('promoTitle').textContent = 'مجموعتك شغّالة';
+        $('promoText').textContent = 'ادخل مجموعتك وراجع طلبات الانضمام، وكلّم أعضاءك في الشات، وانشر سكربتات جديدة باسمها.';
+        $('promoList').hidden = true;
+        btn.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> مجموعتي';
+        btn.onclick = () => location.href = 'hub.html?slug=' + encodeURIComponent(myHub.slug);
+        $('createToggle').hidden = true;
+    } else btn.onclick = openCreate;
+}
+
+function render() {
+    const q = $('hubSearch').value.trim().toLowerCase();
+    const list = hubs.filter(h => !q || h.name.toLowerCase().includes(q) || h.slug.includes(q));
+    const grid = $('hubGrid');
+    $('sortNote').hidden = !!q || !hubs.length;
+    if (!list.length) {
+        grid.innerHTML = hubs.length
+            ? `<div class="empty"><div class="ico"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div><h3>مفيش نتايج</h3><p>جرّب كلمة تانية في البحث.</p></div>`
+            : `<div class="empty"><div class="ico"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></div><h3>لسه مفيش مجموعات</h3><p>كن أول واحد يبني مجموعة على CCRAFT SPACE.</p><button class="btn" id="emptyCreate"><i class="fa-solid fa-plus" aria-hidden="true"></i> إنشاء مجموعة</button></div>`;
+        const b = $('emptyCreate'); if (b) b.onclick = openCreate;
+        return;
+    }
+    grid.innerHTML = list.map((h, i) => {
+        const cover = safeImg(h.cover_url), icon = safeImg(h.icon_url), s = h._stats || {};
+        const rank = (!q && sortBy === 'top' && i < 3 && score(h) > 0) ? `<span class="rank r${i + 1}"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> رقم ${fmt(i + 1)}</span>` : '';
+        return `<a class="hub-card enter" style="animation-delay:${Math.min(i, 8) * 40}ms" href="hub.html?slug=${encodeURIComponent(h.slug)}">
+            ${rank}
+            <div class="cover"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}></div>
+            <div class="body">
+                <div class="hub-icon">${icon ? `<img src="${esc(icon)}" alt="" loading="lazy">` : esc((h.name || '?').charAt(0).toUpperCase())}</div>
+                <div class="hub-name">${esc(h.name)}${h.is_verified ? ' <i class="fa-solid fa-circle-check vf" title="موثّق" aria-label="موثّق"></i>' : ''}</div>
+                <div class="hub-owner"><i class="fa-regular fa-user" aria-hidden="true"></i> ${esc(h._owner)}</div>
+                <div class="hub-desc${h.description ? '' : ' none'}">${h.description ? esc(h.description) : 'مفيش وصف لسه.'}</div>
+                <div class="hub-foot">
+                    <span title="الأعضاء"><i class="fa-solid fa-user-group" aria-hidden="true"></i><b>${fmt(s.members)}</b></span>
+                    <span title="السكربتات"><i class="fa-solid fa-scroll" aria-hidden="true"></i><b>${fmt(s.scripts)}</b></span>
+                    <span title="المشاهدات"><i class="fa-regular fa-eye" aria-hidden="true"></i><b>${fmt(s.views)}</b></span>
+                </div>
+            </div>
+        </a>`;
+    }).join('');
+}
+
+let st;
+$('hubSearch').addEventListener('input', () => { clearTimeout(st); st = setTimeout(render, 200); });
+
+const form = $('createForm');
+function openCreate() {
+    if (!me) { location.href = 'login.html'; return; }
+    form.classList.add('show');
+    $('hName').focus();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('createToggle').onclick = () => form.classList.contains('show') ? form.classList.remove('show') : openCreate();
+$('createCancel').onclick = () => form.classList.remove('show');
+$('hSlug').addEventListener('input', e => {
+    e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    $('slugPreview').textContent = 'hub.html?slug=' + (e.target.value || '…');
+});
+$('createSubmit').onclick = async () => {
+    const name = $('hName').value.trim(), slug = $('hSlug').value.trim(), desc = $('hDesc').value.trim();
+    if (name.length < 3) { toast(ERR.invalid_name, 'err'); return; }
+    if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) { toast(ERR.invalid_slug, 'err'); return; }
+    const btn = $('createSubmit');
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> جارٍ الإنشاء';
+    try {
+        const { data, error } = await supabase.rpc('create_hub', { p_name: name, p_slug: slug, p_description: desc || null });
+        if (error) throw error;
+        if (!data || !data.ok) { toast(ERR[data && data.error] || 'مقدرناش ننشئ المجموعة', 'err'); return; }
+        location.href = 'hub.html?slug=' + encodeURIComponent(data.slug);
+    } catch (e) {
+        toast('حصلت مشكلة أثناء الإنشاء، جرّب تاني', 'err');
+    } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> إنشاء المجموعة';
+    }
+};
+
+const _d = $('hDesc');
+_d.addEventListener('input', () => { _d.style.height = '64px'; _d.style.height = Math.min(_d.scrollHeight, 220) + 'px'; });
+
+init();
+</script>
+</body>
+</html>

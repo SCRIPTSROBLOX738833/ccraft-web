@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+Disallow: /login
+Disallow: /avatar
+Disallow: /publish
+Disallow: /edit-script
+Disallow: /admin
+Disallow: /referral
+Disallow: /report
+
+Disallow: /raw
+Disallow: /windows
+Disallow: /hacks
+Disallow: /errorhack
+Disallow: /api
+Disallow: /ranking
+Disallow: /stats
+Disallow: /partners
+Disallow: /search
+
+Sitemap: https://ccraftspace.dpdns.org/sitemap.xml
+Sitemap: https://ccraftspace.dpdns.org/mysite.xml

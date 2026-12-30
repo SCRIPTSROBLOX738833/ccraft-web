@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0c10">
+<title>CCRAFT SPACE | NOVA AI</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | NOVA AI">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/nova">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/nova">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #8b5cf6;
+    --primary-soft: rgba(139,92,246,0.14);
+    --grad: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    --gold: #f5c518;
+    --gold-soft: rgba(245,197,24,0.13);
+    --bg: #0b0c10;
+    --surface: #14151c;
+    --card: #1a1c25;
+    --border: rgba(255,255,255,0.09);
+    --text: #eceef2;
+    --dim: #9a9db0;
+    --success: #4ade80;
+    --danger: #f87171;
+    --code-bg: #0d0e13;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-text-size-adjust: 100%; }
+button { font-family: inherit; margin: 0; touch-action: manipulation; }
+.app { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; width: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.topbar { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(8px + var(--safe-t)) 10px 8px; background: rgba(20,21,28,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 20; }
+.icon-btn { flex: none; width: 42px; height: 42px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 1.1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.icon-btn:active { transform: scale(0.93); background: rgba(255,255,255,0.09); }
+.title-block { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 0 14px rgba(139,92,246,0.45); }
+.title-text { min-width: 0; }
+.title-text h1 { margin: 0; font-size: 1rem; font-weight: 900; line-height: 1.2; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.status { font-size: 0.68rem; font-weight: 700; color: var(--success); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease infinite; }
+.status.err { color: var(--danger); }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+.mod-badge { display: none; flex: none; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); border-radius: 50px; padding: 4px 10px; font-size: 0.65rem; font-weight: 800; color: var(--success); white-space: nowrap; }
+.mod-badge.show { display: inline-flex; }
+.pts-pill { display: none; flex: none; align-items: center; gap: 4px; background: var(--gold-soft); border: 1px solid rgba(245,197,24,0.35); border-radius: 50px; padding: 5px 10px; font-size: 0.74rem; font-weight: 800; color: var(--gold); text-decoration: none; white-space: nowrap; }
+.pts-pill.show { display: inline-flex; }
+.pts-pill.low { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.35); color: var(--danger); }
+.chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 14px 10px; }
+.chat-inner { width: 100%; max-width: 780px; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.msg { min-width: 0; max-width: 100%; }
+.msg.user { align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.user-bubble { background: var(--grad); color: #fff; padding: 10px 15px; border-radius: 20px; border-top-right-radius: 6px; font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; min-width: 0; }
+.user-bubble.clamp { max-height: 190px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.expand-btn { background: none; border: none; color: var(--dim); font-size: 0.72rem; font-weight: 800; padding: 2px 6px; cursor: pointer; }
+.msg.nova { width: 100%; }
+.msg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.msg-head .avatar { width: 26px; height: 26px; font-size: 0.78rem; box-shadow: none; }
+.msg-head span { font-size: 0.78rem; font-weight: 800; color: var(--dim); }
+.msg-body { min-width: 0; max-width: 100%; }
+.nova-text { font-size: 0.97rem; line-height: 1.85; overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; }
+.nova-text:empty { display: none; }
+.nova-text .h { display: inline-block; margin-top: 4px; font-size: 1.02rem; }
+.msg-actions { display: flex; gap: 4px; margin-top: 4px; }
+.act-btn { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; color: var(--dim); font-size: 0.72rem; font-weight: 700; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+.act-btn:active { background: rgba(255,255,255,0.07); }
+.act-btn.done { color: var(--success); }
+.ic { display: inline; direction: ltr; unicode-bidi: isolate; background: rgba(139,92,246,0.18); padding: 1px 6px; border-radius: 5px; font-family: 'Consolas', 'Menlo', monospace; font-size: 0.86em; overflow-wrap: anywhere; word-break: break-all; }
+.file-card { display: flex; align-items: center; gap: 11px; width: 100%; max-width: 100%; margin: 10px 0; padding: 11px 12px; background: var(--code-bg); border: 1px solid rgba(245,197,24,0.28); border-radius: 14px; cursor: pointer; min-width: 0; }
+.file-card:active { background: rgba(245,197,24,0.07); }
+.fc-icon { flex: none; width: 42px; height: 42px; border-radius: 11px; background: var(--gold-soft); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.fc-info { flex: 1 1 auto; min-width: 0; }
+.fc-name { font-size: 0.88rem; font-weight: 800; direction: ltr; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-meta { font-size: 0.72rem; color: var(--dim); margin-top: 2px; }
+.fc-actions { flex: none; display: flex; gap: 6px; }
+.fc-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.fc-btn:active { transform: scale(0.92); }
+.fc-btn.done { color: var(--success); border-color: rgba(74,222,128,0.4); }
+.welcome { margin: auto 0; text-align: center; padding: 5vh 6px 2vh; }
+.welcome .w-icon { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 0 30px rgba(139,92,246,0.45); }
+.welcome h2 { margin: 0 0 22px; font-size: 1.4rem; font-weight: 900; }
+.suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; max-width: 460px; margin: 0 auto; }
+.sug { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 12px; color: var(--text); font-size: 0.82rem; font-weight: 700; line-height: 1.5; text-align: right; cursor: pointer; }
+.sug:active { background: var(--primary-soft); border-color: rgba(139,92,246,0.4); }
+.sug b { display: block; font-size: 1.15rem; margin-bottom: 4px; }
+.typing { display: flex; gap: 5px; padding: 8px 2px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: bounce 1.2s ease infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+.agent-steps { font-size: 0.74rem; color: var(--dim); line-height: 1.8; padding: 0 2px 6px; }
+.composer { flex: none; padding: 6px 12px calc(10px + var(--safe-b)); background: linear-gradient(to bottom, transparent, var(--bg) 35%); }
+.composer-box { width: 100%; max-width: 780px; margin: 0 auto; display: flex; align-items: flex-end; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: 6px; transition: border-color .15s ease; }
+.composer-box:focus-within { border-color: rgba(139,92,246,0.7); }
+#userInput { flex: 1 1 auto; min-width: 0; background: transparent; border: none; outline: none; resize: none; color: var(--text); font-family: inherit; font-size: 16px; line-height: 1.55; padding: 9px 12px; max-height: 160px; direction: rtl; }
+#userInput::placeholder { color: var(--dim); }
+.circle-btn { flex: none; width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.circle-btn:active { transform: scale(0.92); }
+#micBtn { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+#attachBtn { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+#attachBtn.has { background: var(--primary-soft); color: var(--primary); border-color: rgba(139,92,246,0.5); }
+.img-preview { display: none; width: 100%; max-width: 780px; margin: 0 auto 8px; align-items: center; gap: 10px; }
+.img-preview.show { display: flex; }
+.img-preview .thumb-wrap { position: relative; flex: none; }
+.img-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); display: block; }
+.img-preview .rm { position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.img-preview .hint { font-size: 0.74rem; color: var(--dim); }
+.user-img { max-width: min(240px, 100%); max-height: 240px; border-radius: 16px; border: 1px solid var(--border); display: block; object-fit: cover; }
+#micBtn.listening { background: var(--grad); color: #fff; border-color: transparent; animation: micPulse 1.2s infinite; }
+@keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(139,92,246,0.55); } 70% { box-shadow: 0 0 0 12px rgba(139,92,246,0); } 100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); } }
+#sendBtn { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(139,92,246,0.35); }
+#sendBtn.empty { opacity: .45; box-shadow: none; }
+#sendBtn.stop { background: var(--danger); }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+.backdrop.show { opacity: 1; pointer-events: auto; }
+.sidebar { position: fixed; top: 0; bottom: 0; right: 0; width: min(310px, 86vw); background: var(--surface); border-left: 1px solid var(--border); z-index: 100; display: flex; flex-direction: column; gap: 10px; padding: calc(14px + var(--safe-t)) 12px calc(12px + var(--safe-b)); transform: translateX(100%); transition: transform .25s ease; }
+.sidebar.open { transform: translateX(0); }
+.sb-head { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.sb-head span { font-weight: 900; font-size: 1rem; }
+.new-chat { flex: none; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary-soft); border: 1px solid rgba(139,92,246,0.35); color: var(--primary); border-radius: 13px; padding: 13px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+.conv-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.conv-item { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 11px; font-size: 0.86rem; color: var(--dim); cursor: pointer; }
+.conv-item:active { background: rgba(255,255,255,0.06); }
+.conv-item.active { background: var(--primary-soft); color: var(--text); }
+.conv-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv-del { flex: none; padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; }
+.conv-del:active { color: var(--danger); background: rgba(248,113,113,0.15); }
+.sb-foot { flex: none; border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.sb-link { display: flex; align-items: center; gap: 10px; background: none; border: none; color: var(--text); font-size: 0.86rem; font-weight: 700; padding: 11px 10px; border-radius: 10px; cursor: pointer; text-align: right; }
+.sb-link:active { background: rgba(255,255,255,0.07); }
+.sb-link.danger { color: var(--danger); }
+.sb-brand { text-align: center; font-size: 0.68rem; color: var(--dim); margin-top: 2px; }
+.fullscreen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 500; flex-direction: column; }
+.fullscreen.open { display: flex; }
+.fs-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--safe-t)) 12px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.fs-title { flex: 1 1 auto; min-width: 0; font-size: 0.88rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-title.ltr { direction: ltr; text-align: right; }
+.fs-btn { flex: none; display: flex; align-items: center; gap: 5px; border-radius: 10px; padding: 9px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+.fs-btn.gold { background: var(--gold-soft); border-color: rgba(245,197,24,0.4); color: var(--gold); }
+.fs-btn.violet { background: var(--primary-soft); border-color: rgba(139,92,246,0.35); color: var(--primary); }
+.fs-btn.violet.done { background: rgba(74,222,128,0.16); border-color: rgba(74,222,128,0.4); color: var(--success); }
+.fs-btn.red { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.3); color: var(--danger); }
+#worldFrame { flex: 1 1 auto; min-height: 0; border: none; background: #fff; width: 100%; }
+.cf-body { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px calc(14px + var(--safe-b)); background: var(--code-bg); direction: ltr; text-align: left; }
+.cf-body pre { margin: 0; }
+.cf-term { display: none; flex: none; flex-direction: column; height: 38dvh; max-height: 60%; background: #08090d; border-top: 1px solid var(--border); direction: ltr; text-align: left; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; }
+.fullscreen.term-open .cf-term { display: flex; }
+.cf-term-out { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 12px; font-size: 0.76rem; line-height: 1.6; color: #c9cbd8; white-space: pre-wrap; word-break: break-word; }
+.cf-term-out .cmd { color: var(--primary); }
+.cf-term-out .err { color: var(--danger); }
+.cf-term-out .ok { color: var(--success); }
+.cf-term-in { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px calc(8px + var(--safe-b)); border-top: 1px solid var(--border); }
+.cf-term-in span { color: var(--gold); font-weight: 800; }
+.cf-term-in input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 16px; }
+#cfTerm.on { background: var(--primary); color: #fff; }
+.cf-body code { font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 0.8rem; line-height: 1.65; color: #d6d6e2; white-space: pre; tab-size: 4; }
+.video-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; width: 100%; }
+.video-loading { display: flex; align-items: center; gap: 8px; padding: 10px 2px; font-size: 0.8rem; color: var(--dim); }
+.video-card { display: flex; align-items: stretch; gap: 10px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; cursor: pointer; }
+.video-card:active { background: rgba(255,255,255,0.04); }
+.vc-thumb-wrap { flex: none; position: relative; width: 120px; }
+.vc-thumb { width: 120px; height: 100%; min-height: 78px; object-fit: cover; display: block; }
+.vc-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); font-size: 1.4rem; }
+.vc-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 4px 8px 10px; }
+.vc-title { font-size: 0.82rem; font-weight: 800; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc-channel { font-size: 0.72rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.video-player { position: relative; width: 100%; padding-top: 56.25%; border-radius: 13px; overflow: hidden; background: #000; }
+.video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.world-btn { margin-top: 8px; background: var(--grad); color: #fff; border: none; border-radius: 50px; padding: 10px 18px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+.toast { position: fixed; bottom: calc(86px + var(--safe-b)); left: 50%; transform: translateX(-50%) translateY(60px); background: var(--card); border: 1px solid var(--primary); border-radius: 50px; padding: 9px 20px; font-size: 0.82rem; font-weight: 800; z-index: 600; transition: transform .3s ease; max-width: 88vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+@media (min-width: 900px) { .chat-scroll { padding-top: 24px; } }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<div class="app" id="app">
+    <div class="topbar">
+        <button class="icon-btn" id="menuBtn" aria-label="المحادثات"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <div class="title-block">
+            <div class="avatar"><i class="fa-solid fa-robot" aria-hidden="true"></i></div>
+            <div class="title-text">
+                <h1>NOVA AI</h1>
+                <div class="status" id="novaStatus">جاري الاتصال...</div>
+            </div>
+        </div>
+        <span class="mod-badge" id="modBadge"><i class="fa-solid fa-palette" aria-hidden="true"></i> معدّلة</span>
+        <a class="pts-pill" id="ptsPill" href="profile.html#redeem" title="رصيد النقاط — اضغط لاستبدال كود"><i class="fa-solid fa-star" aria-hidden="true"></i> <span id="ptsVal">0</span></a>
+        <button class="icon-btn" id="homeBtn" aria-label="الرئيسية" title="الصفحة الرئيسية"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
+        <button class="icon-btn" id="newBtn" aria-label="محادثة جديدة" title="محادثة جديدة"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatInner"></div>
+    </div>
+
+    <div class="composer">
+        <div class="img-preview" id="imgPreview">
+            <div class="thumb-wrap"><img id="imgThumb" alt="الصورة المرفقة"><button class="rm" id="imgRemove" type="button" aria-label="إزالة الصورة"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+            <span class="hint">الصورة هتتبعت مع رسالتك</span>
+        </div>
+        <div class="composer-box">
+            <textarea id="userInput" rows="1" placeholder="اكتب لـ Nova..." enterkeyhint="enter" autocomplete="off" autocapitalize="sentences"></textarea>
+            <button class="circle-btn" id="attachBtn" type="button" aria-label="إرفاق صورة"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></button>
+            <input type="file" id="imgInput" accept="image/*" hidden>
+            <button class="circle-btn" id="micBtn" type="button" aria-label="تحدث"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+            <button class="circle-btn empty" id="sendBtn" type="button" aria-label="إرسال">➤</button>
+        </div>
+    </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+        <span>المحادثات</span>
+        <button class="icon-btn" id="closeSidebarBtn" style="width:36px;height:36px;font-size:.9rem;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <button class="new-chat" id="newChatBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> محادثة جديدة</button>
+    <div class="conv-list" id="convList"></div>
+    <div class="sb-foot">
+        <button class="sb-link danger" id="clearBtn"><i class="fa-solid fa-trash" aria-hidden="true"></i> مسح ذاكرة المحادثة الحالية</button>
+        <button class="sb-link" id="sbHomeBtn"><i class="fa-solid fa-house" aria-hidden="true"></i> رجوع للصفحة الرئيسية</button>
+        <div class="sb-brand">Nova AI — بواسطة cCraft Space</div>
+    </div>
+</aside>
+
+<div class="fullscreen" id="worldModal">
+    <div class="fs-bar">
+        <span class="fs-title" id="worldTitle">عالم Nova</span>
+        <button class="fs-btn red" id="worldClose"><i class="fa-solid fa-xmark" aria-hidden="true"></i> إغلاق</button>
+    </div>
+    <iframe id="worldFrame" sandbox="allow-scripts"></iframe>
+</div>
+
+<div class="fullscreen" id="codeModal">
+    <div class="fs-bar">
+        <span class="fs-title ltr" id="cfTitle">code.txt</span>
+        <button class="fs-btn gold" id="cfDownload"><i class="fa-solid fa-download" aria-hidden="true"></i> تحميل</button>
+        <button class="fs-btn violet" id="cfCopy"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+        <button class="fs-btn violet" id="cfTerm"><i class="fa-solid fa-terminal" aria-hidden="true"></i> تيرمنال</button>
+        <button class="fs-btn red" id="cfClose"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="cf-body"><pre><code id="cfCode"></code></pre></div>
+    <div class="cf-term" id="cfTermPanel">
+        <div class="cf-term-out" id="termOut"></div>
+        <form class="cf-term-in" id="termForm" autocomplete="off">
+            <span>&gt;</span>
+            <input id="termIn" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="help" aria-label="أمر التيرمنال">
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const NOVA_URL = "https://api.ccraftspace.dpdns.org";
+
+const $ = (id) => document.getElementById(id);
+const appEl = $('app'), chatScroll = $('chatScroll'), chatInner = $('chatInner');
+const userInput = $('userInput'), sendBtn = $('sendBtn');
+const sidebar = $('sidebar'), backdrop = $('backdrop');
+
+/* ================= الهوية والمحادثات ================= */
+let userId = localStorage.getItem('novaUserId');
+if (!userId) {
+    userId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('novaUserId', userId);
+}
+const CONV_KEY = 'novaConversations_' + userId;
+const ACTIVE_KEY = 'novaActiveConv_' + userId;
+
+let conversations = loadConversations();
+let activeConvId = localStorage.getItem(ACTIVE_KEY);
+
+function loadConversations() {
+    try { const raw = localStorage.getItem(CONV_KEY); return raw ? JSON.parse(raw) : []; }
+    catch { return []; }
+}
+function saveConversations() {
+    try { localStorage.setItem(CONV_KEY, JSON.stringify(conversations)); } catch {}
+}
+function sessionKeyFor(convId) { return userId + '::' + convId; }
+function getActiveConversation() { return conversations.find(c => c.id === activeConvId); }
+
+function createConversation() {
+    const conv = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), title: 'محادثة جديدة', messages: [] };
+    conversations.unshift(conv);
+    saveConversations();
+    return conv;
+}
+function newConversation() {
+    if (busy) return;
+    const cur = getActiveConversation();
+    if (cur && cur.messages.length === 0) { toggleSidebar(false); userInput.focus(); return; }
+    const conv = createConversation();
+    setActiveConversation(conv.id);
+    toggleSidebar(false);
+}
+function setActiveConversation(id) {
+    activeConvId = id;
+    localStorage.setItem(ACTIVE_KEY, id);
+    renderSidebar();
+    renderChat();
+}
+function deleteConversation(id, evt) {
+    evt.stopPropagation();
+    if (!confirm('حذف المحادثة دي نهائيًا؟')) return;
+    conversations = conversations.filter(c => c.id !== id);
+    saveConversations();
+    api('/clear/' + encodeURIComponent(sessionKeyFor(id)), { method: 'DELETE' }).catch(() => {});
+    if (activeConvId === id) {
+        conversations.length ? setActiveConversation(conversations[0].id) : newConversation();
+    } else {
+        renderSidebar();
+    }
+}
+function renderSidebar() {
+    const list = $('convList');
+    list.innerHTML = '';
+    conversations.forEach(conv => {
+        const item = document.createElement('div');
+        item.className = 'conv-item' + (conv.id === activeConvId ? ' active' : '');
+        item.onclick = () => { setActiveConversation(conv.id); toggleSidebar(false); };
+        const title = document.createElement('span');
+        title.className = 'conv-title';
+        title.textContent = conv.title || 'محادثة جديدة';
+        const del = document.createElement('span');
+        del.className = 'conv-del';
+        del.textContent = '';
+        del.onclick = (e) => deleteConversation(conv.id, e);
+        item.appendChild(title);
+        item.appendChild(del);
+        list.appendChild(item);
+    });
+}
+function toggleSidebar(force) {
+    const open = force !== undefined ? force : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    backdrop.classList.toggle('show', open);
+}
+
+/* ================= الاتصال بالباك إند (مع التوكن) ================= */
+/* مشروع Supabase الرئيسي (نفس اللي السيرفر بيتحقق عليه). مشروع الحماية (protect.html) ليه مفتاح تاني
+   في localStorage ومينفعش نبعت توكنه هنا، فبنقرأ مفتاح المشروع الرئيسي بالاسم بس. */
+const MAIN_SB_REF = 'nthqrfsdshsreqdoksyv';
+function readStoredSession() {
+    try {
+        const v = JSON.parse(localStorage.getItem('sb-' + MAIN_SB_REF + '-auth-token'));
+        return v && (v.currentSession || v);
+    } catch { return null; }
+}
+function getAuthToken() {
+    const s = readStoredSession();
+    return (s && s.access_token) || null;
+}
+let _sbClientPromise = null;
+async function getFreshToken() {
+    // لو التوكن لسه صالح (أكتر من 60 ثانية) نستخدمه مباشرة
+    const s = readStoredSession();
+    const now = Math.floor(Date.now() / 1000);
+    if (s && s.access_token && s.expires_at && s.expires_at - now > 60) return s.access_token;
+    // منتهي أو قرب يخلص: supabase-js بيجدده بنفسه (من غير ما نلمس الـ refresh_token يدويًا)
+    try {
+        if (!_sbClientPromise) _sbClientPromise = import('./supabase-config.js');
+        const { supabase } = await _sbClientPromise;
+        const { data } = await supabase.auth.getSession();
+        if (data && data.session && data.session.access_token) return data.session.access_token;
+    } catch (e) { console.warn('[nova] token refresh failed', e); }
+    return getAuthToken();
+}
+async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({}, opts.headers || {});
+    const token = await getFreshToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return fetch(NOVA_URL + path, Object.assign({}, opts, { headers }));
+}
+
+/* ================= رصيد النقاط ================= */
+let pointsInfo = { enabled: false, balance: null, cost: 5, agentCost: 5 };
+function renderPoints() {
+    const pill = $('ptsPill');
+    if (!pointsInfo.enabled || pointsInfo.balance == null) { pill.classList.remove('show'); return; }
+    $('ptsVal').textContent = pointsInfo.balance;
+    pill.classList.add('show');
+    pill.classList.toggle('low', pointsInfo.balance < pointsInfo.cost);
+}
+async function refreshPoints() {
+    try {
+        if (!getAuthToken()) return;
+        const res = await api('/points/balance');
+        if (!res.ok) return;
+        const d = await res.json();
+        pointsInfo.enabled = !!d.enabled;
+        if (d.enabled) {
+            pointsInfo.balance = d.balance;
+            pointsInfo.cost = d.cost || 5;
+            pointsInfo.agentCost = d.agent_cost || d.cost || 5;
+        }
+        renderPoints();
+    } catch {}
+}
+function showOutOfPoints(balance, required) {
+    const row = appendMessage('', 'nova');
+    const t = row.querySelector('.nova-text');
+    t.innerHTML = 'نقاطك خلصت 😢 — رصيدك <b>' + escapeHtml(balance == null ? 0 : balance) + '</b> نقطة، والطلب الواحد بـ <b>' + escapeHtml(required) + '</b> نقاط.<br>اكتب كود الاستبدال في صفحة البروفايل وهتاخد نقاط.';
+    const btn = document.createElement('a');
+    btn.className = 'world-btn';
+    btn.href = 'profile.html#redeem';
+    btn.style.cssText = 'display:inline-block;text-decoration:none;';
+    btn.textContent = 'روح لخانة كود الاستبدال';
+    row.querySelector('.msg-body').appendChild(btn);
+    scrollToBottom();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPoints(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) refreshPoints(); });
+
+/* ================= أدوات مساعدة ================= */
+function escapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function scrollToBottom() { chatScroll.scrollTop = chatScroll.scrollHeight; }
+
+let toastTimer = null;
+function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function showModBadge() { $('modBadge').classList.add('show'); }
+
+function fallbackCopy(text) {
+    return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+        document.body.removeChild(ta);
+    });
+}
+function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
+}
+function flashDone(btn, doneHtml, normalHtml) {
+    btn.classList.add('done');
+    btn.innerHTML = doneHtml;
+    setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = normalHtml; }, 1500);
+}
+
+/* ================= الأكواد = ملفات ================= */
+const codeFiles = {};
+let fileSeq = 0;
+
+const EXT = { lua: 'lua', luau: 'lua', javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', html: 'html', css: 'css',
+              python: 'py', py: 'py', json: 'json', bash: 'sh', sh: 'sh', shell: 'sh', java: 'java', cpp: 'cpp', c: 'c',
+              csharp: 'cs', cs: 'cs', sql: 'sql', xml: 'xml', yaml: 'yml', yml: 'yml', md: 'md', markdown: 'md', text: 'txt', txt: 'txt' };
+
+function detectLang(lang, code) {
+    lang = (lang || '').toLowerCase().trim();
+    if (lang && lang !== 'code') return lang;
+    if (/\b(local\s+\w+\s*=|game:GetService|script\.Parent|workspace\.|task\.wait|Instance\.new)/.test(code)) return 'lua';
+    if (/^\s*<!DOCTYPE|^\s*<html/i.test(code)) return 'html';
+    if (/\b(function\s*\w*\(|const\s+\w+\s*=|=>)/.test(code)) return 'js';
+    if (/^\s*(def |import \w+|from \w+ import)/m.test(code)) return 'python';
+    return 'text';
+}
+function makeFile(lang, code, used, forcedName) {
+    const language = detectLang(lang, code);
+    const ext = EXT[language] || 'txt';
+    let filename = forcedName;
+    if (!filename) {
+        const base = language === 'lua' ? 'script' : 'code';
+        used[base] = (used[base] || 0) + 1;
+        filename = base + (used[base] > 1 ? '-' + used[base] : '') + '.' + ext;
+    } else if (!/\.\w+$/.test(filename)) {
+        filename += '.' + ext;
+    }
+    return { filename, language, code };
+}
+function registerFile(file) {
+    const id = 'f' + (++fileSeq);
+    codeFiles[id] = file;
+    return id;
+}
+function fileCardHtml(id) {
+    const f = codeFiles[id];
+    const lines = f.code.split('\n').length;
+    return `<div class="file-card" data-fid="${id}" role="button" tabindex="0">
+        <div class="fc-icon"><i class="fa-solid fa-file" aria-hidden="true"></i></div>
+        <div class="fc-info">
+            <div class="fc-name">${escapeHtml(f.filename)}</div>
+            <div class="fc-meta">${escapeHtml(f.language)} · ${lines} سطر · اضغط للفتح</div>
+        </div>
+        <div class="fc-actions">
+            <button class="fc-btn" data-act="download" aria-label="تحميل"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+            <button class="fc-btn" data-act="copy" aria-label="نسخ"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></button>
+        </div>
+    </div>`;
+}
+
+const FENCE_RE = /```([\w+#-]*)[^\S\n]*\n?([\s\S]*?)(?:```|$)/g;
+
+function renderRichText(text) {
+    const used = {};
+    const ids = [];
+    let working = String(text || '').replace(FENCE_RE, (m, lang, code) => {
+        code = code.replace(/\n+$/, '');
+        if (!code.trim()) return '';
+        ids.push(registerFile(makeFile(lang, code, used)));
+        return `%%CB${ids.length - 1}%%`;
+    });
+
+    working = escapeHtml(working)
+        .replace(/^#{1,6}\s+(.+)$/gm, '<strong class="h">$1</strong>')
+        .replace(/^[-*]\s+/gm, '• ')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`\n]+?)`/g, '<code class="ic">$1</code>')
+        .replace(/\n/g, '<br>');
+
+    return working.replace(/(?:<br>)*%%CB(\d+)%%(?:<br>)*/g, (m, i) => fileCardHtml(ids[+i]));
+}
+
+function textHasCode(text, code) {
+    const target = (code || '').trim();
+    let found = false;
+    String(text || '').replace(FENCE_RE, (m, lang, c) => { if (c.trim() === target) found = true; return m; });
+    return found;
+}
+
+/* فتح/تحميل/نسخ الملفات */
+let currentFile = null;
+function openCodeFile(f) {
+    if (currentFile !== f) { term.history = []; $('termOut').textContent = ''; term.hinted = false; }
+    currentFile = f;
+    $('cfTitle').textContent = f.filename;
+    renderCode();
+    $('codeModal').classList.add('open');
+    $('codeModal').querySelector('.cf-body').scrollTop = 0;
+}
+function closeCodeFile() { $('codeModal').classList.remove('open'); }
+function downloadFile(filename, code) {
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('جاري تحميل الملف');
+}
+$('cfDownload').onclick = () => currentFile && downloadFile(currentFile.filename, currentFile.code);
+$('cfCopy').onclick = () => {
+    if (!currentFile) return;
+    const btn = $('cfCopy');
+    copyText(currentFile.code).then(() => flashDone(btn, 'تم النسخ', 'نسخ')).catch(() => showToast('تعذّر النسخ'));
+};
+$('cfClose').onclick = closeCodeFile;
+
+/* ================= تيرمنال التعديل السريع =================
+   كل الأوامر بتشتغل على نص الملف جوه المتصفح بس: مفيش اتصال بالسيرفر ولا تنفيذ كود ولا وصول لأي ملفات،
+   فالسكربت مابيخرجش من جهازك. الأوامر محدودة ومكتوبة هنا (replace / insert / delete / rename ...). */
+const term = { open: false, history: [], cmds: [], hinted: false };
+const TERM_MAX_CHARS = 200000;
+
+function renderCode() {
+    const f = currentFile;
+    if (!f) return;
+    if (!term.open) { $('cfCode').textContent = f.code; return; }
+    const ls = f.code.split('\n');
+    const w = String(ls.length).length;
+    $('cfCode').textContent = ls.map((l, i) => String(i + 1).padStart(w, ' ') + '  ' + l).join('\n');
+}
+function termPrint(text, cls) {
+    const out = $('termOut');
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = text;
+    out.appendChild(d);
+    while (out.childElementCount > 200) out.removeChild(out.firstChild);
+    out.scrollTop = out.scrollHeight;
+}
+function termSync() {
+    const f = currentFile;
+    $('cfTitle').textContent = f.filename;
+    if (f.src) { f.src.code = f.code; f.src.filename = f.filename; saveConversations(); }
+    renderCode();
+    document.querySelectorAll('.file-card').forEach(c => {
+        if (codeFiles[c.dataset.fid] !== f) return;
+        c.querySelector('.fc-name').textContent = f.filename;
+        c.querySelector('.fc-meta').textContent = f.language + ' · ' + f.code.split('\n').length + ' سطر · اضغط للفتح';
+    });
+}
+function termApply(newCode, newName) {
+    const f = currentFile;
+    if (newCode.length > TERM_MAX_CHARS) { termPrint('الملف هيبقى كبير قوي، التعديل اترفض', 'err'); return false; }
+    term.history.push({ code: f.code, filename: f.filename });
+    if (term.history.length > 30) term.history.shift();
+    f.code = newCode;
+    if (newName) f.filename = newName;
+    termSync();
+    return true;
+}
+const termDecode = s => s.replace(/\\([nt\\])/g, (m, c) => c === 'n' ? '\n' : c === 't' ? '\t' : '\\');
+function termRange(s, n) {
+    const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(s.trim());
+    if (!m) return null;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    return (a >= 1 && b >= a && b <= n) ? [a, b] : false;
+}
+
+const TERM_HELP = [
+    'lines [a-b]          اعرض أسطر (الافتراضي أول 30)',
+    'find <نص>            دوّر على نص',
+    'replace <قديم> => <جديد>   استبدال كل التطابقات',
+    'insert <رقم|end> <نص>      أضف سطر قبل السطر ده (\\n = سطر جديد)',
+    'delete <رقم|a-b>     امسح سطر أو أسطر',
+    'rename <اسم.lua>     غيّر اسم الملف',
+    'undo                 ارجع خطوة',
+    'copy / download      انسخ أو نزّل الملف',
+    'clear                امسح شاشة التيرمنال'
+].join('\n');
+
+function runTerm(raw) {
+    const line = raw.replace(/\s+$/, '');
+    if (!line.trim()) return;
+    termPrint('> ' + line, 'cmd');
+    const f = currentFile;
+    if (!f) { termPrint('مفيش ملف مفتوح', 'err'); return; }
+    const m = line.trim().match(/^(\S+)(?:\s+([\s\S]*))?$/);
+    const cmd = m[1].toLowerCase(), rest = m[2] || '';
+    const ls = f.code.split('\n'), n = ls.length;
+    const show = (a, b) => termPrint(ls.slice(a - 1, b).map((l, i) => (a + i) + ': ' + l).join('\n'));
+
+    switch (cmd) {
+        case 'help': termPrint(TERM_HELP); break;
+        case 'clear': $('termOut').textContent = ''; break;
+        case 'lines': case 'show': {
+            if (!rest) { show(1, Math.min(30, n)); break; }
+            const r = termRange(rest, n);
+            if (!r) { termPrint('رقم السطر غلط (الملف فيه ' + n + ' سطر)', 'err'); break; }
+            show(r[0], Math.min(r[1], r[0] + 99));
+            break;
+        }
+        case 'find': {
+            if (!rest) { termPrint('الاستخدام: find <نص>', 'err'); break; }
+            const q = rest.toLowerCase(), hits = [];
+            ls.forEach((l, i) => { if (l.toLowerCase().includes(q)) hits.push((i + 1) + ': ' + l.trim().slice(0, 120)); });
+            termPrint(hits.length ? hits.slice(0, 30).join('\n') + (hits.length > 30 ? '\n… و ' + (hits.length - 30) + ' كمان' : '') : 'مفيش نتايج');
+            break;
+        }
+        case 'replace': {
+            const i = rest.indexOf('=>');
+            if (i < 0) { termPrint('الاستخدام: replace <قديم> => <جديد>', 'err'); break; }
+            const oldT = termDecode(rest.slice(0, i).replace(/ $/, '')), newT = termDecode(rest.slice(i + 2).replace(/^ /, ''));
+            if (!oldT) { termPrint('اكتب النص القديم قبل =>', 'err'); break; }
+            const count = f.code.split(oldT).length - 1;
+            if (!count) { termPrint('مفيش تطابق', 'err'); break; }
+            if (termApply(f.code.split(oldT).join(newT))) termPrint('اتبدّل ' + count + ' مكان', 'ok');
+            break;
+        }
+        case 'insert': {
+            const im = /^(\d+|end)\s+([\s\S]+)$/i.exec(rest);
+            if (!im) { termPrint('الاستخدام: insert <رقم|end> <نص>', 'err'); break; }
+            const at = im[1].toLowerCase() === 'end' ? n + 1 : +im[1];
+            if (at < 1 || at > n + 1) { termPrint('رقم السطر غلط (1 إلى ' + (n + 1) + ' أو end)', 'err'); break; }
+            const add = termDecode(im[2]).split('\n');
+            const out = ls.slice();
+            out.splice(at - 1, 0, ...add);
+            if (termApply(out.join('\n'))) termPrint('اتضاف ' + add.length + ' سطر عند ' + at, 'ok');
+            break;
+        }
+        case 'delete': case 'del': {
+            const r = termRange(rest, n);
+            if (!r) { termPrint(r === false ? 'رقم السطر غلط (الملف فيه ' + n + ' سطر)' : 'الاستخدام: delete <رقم> أو delete <a-b>', 'err'); break; }
+            const out = ls.slice();
+            out.splice(r[0] - 1, r[1] - r[0] + 1);
+            if (termApply(out.join('\n'))) termPrint('اتمسح ' + (r[1] - r[0] + 1) + ' سطر', 'ok');
+            break;
+        }
+        case 'rename': {
+            let name = rest.trim();
+            if (!/^[\w.\- ]{1,60}$/.test(name) || /^\.+$/.test(name)) { termPrint('اسم غلط (حروف وأرقام ونقطة وشرطة بس)', 'err'); break; }
+            if (!/\.\w+$/.test(name)) name += '.' + ((f.filename.match(/\.(\w+)$/) || [])[1] || 'txt');
+            if (termApply(f.code, name)) termPrint('الاسم الجديد: ' + name, 'ok');
+            break;
+        }
+        case 'undo': {
+            const h = term.history.pop();
+            if (!h) { termPrint('مفيش حاجة أرجعها', 'err'); break; }
+            f.code = h.code; f.filename = h.filename;
+            termSync();
+            termPrint('اترجّع', 'ok');
+            break;
+        }
+        case 'copy': copyText(f.code).then(() => termPrint('اتنسخ', 'ok')).catch(() => termPrint('تعذّر النسخ', 'err')); break;
+        case 'download': downloadFile(f.filename, f.code); break;
+        default: termPrint('أمر مش معروف. اكتب help', 'err');
+    }
+}
+
+$('cfTerm').onclick = () => {
+    term.open = !term.open;
+    $('cfTerm').classList.toggle('on', term.open);
+    $('codeModal').classList.toggle('term-open', term.open);
+    renderCode();
+    if (term.open) {
+        if (!term.hinted) { termPrint('تيرمنال التعديل السريع: بيشتغل على جهازك بس، والسكربت مابيتبعتش لأي سيرفر.\nاكتب help للأوامر.'); term.hinted = true; }
+        $('termIn').focus();
+    }
+};
+$('termForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('termIn').value;
+    $('termIn').value = '';
+    if (v.trim()) { term.cmds.push(v); if (term.cmds.length > 50) term.cmds.shift(); term.cmdPos = term.cmds.length; }
+    runTerm(v);
+});
+$('termIn').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (!term.cmds.length) return;
+    term.cmdPos = Math.max(0, Math.min(term.cmds.length, (term.cmdPos ?? term.cmds.length) + (e.key === 'ArrowUp' ? -1 : 1)));
+    $('termIn').value = term.cmds[term.cmdPos] || '';
+});
+
+chatInner.addEventListener('click', (e) => {
+    const card = e.target.closest('.file-card');
+    if (!card) return;
+    const f = codeFiles[card.dataset.fid];
+    if (!f) return;
+    const btn = e.target.closest('[data-act]');
+    if (btn && btn.dataset.act === 'download') { downloadFile(f.filename, f.code); return; }
+    if (btn && btn.dataset.act === 'copy') {
+        copyText(f.code).then(() => flashDone(btn, '<i class="fa-solid fa-circle-check" aria-hidden="true"></i>', '<i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>')).catch(() => showToast('تعذّر النسخ'));
+        return;
+    }
+    openCodeFile(f);
+});
+chatInner.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const card = e.target.closest && e.target.closest('.file-card');
+    if (card && e.target === card && codeFiles[card.dataset.fid]) openCodeFile(codeFiles[card.dataset.fid]);
+});
+
+/* ================= رسم المحادثة ================= */
+const SUGGESTIONS = [
+    { icon: '<i class="fa-solid fa-gamepad" aria-hidden="true"></i>', text: 'اصنع لي لعبة تجنب العقبات' },
+    { icon: '<i class="fa-solid fa-laptop" aria-hidden="true"></i>', text: 'اكتب سكربت لوحة تسجيل نقاط بالجافاسكريبت' },
+    { icon: '🌌', text: 'اصنع عالم فضائي تفاعلي' },
+    { icon: '<i class="fa-solid fa-film" aria-hidden="true"></i>', text: 'ابعتلي فيديوهات عن الأكل' },
+    { icon: '<i class="fa-solid fa-palette" aria-hidden="true"></i>', text: 'غيّر خلفية الصفحة لأزرق داكن' },
+    { icon: '<i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>', text: 'اكتب سكربت روبلوكس بسيط' }
+];
+
+function renderWelcome() {
+    const w = document.createElement('div');
+    w.className = 'welcome';
+    w.innerHTML = `
+        <div class="w-icon"><i class="fa-solid fa-robot" aria-hidden="true"></i></div>
+        <h2>أهلاً، أنا Nova</h2>
+        <div class="suggestions"></div>`;
+    const box = w.querySelector('.suggestions');
+    SUGGESTIONS.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'sug';
+        b.innerHTML = `<b>${s.icon}</b>${escapeHtml(s.text)}`;
+        b.onclick = () => quickSend(s.text);
+        box.appendChild(b);
+    });
+    chatInner.appendChild(w);
+}
+
+function renderChat() {
+    chatInner.innerHTML = '';
+    for (const k in codeFiles) delete codeFiles[k];
+    const conv = getActiveConversation();
+    if (!conv || conv.messages.length === 0) { renderWelcome(); return; }
+    conv.messages.forEach(m => {
+        const row = appendMessage(m.text, m.sender, m.codeFile);
+        if (m.videos && m.videos.length) renderVideoCards(row, m.videos);
+    });
+    scrollToBottom();
+}
+
+function removeWelcome() { const w = chatInner.querySelector('.welcome'); if (w) w.remove(); }
+
+function appendMessage(text, sender, fileData) {
+    removeWelcome();
+    text = text == null ? '' : String(text);
+    const row = document.createElement('div');
+    row.className = 'msg ' + sender;
+
+    if (sender === 'user') {
+        const bubble = document.createElement('div');
+        bubble.className = 'user-bubble';
+        bubble.textContent = text;
+        row.appendChild(bubble);
+        const long = text.length > 700 || text.split('\n').length > 12;
+        if (long) {
+            bubble.classList.add('clamp');
+            const btn = document.createElement('button');
+            btn.className = 'expand-btn';
+            btn.textContent = 'عرض الكل ▾';
+            btn.onclick = () => {
+                const c = bubble.classList.toggle('clamp');
+                btn.textContent = c ? 'عرض الكل ▾' : 'تصغير ▴';
+            };
+            row.appendChild(btn);
+        }
+    } else {
+        const head = document.createElement('div');
+        head.className = 'msg-head';
+        head.innerHTML = '<div class="avatar"><i class="fa-solid fa-robot" aria-hidden="true"></i></div><span>Nova</span>';
+
+        const body = document.createElement('div');
+        body.className = 'msg-body';
+        const t = document.createElement('div');
+        t.className = 'nova-text';
+        let html = renderRichText(text);
+        if (fileData && fileData.code && !textHasCode(text, fileData.code)) {
+            const f = makeFile(fileData.language, fileData.code, {}, fileData.filename);
+            f.src = fileData;  // ربط بالرسالة المحفوظة: تعديلات التيرمنال بتتحفظ وتوصل لـ Nova في الطلب الجاي
+            html += fileCardHtml(registerFile(f));
+        }
+        t.innerHTML = html;
+        body.appendChild(t);
+
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'act-btn';
+        copyBtn.innerHTML = '<i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ';
+        copyBtn.onclick = () => copyText(text).then(() => flashDone(copyBtn, 'تم النسخ', 'نسخ')).catch(() => showToast('تعذّر النسخ'));
+        actions.appendChild(copyBtn);
+
+        row.appendChild(head);
+        row.appendChild(body);
+        if (text.trim()) row.appendChild(actions);
+    }
+    chatInner.appendChild(row);
+    return row;
+}
+
+function showTyping() {
+    removeWelcome();
+    const row = document.createElement('div');
+    row.className = 'msg nova';
+    row.id = 'typingRow';
+    row.innerHTML = '<div class="msg-head"><div class="avatar"><i class="fa-solid fa-robot" aria-hidden="true"></i></div><span>Nova</span></div><div class="typing"><span></span><span></span><span></span></div>';
+    chatInner.appendChild(row);
+    scrollToBottom();
+}
+function removeTyping() { const t = $('typingRow'); if (t) t.remove(); }
+
+/* ================= أوامر الصفحة ================= */
+function executeDomCommand(cmd) {
+    try {
+        if (cmd.startsWith('bg:')) { document.body.style.background = cmd.slice(3).trim(); showToast('تم تغيير الخلفية'); showModBadge(); return; }
+        if (cmd.startsWith('add:')) {
+            const div = document.createElement('div');
+            div.textContent = cmd.slice(4).trim();
+            div.style.cssText = 'position:fixed;top:70px;right:16px;z-index:300;';
+            document.body.appendChild(div);
+            showToast('تم إضافة العنصر'); showModBadge(); return;
+        }
+        if (cmd.startsWith('text:')) {
+            const parts = cmd.slice(5).split(':');
+            const el = document.querySelector(parts[0]);
+            if (el) { el.innerText = parts.slice(1).join(':'); showToast('تم تغيير النص'); showModBadge(); }
+            return;
+        }
+        if (cmd.startsWith('hide:')) {
+            const el = document.querySelector(cmd.slice(5));
+            if (el) { el.style.display = 'none'; showToast('تم إخفاء العنصر'); showModBadge(); }
+            return;
+        }
+        if (cmd.startsWith('toast:')) { showToast(cmd.slice(6)); return; }
+    } catch (e) { console.error('DOM command error:', e); }
+}
+
+function openWorld(w) {
+    $('worldTitle').textContent = w.title || 'عالم Nova';
+    $('worldFrame').srcdoc = w.html || '<p>فارغ</p>';
+    $('worldModal').classList.add('open');
+}
+function closeWorld() {
+    $('worldModal').classList.remove('open');
+    $('worldFrame').srcdoc = '';
+}
+$('worldClose').onclick = closeWorld;
+
+/* ================= الفيديوهات ================= */
+async function fetchAndRenderVideos(row, query, msgObj) {
+    const body = row.querySelector('.msg-body');
+    if (!body) return;
+    const loading = document.createElement('div');
+    loading.className = 'video-loading';
+    loading.innerHTML = '<div class="typing"><span></span><span></span><span></span></div> جاري البحث عن فيديوهات...';
+    body.appendChild(loading);
+    scrollToBottom();
+    try {
+        const res = await api('/search-videos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query, max_results: 6 })
+        });
+        const data = await res.json();
+        loading.remove();
+        if (!res.ok || !data.videos || !data.videos.length) {
+            const err = document.createElement('div');
+            err.className = 'video-loading';
+            err.textContent = 'مقدرتش ألاقي فيديوهات دلوقتي';
+            body.appendChild(err);
+            return;
+        }
+        renderVideoCards(row, data.videos);
+        if (msgObj) { msgObj.videos = data.videos; saveConversations(); }
+    } catch {
+        loading.remove();
+        const err = document.createElement('div');
+        err.className = 'video-loading';
+        err.textContent = 'في مشكلة في الاتصال بخدمة الفيديو';
+        body.appendChild(err);
+    }
+}
+
+function renderVideoCards(row, videos) {
+    const body = row.querySelector('.msg-body');
+    if (!body || body.querySelector('.video-cards')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'video-cards';
+    videos.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'video-card';
+        card.innerHTML = `
+            <div class="vc-thumb-wrap">
+                <img class="vc-thumb" src="${escapeHtml(v.thumbnail)}" alt="" loading="lazy">
+                <div class="vc-play">▶️</div>
+            </div>
+            <div class="vc-info">
+                <div class="vc-title">${escapeHtml(v.title)}</div>
+                <div class="vc-channel"><i class="fa-solid fa-tv" aria-hidden="true"></i> ${escapeHtml(v.channel || '')}</div>
+            </div>`;
+        card.onclick = () => playVideoInline(card, v);
+        wrap.appendChild(card);
+    });
+    body.appendChild(wrap);
+    scrollToBottom();
+}
+
+function playVideoInline(cardEl, video) {
+    const wrap = cardEl.closest('.video-cards');
+    wrap.querySelectorAll('.video-player').forEach(el => el.remove());
+    const player = document.createElement('div');
+    player.className = 'video-player';
+    player.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    cardEl.insertAdjacentElement('afterend', player);
+    scrollToBottom();
+}
+
+/* ================= الإرسال ================= */
+let busy = false;
+let abortCtrl = null;
+let pendingImage = null; // { mime, data (base64), thumb (dataURL) }
+
+/* ================= Nova Agent (كتابة سكربتات روبلوكس بعد بحث) ================= */
+const AGENT_AR_RE = /(سكري?بت|هاك|دلتا|روبلوكس|اوتو\s*فارم|أوتو\s*فارم)/;
+const AGENT_EN_RE = /\b(script|lua|luau|hack|exploit|executor|delta|roblox|esp|aimbot|autofarm|auto\s*farm)\b/i;
+const AGENT_NOT_RE = /(جافا\s*سكري?بت|javascript|\bjs\b|html|css|python|بايثون|react|node)/i;
+function isScriptRequest(m) {
+    if (AGENT_NOT_RE.test(m)) return false;
+    return AGENT_AR_RE.test(m) || AGENT_EN_RE.test(m);
+}
+function setAgentSteps(steps) {
+    const row = $('typingRow');
+    if (!row) return;
+    let box = row.querySelector('.agent-steps');
+    if (!box) { box = document.createElement('div'); box.className = 'agent-steps'; row.appendChild(box); }
+    box.innerHTML = (steps || []).slice(-6).map(s => '<div>' + escapeHtml(s) + '</div>').join('');
+    scrollToBottom();
+}
+
+/* ===== ذاكرة مشتركة بين الـ agent و /chat (بتتبعت مع كل طلب) ===== */
+function codeOf(m) {
+    if (!m.codeFile || !m.codeFile.code) return '';
+    const probe = m.codeFile.code.trim().slice(0, 40);
+    return (m.text || '').includes(probe) ? '' : m.codeFile.code;
+}
+function buildHistory(conv, limit) {
+    limit = limit || 10;
+    return conv.messages.slice(-limit).map(m => {
+        let content = m.text || '';
+        const code = codeOf(m);
+        if (code) content += '\n```' + (m.codeFile.language || '') + '\n' + code.slice(0, 6000) + '\n```';
+        return { role: m.sender === 'user' ? 'user' : 'assistant', content };
+    });
+}
+function buildContext(conv, limit) {
+    limit = limit || 8;
+    const items = conv.messages.slice(-limit).map(m => {
+        let t = (m.text || '').slice(0, 1500);
+        const code = codeOf(m);
+        if (code) t += '\n[كود أرسلته Nova]:\n' + code.slice(0, 5000);
+        return (m.sender === 'user' ? 'المستخدم: ' : 'Nova: ') + t;
+    });
+    return items.length
+        ? '[سياق المحادثة السابقة]\n' + items.join('\n---\n') + '\n[نهاية السياق]\n\nطلب المستخدم الحالي: '
+        : '';
+}
+
+// آخر سكربت Nova كتبته في المحادثة دي (عشان التعديل يبقى على نفس السكربت مش من الصفر)
+function lastScriptOf(conv) {
+    for (let i = conv.messages.length - 1; i >= 0; i--) {
+        const m = conv.messages[i];
+        if (m.codeFile && m.codeFile.code) return m.codeFile.code;
+    }
+    return '';
+}
+
+async function runAgent(msg, signal, conv, history) {
+    const lastCode = lastScriptOf(conv);
+    const res = await api('/nova-agent/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            message: msg, user_id: sessionKeyFor(conv.id), history,
+            project_id: conv.projectId || undefined,
+            current_code: lastCode || undefined
+        }),
+        signal
+    });
+    if (res.status === 401 || res.status === 403) { const e = new Error('AUTH'); e.auth = true; throw e; }
+    const start = await res.json().catch(() => ({}));
+    if (res.status === 402) { const e = new Error('POINTS'); e.points = start; throw e; }
+    if (start.error === 'points_unavailable') throw new Error('نظام النقاط مش متاح دلوقتي، جرب بعد شوية');
+    if (res.status === 429) return { type: 'text', reply: start.message || 'Nova مشغول دلوقتي، جرب بعد شوية' };
+    if (!res.ok || !start.job_id) throw new Error(start.error || ('HTTP ' + res.status));
+
+    const t0 = Date.now();
+    let polls = 0;
+    while (true) {
+        await new Promise(r => setTimeout(r, Math.min(1500 + (polls++) * 250, 4000)));
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        if (Date.now() - t0 > 240000) throw new Error('الطلب أخد وقت طويل');
+        const sres = await api('/nova-agent/status/' + encodeURIComponent(start.job_id), { signal });
+        if (!sres.ok) throw new Error('HTTP ' + sres.status);
+        const st = await sres.json();
+        setAgentSteps(st.steps);
+        if (st.status === 'done' && st.result) {
+            const r = st.result;
+            if (r.project_id) { conv.projectId = r.project_id; saveConversations(); }
+            if (r.sources && r.sources.length) r.reply = (r.reply || '') + '\n\nمصادر: ' + r.sources.join(' • ');
+            return r;
+        }
+        if (st.status === 'error') {
+            return { type: 'text', reply: st.error === 'rate_limited'
+                ? 'الخادم مزدحم دلوقتي، استنى شوية وجرب تاني' : 'حصل خطأ وأنا بكتب السكربت، جرب تاني' };
+        }
+    }
+}
+
+function updateSendBtn() {
+    sendBtn.classList.toggle('stop', busy);
+    sendBtn.classList.toggle('empty', !busy && !userInput.value.trim() && !pendingImage);
+    sendBtn.textContent = busy ? '⏹' : '➤';
+    sendBtn.setAttribute('aria-label', busy ? 'إيقاف' : 'إرسال');
+}
+
+/* ================= إرفاق صورة ================= */
+const MAX_IMG_DIM = 1024;      // أقصى بُعد بالبكسل بعد التصغير
+const MAX_IMG_B64 = 1400000;   // حوالي 1MB base64 بعد الضغط
+function setPendingImage(img) {
+    pendingImage = img;
+    $('imgPreview').classList.toggle('show', !!img);
+    if (img) $('imgThumb').src = img.thumb; else $('imgThumb').removeAttribute('src');
+    $('attachBtn').classList.toggle('has', !!img);
+    updateSendBtn();
+}
+function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+        im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+        im.src = url;
+    });
+}
+async function compressImage(file) {
+    const im = await loadImageFromFile(file);
+    const scale = Math.min(1, MAX_IMG_DIM / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.max(1, Math.round(im.naturalWidth * scale));
+    const h = Math.max(1, Math.round(im.naturalHeight * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(im, 0, 0, w, h);
+    for (const q of [0.82, 0.7, 0.55, 0.4]) {
+        const url = c.toDataURL('image/jpeg', q);
+        const b64 = url.split(',')[1] || '';
+        if (b64 && b64.length <= MAX_IMG_B64) return { mime: 'image/jpeg', data: b64, thumb: url };
+    }
+    throw new Error('big');
+}
+$('attachBtn').onclick = () => { if (!busy) $('imgInput').click(); };
+$('imgRemove').onclick = () => setPendingImage(null);
+$('imgInput').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { showToast('اختار صورة بس'); return; }
+    if (f.size > 20 * 1024 * 1024) { showToast('الصورة كبيرة قوي (أقصى 20 ميجا)'); return; }
+    try { setPendingImage(await compressImage(f)); }
+    catch { showToast('معرفتش أقرا الصورة دي، جرب صورة تانية'); }
+});
+
+async function sendMessage() {
+    if (busy) { if (abortCtrl) abortCtrl.abort(); return; }
+    const msg = userInput.value.trim();
+    const img = pendingImage;
+    if (!msg && !img) return;
+
+    // 💰 لو الرصيد المعروف أقل من تكلفة الطلب نتأكد من السيرفر الأول، ولو فعلًا خلص نوديه لصفحة الاستبدال
+    const needed = (isScriptRequest(msg) && !img) ? pointsInfo.agentCost : pointsInfo.cost;
+    if (pointsInfo.enabled && pointsInfo.balance != null && pointsInfo.balance < needed) {
+        await refreshPoints();
+        if (pointsInfo.enabled && pointsInfo.balance != null && pointsInfo.balance < needed) {
+            showOutOfPoints(pointsInfo.balance, needed);
+            return;
+        }
+    }
+
+    let conv = getActiveConversation();
+    if (!conv) { conv = createConversation(); activeConvId = conv.id; localStorage.setItem(ACTIVE_KEY, conv.id); }
+    const titleSrc = msg || 'صورة';
+    if (conv.messages.length === 0) conv.title = titleSrc.length > 32 ? titleSrc.slice(0, 32).replace(/\s+$/, '') + '…' : titleSrc;
+
+    // خد التاريخ قبل ما نضيف رسالة المستخدم الحالية
+    const history = buildHistory(conv);
+    const ctx = buildContext(conv);
+
+    conv.messages.push({ text: img ? (msg ? msg + ' [صورة]' : 'صورة') : msg, sender: 'user' });
+    saveConversations();
+    renderSidebar();
+
+    const userRow = appendMessage(msg || 'صورة', 'user');
+    if (img) {
+        const thumbEl = document.createElement('img');
+        thumbEl.className = 'user-img';
+        thumbEl.src = img.thumb;
+        thumbEl.alt = 'صورة مرفقة';
+        userRow.insertBefore(thumbEl, userRow.firstChild);
+    }
+    setPendingImage(null);
+    userInput.value = '';
+    autoResize();
+    busy = true;
+    abortCtrl = new AbortController();
+    updateSendBtn();
+    showTyping();
+    scrollToBottom();
+
+    const pageCtx = 'الصفحة: nova.html | عنوان الصفحة: ' + document.title;
+
+    let usedAgent = false;
+    try {
+        let data;
+        if (isScriptRequest(msg) && !img) {
+            usedAgent = true;
+            conv.agentUsed = true;
+            saveConversations();
+            // الباك إند بيقطع الرسالة عند 1500 حرف، فالسياق الطويل كان بياكل طلب المستخدم نفسه؛ بنبعت الطلب بس
+            data = await runAgent(msg, abortCtrl.signal, conv, history);
+        } else {
+            const res = await api('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: conv.agentUsed ? ctx + msg : msg,
+                    user_id: sessionKeyFor(conv.id),
+                    page_context: pageCtx,
+                    history,
+                    image: img ? { mime: img.mime, data: img.data } : undefined
+                }),
+                signal: abortCtrl.signal
+            });
+            if (res.status === 401 || res.status === 403) {
+                const e = new Error('AUTH'); e.auth = true; throw e;
+            }
+            if (res.status === 402) {
+                const j = await res.json().catch(() => ({}));
+                const e = new Error('POINTS'); e.points = j; throw e;
+            }
+            if (!res.ok) {
+                const j = await res.json().catch(() => ({}));
+                if (j.error === 'points_unavailable') throw new Error('نظام النقاط مش متاح دلوقتي، جرب بعد شوية');
+                if (res.status === 413 || j.error === 'image_too_large') throw new Error('الصورة كبيرة قوي، جرب صورة أصغر');
+                if (j.error === 'bad_image') throw new Error('الصورة مش مقبولة، جرب صورة JPG أو PNG تانية');
+                throw new Error('HTTP ' + res.status);
+            }
+            data = await res.json();
+            if (data.points_balance != null) { pointsInfo.enabled = true; pointsInfo.balance = data.points_balance; renderPoints(); }
+        }
+        removeTyping();
+
+        const fileData = (data.type === 'code_file' && data.code)
+            ? { filename: data.filename, language: data.language, code: data.code } : null;
+
+        let novaRow = null, novaMsg = null;
+        if (data.reply || fileData || data.type === 'world' || data.type === 'video') {
+            novaRow = appendMessage(data.reply || '', 'nova', fileData);
+            novaMsg = { text: data.reply || '', sender: 'nova' };
+            if (fileData) novaMsg.codeFile = fileData;
+            conv.messages.push(novaMsg);
+            saveConversations();
+            scrollToBottom();
+        }
+
+        if (data.type === 'dom' && data.dom_command) executeDomCommand(data.dom_command);
+
+        if (data.type === 'world' && data.world && novaRow) {
+            const btn = document.createElement('button');
+            btn.className = 'world-btn';
+            btn.textContent = 'افتح ' + (data.world.title || 'العالم');
+            btn.onclick = () => openWorld(data.world);
+            novaRow.querySelector('.msg-body').appendChild(btn);
+        }
+
+        if (data.type === 'video' && novaRow) {
+            if (data.videos && data.videos.length) {
+                renderVideoCards(novaRow, data.videos);
+                novaMsg.videos = data.videos;
+                saveConversations();
+            } else if (data.video_query) {
+                fetchAndRenderVideos(novaRow, data.video_query, novaMsg);
+            }
+        }
+    } catch (e) {
+        removeTyping();
+        if (e.name === 'AbortError') {
+            appendMessage('⏹ تم إيقاف الطلب.', 'nova');
+        } else if (e.points) {
+            if (e.points.balance != null) { pointsInfo.enabled = true; pointsInfo.balance = e.points.balance; renderPoints(); }
+            showOutOfPoints(e.points.balance, e.points.required || pointsInfo.cost);
+        } else if (e.auth) {
+            const row = appendMessage('لازم تسجّل دخول الأول عشان تستخدم Nova. [سجّل دخول](login.html)', 'nova');
+            const t = row.querySelector('.nova-text');
+            t.innerHTML = 'لازم تسجّل دخول الأول عشان تستخدم Nova. <a href="login.html" style="color:var(--primary);font-weight:800;">سجّل دخول</a>';
+        } else {
+            appendMessage('عذراً، حدث خطأ 😢 — ' + e.message, 'nova');
+        }
+        scrollToBottom();
+    } finally {
+        busy = false;
+        abortCtrl = null;
+        updateSendBtn();
+        if (usedAgent) refreshPoints();
+    }
+}
+
+function quickSend(text) {
+    if (busy) return;
+    userInput.value = text;
+    sendMessage();
+}
+
+async function clearMemory() {
+    const conv = getActiveConversation();
+    if (!conv) return;
+    if (!confirm('مسح ذاكرة المحادثة الحالية؟')) return;
+    try { await api('/clear/' + encodeURIComponent(sessionKeyFor(conv.id)), { method: 'DELETE' }); } catch {}
+    conv.messages = [];
+    conv.agentUsed = false;
+    conv.title = 'محادثة جديدة';
+    saveConversations();
+    renderSidebar();
+    renderChat();
+    $('modBadge').classList.remove('show');
+    toggleSidebar(false);
+    showToast('تم مسح الذاكرة');
+}
+
+/* ================= صندوق الكتابة ================= */
+function autoResize() {
+    userInput.style.height = 'auto';
+    userInput.style.height = Math.min(userInput.scrollHeight, 160) + 'px';
+    updateSendBtn();
+}
+userInput.addEventListener('input', autoResize);
+userInput.addEventListener('paste', () => setTimeout(autoResize, 0));
+userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMessage(); }
+});
+sendBtn.addEventListener('click', sendMessage);
+
+/* ================= الأزرار والقائمة ================= */
+$('menuBtn').onclick = () => toggleSidebar();
+$('closeSidebarBtn').onclick = () => toggleSidebar(false);
+backdrop.onclick = () => toggleSidebar(false);
+$('newBtn').onclick = newConversation;
+$('newChatBtn').onclick = newConversation;
+$('clearBtn').onclick = clearMemory;
+$('homeBtn').onclick = () => { location.href = 'index.html'; };
+$('sbHomeBtn').onclick = () => { location.href = 'index.html'; };
+
+/* ================= الكيبورد (يضبط الارتفاع على الموبايل) ================= */
+(function () {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    function fit() {
+        appEl.style.height = vv.height + 'px';
+        appEl.style.top = vv.offsetTop + 'px';
+        if (document.activeElement === userInput) scrollToBottom();
+    }
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+})();
+
+/* ================= الإدخال الصوتي ================= */
+(function () {
+    const micBtn = $('micBtn');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { micBtn.style.display = 'none'; return; }
+
+    const rec = new SR();
+    rec.lang = 'ar-EG';
+    rec.continuous = false;
+    rec.interimResults = true;
+    let listening = false;
+
+    micBtn.addEventListener('click', () => {
+        if (listening) { rec.stop(); return; }
+        try { rec.start(); } catch (e) { console.error(e); }
+    });
+    rec.addEventListener('start', () => { listening = true; micBtn.classList.add('listening'); micBtn.textContent = '⏺️'; });
+    rec.addEventListener('end', () => { listening = false; micBtn.classList.remove('listening'); micBtn.textContent = ''; });
+    rec.addEventListener('result', (ev) => {
+        let transcript = '';
+        for (let i = 0; i < ev.results.length; i++) transcript += ev.results[i][0].transcript;
+        userInput.value = transcript;
+        autoResize();
+    });
+    rec.addEventListener('error', (ev) => {
+        listening = false; micBtn.classList.remove('listening'); micBtn.textContent = '';
+        if (ev.error === 'not-allowed') showToast('لازم تسمح بالوصول للمايك');
+    });
+})();
+
+/* ================= تشغيل ================= */
+(function init() {
+    if (conversations.length === 0) {
+        const conv = createConversation();
+        activeConvId = conv.id;
+        localStorage.setItem(ACTIVE_KEY, conv.id);
+    } else if (!activeConvId || !conversations.find(c => c.id === activeConvId)) {
+        activeConvId = conversations[0].id;
+        localStorage.setItem(ACTIVE_KEY, activeConvId);
+    }
+    renderSidebar();
+    renderChat();
+    updateSendBtn();
+})();
+
+refreshPoints();
+
+(async () => {
+    const s = $('novaStatus');
+    try {
+        const res = await api('/status');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        s.textContent = 'متصل — ' + ((data.model && String(data.model).split('/').pop()) || 'Gemini');
+    } catch {
+        s.textContent = 'تحقق من الاتصال';
+        s.classList.add('err');
+    }
+})();
+</script>
+</body>
+</html>

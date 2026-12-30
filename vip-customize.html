@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>CCRAFT SPACE | تخصيص VIP</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+html,body{overflow-x:hidden;max-width:100%;}
+.vc-page{max-width:760px;margin:0 auto;padding:0 16px 120px;}
+.vc-title{text-align:center;padding:26px 0 14px;}
+.vc-title h1{font-size:clamp(1.5rem,5vw,2rem);font-weight:900;margin:0 0 6px;background:linear-gradient(90deg,#fde68a,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:vcShine 3s linear infinite;}
+@keyframes vcShine{to{background-position:200% center;}}
+.vc-title p{color:var(--text-muted);font-size:.85rem;margin:0;}
+
+/* ---------- المعاينة ---------- */
+.pv-cover{position:relative;isolation:isolate;height:110px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(120deg,#151022,#1a1430 45%,#150f24);border:1px solid var(--border-color);border-bottom:none;}
+.pv-card{position:relative;background:var(--bg-card);border:1px solid rgba(251,191,36,.55);border-top:none;border-radius:0 0 20px 20px;padding:0 22px 18px;}
+.pv-row{display:flex;align-items:flex-end;gap:14px;transform:translateY(-34px);margin-bottom:-18px;}
+.pv-avatar-wrap{position:relative;width:84px;height:84px;flex-shrink:0;}
+.pv-avatar{width:84px;height:84px;border-radius:50%;overflow:hidden;border:4px solid var(--bg-card);background:linear-gradient(135deg,#8b5cf6,#9333ea);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.8rem;}
+.pv-avatar img{width:100%;height:100%;object-fit:cover;}
+.pv-name{font-size:1.35rem;font-weight:900;margin:10px 0 0;overflow-wrap:anywhere;}
+.pv-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:50px;font-size:.7rem;font-weight:900;color:#3b2a00;background:linear-gradient(135deg,#fde68a,#f59e0b);margin-inline-start:8px;vertical-align:middle;}
+
+/* ---------- تابات ---------- */
+.vc-tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 12px;padding-bottom:4px;scrollbar-width:none;}
+.vc-tabs::-webkit-scrollbar{display:none;}
+.vc-tab{flex:0 0 auto;padding:10px 16px;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid var(--border-color);color:var(--text-muted);font-family:'Tajawal',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:6px;}
+.vc-tab.on{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2a00;border-color:transparent;}
+.vc-tab:hover{transform:none;filter:none;}
+
+.vc-panel{display:none;background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:18px;}
+.vc-panel.on{display:block;}
+.vc-h{font-weight:900;font-size:.92rem;margin:16px 0 8px;display:flex;align-items:center;gap:7px;}
+.vc-h:first-child{margin-top:0;}
+.vc-h i{color:#fbbf24;}
+.vc-note{color:var(--text-muted);font-size:.76rem;line-height:1.7;margin-top:6px;}
+
+.vc-opts{display:flex;flex-wrap:wrap;gap:8px;}
+.vc-opt{padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border-color);color:var(--text-main);font-family:'Tajawal',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;margin:0;}
+.vc-opt.on{border-color:#fbbf24;background:rgba(251,191,36,.12);color:#fbbf24;}
+.vc-opt:hover{transform:none;filter:none;}
+
+.vc-colors{display:flex;flex-direction:column;gap:10px;}
+.ci{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border-color);}
+.ci input[type=color]{width:42px;height:42px;padding:0;border:0;background:none;border-radius:10px;cursor:pointer;flex-shrink:0;}
+.ci input[type=number]{width:58px;padding:8px 6px;text-align:center;direction:ltr;margin:0;}
+.ci input[type=text]{width:92px;padding:8px;direction:ltr;text-align:center;margin:0;font-family:monospace;}
+.ci .lbl{font-size:.7rem;color:var(--text-muted);font-weight:800;}
+.ci .rm{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--border-color);background:rgba(248,113,113,.08);color:var(--danger);cursor:pointer;padding:0;margin-top:0;margin-bottom:0;}
+.vc-add{margin:0;align-self:flex-start;padding:8px 14px;border-radius:50px;border:1px dashed var(--border-color);background:none;color:var(--text-muted);font-family:'Tajawal',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;}
+.vc-add:hover{transform:none;filter:none;color:#fbbf24;border-color:#fbbf24;}
+
+.vc-presets{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:4px;}
+.vc-presets-t{font-size:.74rem;color:var(--text-muted);font-weight:800;width:100%;}
+.vc-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;margin:0;cursor:pointer;flex:0 0 auto;}
+.vc-sw.wide{width:54px;border-radius:10px;}
+.vc-sw:hover{transform:scale(1.08);filter:none;border-color:#fbbf24;}
+.vc-sub{font-size:.76rem;font-weight:800;color:var(--text-muted);margin:12px 0 6px;}
+.vc-text{width:100%;padding:11px 13px;border-radius:12px;margin:0;font-family:'Tajawal',sans-serif;}
+.vc-range{display:flex;align-items:center;gap:12px;margin:6px 0;}
+.vc-range label{width:84px;font-size:.8rem;font-weight:800;color:var(--text-muted);flex-shrink:0;}
+.vc-range input[type=range]{flex:1;margin:0;padding:0;}
+.vc-range output{width:34px;text-align:center;font-weight:900;font-size:.8rem;font-variant-numeric:tabular-nums;}
+
+.vc-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.vc-upload input[type=file]{display:none;}
+.vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:0;border-radius:12px;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:900;font-size:.88rem;margin:0;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2a00;}
+.vc-btn.ghost{background:rgba(255,255,255,.06);color:var(--text-main);border:1px solid var(--border-color);}
+.vc-btn:disabled{opacity:.5;cursor:not-allowed;}
+.vc-btn:hover:not(:disabled){transform:none;filter:brightness(1.08);}
+.vc-input{width:100%;padding:11px 13px;border-radius:12px;margin:0;font-family:'Tajawal',sans-serif;}
+
+/* ---------- المعرض ---------- */
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.gl-item{background:rgba(255,255,255,.03);border:1px solid var(--border-color);border-radius:16px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.pv-cover.has-vip-banner::after{display:none;}
+.gl-av{position:relative;width:64px;height:64px;margin:10px 0 4px;}
+.gl-av>span{display:flex;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#9333ea);color:#fff;font-weight:900;align-items:center;justify-content:center;font-size:1.3rem;overflow:hidden;}
+.gl-name{font-weight:900;font-size:.86rem;overflow-wrap:anywhere;}
+.gl-meta{font-size:.7rem;color:var(--text-muted);}
+.gl-item .vc-btn{padding:8px 14px;font-size:.78rem;width:100%;}
+.gl-empty{grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;font-size:.85rem;}
+
+/* ---------- شريط الحفظ ---------- */
+.vc-save{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg-main,#0a0a14) 70%,transparent);}
+.vc-save-inner{max-width:760px;margin:0 auto;display:flex;gap:10px;}
+.vc-save .vc-btn{flex:1;padding:14px;font-size:1rem;}
+
+.vc-toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 20px;border-radius:14px;font-weight:800;font-size:.86rem;z-index:99;background:var(--bg-card);border:1px solid var(--border-color);transition:all .3s;max-width:92vw;text-align:center;}
+.vc-toast.show{opacity:1;transform:translate(-50%,0);}
+.vc-toast.ok{border-color:#fbbf24;color:#fbbf24;}
+.vc-toast.err{border-color:var(--danger);color:var(--danger);}
+.vc-msg{text-align:center;padding:40px 16px;color:var(--text-muted);}
+.vc-msg a{color:#fbbf24;font-weight:900;}
+@media (prefers-reduced-motion:reduce){.vc-title h1{animation:none;}}
+</style>
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+<header>
+    <button onclick="location.href='profile.html'"><i class="fa-solid fa-user"></i> بروفايلي</button>
+    <button class="nav-button" onclick="location.href='vip.html'"><i class="fa-solid fa-crown"></i> VIP</button>
+</header>
+
+<main class="vc-page" id="app">
+    <div class="vc-msg"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ التحميل...</div>
+</main>
+<div class="vc-toast" id="toast"></div>
+
+<script type="module">
+import { supabase } from './supabase-config.js';
+import { cleanRing, cleanName, cleanBanner, cleanCard, renderRing, applyPhoto, applyNameStyle, applyBanner, applyCardTheme, cleanText, MAX_GRADIENT } from './vip-style.js';
+
+// ألوان جاهزة (تدرجات) وألوان سريعة — بتتحط في أي قائمة ألوان بضغطة
+const PRESETS = [
+    ['غروب', ['#f97316', '#ec4899', '#8b5cf6']], ['محيط', ['#06b6d4', '#3b82f6', '#6366f1']],
+    ['نيون', ['#22d3ee', '#a855f7', '#f472b6']], ['ذهب', ['#fde68a', '#f59e0b', '#b45309']],
+    ['غابة', ['#34d399', '#10b981', '#14532d']], ['نار', ['#fde047', '#f97316', '#dc2626']],
+    ['جليد', ['#e0f2fe', '#7dd3fc', '#818cf8']], ['وردي', ['#fbcfe8', '#f472b6', '#be185d']],
+    ['شفق', ['#22d3ee', '#34d399', '#a3e635', '#facc15', '#f97316', '#ec4899']], ['ليلي', ['#0f172a', '#312e81', '#7c3aed']],
+    ['كراميل', ['#fef3c7', '#d97706', '#78350f']], ['توت', ['#c084fc', '#9333ea', '#4c1d95']],
+    ['حلوى', ['#a7f3d0', '#fbcfe8', '#fde68a', '#bae6fd']], ['دم', ['#fca5a5', '#dc2626', '#450a0a']],
+];
+const QUICK = ['#ffffff', '#fde68a', '#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#111827'];
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+const ERR = {
+    not_logged_in: 'لازم تسجل دخول.', not_vip: 'الميزة دي للـ VIP بس.', banned_or_missing: 'حسابك مش متاح.',
+    invalid: 'فيه قيمة مش صالحة في التصميم.', slow_down: 'براحة شوية، جرب تاني بعد ثانيتين.',
+    bad_name: 'اسم التصميم لازم يكون من 2 لـ 30 حرف وبدون رموز HTML.', too_many: 'وصلت الحد الأقصى: 10 تصميمات منشورة.',
+    daily_limit: 'تقدر تنشر 3 تصميمات في اليوم بس.', not_found: 'التصميم ده مش موجود.',
+};
+const toast = (msg, kind) => { const t = $('toast'); t.textContent = msg; t.className = 'vc-toast show ' + (kind || ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); };
+
+// ---------- ألوان ----------
+const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => Math.min(255, Math.max(0, v | 0)).toString(16).padStart(2, '0')).join('');
+const isHex = v => /^#[0-9a-f]{6}$/i.test(v);
+
+function colorInput(value, onChange, onRemove) {
+    const w = el('div', 'ci');
+    const pick = el('input'); pick.type = 'color'; pick.value = value;
+    const hex = el('input'); hex.type = 'text'; hex.maxLength = 7; hex.value = value; hex.setAttribute('aria-label', 'HEX');
+    const rgbIn = ['R', 'G', 'B'].map(l => { const i = el('input'); i.type = 'number'; i.min = 0; i.max = 255; i.inputMode = 'numeric'; i.setAttribute('aria-label', l); return i; });
+    const sync = (v, src) => {
+        v = v.toLowerCase();
+        if (src !== 'pick') pick.value = v;
+        if (src !== 'hex') hex.value = v;
+        if (src !== 'rgb') hexToRgb(v).forEach((n, i) => { rgbIn[i].value = n; });
+        onChange(v);
+    };
+    pick.addEventListener('input', () => sync(pick.value, 'pick'));
+    hex.addEventListener('input', () => { let v = hex.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (isHex(v)) sync(v, 'hex'); });
+    rgbIn.forEach(i => i.addEventListener('input', () => { const [r, g, b] = rgbIn.map(x => Math.min(255, Math.max(0, parseInt(x.value, 10) || 0))); sync(rgbToHex(r, g, b), 'rgb'); }));
+    hexToRgb(value).forEach((n, i) => { rgbIn[i].value = n; });
+    w.append(pick, hex);
+    ['R', 'G', 'B'].forEach((l, i) => { const s = el('span', 'lbl', l); w.append(s, rgbIn[i]); });
+    if (onRemove) { const rm = el('button', 'rm'); rm.type = 'button'; rm.innerHTML = '<i class="fa-solid fa-trash"></i>'; rm.setAttribute('aria-label', 'حذف اللون'); rm.onclick = onRemove; w.append(rm); }
+    return w;
+}
+
+// قائمة ألوان (min..max)
+function colorList(host, colors, min, max, onChange) {
+    host.textContent = '';
+    colors.forEach((c, i) => host.append(colorInput(c, v => { colors[i] = v; onChange(); }, colors.length > min ? () => { colors.splice(i, 1); colorList(host, colors, min, max, onChange); onChange(); } : null)));
+    if (colors.length < max) {
+        const add = el('button', 'vc-add'); add.type = 'button'; add.innerHTML = '<i class="fa-solid fa-plus"></i> أضف لون';
+        add.onclick = () => { colors.push(colors[colors.length - 1] || '#8b5cf6'); colorList(host, colors, min, max, onChange); onChange(); };
+        host.append(add);
+    }
+    // ألوان جاهزة: تدرجات كاملة لما القائمة بتقبل أكتر من لون، وألوان سريعة للون الواحد
+    const row = el('div', 'vc-presets');
+    if (max >= 2) {
+        row.append(el('span', 'vc-presets-t', 'تدرجات جاهزة:'));
+        PRESETS.forEach(([nm, cols]) => {
+            const b = el('button', 'vc-sw wide'); b.type = 'button'; b.title = nm; b.setAttribute('aria-label', nm);
+            const use = cols.slice(0, max);
+            b.style.background = `linear-gradient(90deg, ${use.join(',')})`;
+            b.onclick = () => { while (use.length < min) use.push(use[use.length - 1]); colors.splice(0, colors.length, ...use); colorList(host, colors, min, max, onChange); onChange(); };
+            row.append(b);
+        });
+    } else {
+        row.append(el('span', 'vc-presets-t', 'ألوان سريعة:'));
+        QUICK.forEach(c => {
+            const b = el('button', 'vc-sw'); b.type = 'button'; b.title = c; b.setAttribute('aria-label', c); b.style.background = c;
+            b.onclick = () => { colors[0] = c; colorList(host, colors, min, max, onChange); onChange(); };
+            row.append(b);
+        });
+    }
+    host.append(row);
+}
+
+// لون واحد بس من مصفوفة (من غير ما نمسح باقي ألوان التدرج لو المستخدم رجع له)
+function soloList(host, arr, onChange) {
+    if (!arr.length) arr.push('#8b5cf6');
+    const tmp = [arr[0]];
+    colorList(host, tmp, 1, 1, () => { arr[0] = tmp[0]; onChange(); });
+}
+
+function optGroup(host, options, current, onPick) {
+    host.textContent = '';
+    options.forEach(([val, label]) => {
+        const b = el('button', 'vc-opt' + (val === current ? ' on' : ''), label); b.type = 'button';
+        b.onclick = () => { host.querySelectorAll('.vc-opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(val); };
+        host.append(b);
+    });
+}
+
+function range(label, min, max, val, onInput) {
+    const w = el('div', 'vc-range'); const l = el('label', null, label);
+    const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.value = val;
+    const o = el('output', null, String(val));
+    r.oninput = () => { o.textContent = r.value; onInput(parseInt(r.value, 10)); };
+    w.append(l, r, o); return w;
+}
+
+// ---------- رفع الصور (إعادة ترميز بالـcanvas = مفيش ملف خام بيوصل للسيرفر) ----------
+const MAX_ASSET = 300 * 1024; // حد البكت
+const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+
+/**
+ * opts.ring: الصورة إطار دايرة. opts.autoHole: لو النص مش شفاف، نقص برّه ونص الصورة (دايرة) فتتحوّل لإطار.
+ * بيجرّب جودات ومقاسات أصغر لحد ما الحجم يدخل في الحد، وبيرجع WebP (أو PNG لو المتصفح مش بيرمّز WebP).
+ */
+async function encodeImage(file, w, h, mode, opts = {}) {
+    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('نوع الصورة لازم PNG أو JPG أو WebP');
+    if (file.size > 8 * 1024 * 1024) throw new Error('الصورة كبيرة (الحد 8MB)');
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch { throw new Error('تعذّر قراءة الصورة، جرب صورة تانية'); }
+    if (bmp.width * bmp.height > 40e6) { bmp.close?.(); throw new Error('أبعاد الصورة كبيرة قوي'); }
+    const render = scale => {
+        const cw = Math.round(w * scale), ch = Math.round(h * scale);
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const ctx = c.getContext('2d');
+        const k = mode === 'cover' ? Math.max(cw / bmp.width, ch / bmp.height) : Math.min(cw / bmp.width, ch / bmp.height);
+        const dw = bmp.width * k, dh = bmp.height * k;
+        ctx.drawImage(bmp, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        if (opts.ring && opts.autoHole && ctx.getImageData(cw >> 1, ch >> 1, 1, 1).data[3] > 12) {
+            // الصورة مش إطار جاهز: نقصها دايرة ونفتح الوسط (قطر الفتحة = 80% من عرض الصورة)
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath(); ctx.arc(cw / 2, ch / 2, cw / 2, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(cw / 2, ch / 2, cw * 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        return c;
+    };
+    try {
+        for (const [scale, q] of [[1, .9], [1, .75], [.85, .7], [.7, .6], [.55, .5]]) {
+            const c = render(scale);
+            let blob = await canvasBlob(c, 'image/webp', q);
+            if (!blob || blob.type !== 'image/webp') blob = await canvasBlob(c, 'image/png'); // المتصفح مش بيرمّز WebP
+            if (blob && blob.size <= MAX_ASSET) return blob;
+        }
+    } finally { bmp.close?.(); }
+    throw new Error('الصورة لسه كبيرة بعد الضغط، جرب صورة أبسط');
+}
+
+function uploadError(e) {
+    const m = String(e?.message || e || '');
+    if (/row-level security|policy|unauthorized|403/i.test(m)) return 'السيرفر رفض الرفع. شغّل ملف sql/vip_assets_fix.sql في Supabase (لو لسه مشغّلتوش) أو سجّل خروج وادخل تاني.';
+    if (/exceed|too large|payload|413/i.test(m)) return 'الصورة كبيرة، جرب صورة أصغر.';
+    if (/mime|type/i.test(m)) return 'نوع الصورة مش مسموح.';
+    return 'تعذّر رفع الصورة، جرب تاني.';
+}
+
+let me = null; // { id, authUid, username, photo_url, is_vip }
+async function uploadAsset(blob, slot) {
+    const ext = blob.type === 'image/webp' ? 'webp' : 'png';
+    const path = `${me.authUid}/${slot}.${ext}`;
+    const bucket = supabase.storage.from('vip-assets');
+    const { error } = await bucket.upload(path, blob, { upsert: true, contentType: blob.type, cacheControl: '3600' });
+    if (error) throw new Error(uploadError(error));
+    bucket.remove([`${me.authUid}/${slot}.${ext === 'png' ? 'webp' : 'png'}`]).then(() => {}, () => {}); // امسح النسخة القديمة بالامتداد التاني
+    const { data } = bucket.getPublicUrl(path);
+    return data.publicUrl + '?t=' + Date.now();
+}
+
+// ---------- الحالة ----------
+const state = {
+    ring: { type: 'gradient', colors: ['#8b5cf6', '#f59e0b'], width: 4, glow: 8, anim: 'spin', speed: 5, photo: { anim: 'none', speed: 5, fx: 'none' } },
+    name: { type: 'default', colors: ['#fde68a', '#f59e0b'], anim: 'shine', glow: 10, font: 'default', stroke: '' },
+    banner: { type: 'none', colors: ['#1a1430', '#8b5cf6'], anim: 'none', overlay: 'none', dim: 0, blur: 0 },
+    card: { preset: 'default', accent: '#8b5cf6', bg1: '#14101f', bg2: '#1c1230', glow: 0, anim: 'none', flow: false, shimmer: false, colors: ['#8b5cf6', '#ec4899'],
+            radius: 20, border: 'solid', bwidth: 1, pattern: 'none', particles: 'none', tilt: false, badge_style: 'default', badge_text: '', tagline: '' },
+    ringAutoHole: true,
+};
+let designs = [];
+
+function previewRefresh() {
+    const host = $('pvAvatarWrap');
+    if (!host) return;
+    renderRing(host, ringForRender());
+    applyPhoto($('pvAvatar'), ringForRender());
+    applyNameStyle($('pvName'), nameForRender());
+    applyBanner($('pvCover'), bannerForRender());
+    applyCardTheme($('pvCard'), cardForRender());
+}
+const ringForRender = () => {
+    const photo = { ...state.ring.photo };
+    const r = { ...state.ring, colors: [...state.ring.colors], photo };
+    if (r.type === 'none') return { type: 'none', photo };
+    if (r.type === 'solid') r.colors = [r.colors[0]];
+    if (r.type === 'image' && !r.image) return { type: 'none', photo };
+    return r;
+};
+const nameForRender = () => {
+    const n = state.name;
+    const base = { font: n.font }; if (n.stroke) base.stroke = n.stroke;
+    if (n.type === 'default') return { type: 'default', ...base };
+    if (n.type === 'solid') return { type: 'solid', colors: [n.colors[0]], anim: n.anim, glow: n.glow, ...base };
+    if (n.type === 'rainbow') return { type: 'rainbow', colors: [], anim: n.anim, glow: n.glow, ...base };
+    return { type: 'gradient', colors: n.colors, anim: n.anim, glow: n.glow, ...base };
+};
+const bannerForRender = () => {
+    const b = state.banner;
+    if (b.type === 'none') return { type: 'none' };
+    if (b.type === 'solid') return { type: 'solid', colors: [b.colors[0]], overlay: b.overlay };
+    if (b.type === 'image') return b.image ? { type: 'image', image: b.image, overlay: b.overlay, dim: b.dim, blur: b.blur } : { type: 'none' };
+    return { type: 'gradient', colors: b.colors, anim: b.anim, overlay: b.overlay };
+};
+const cardForRender = () => {
+    const c = state.card;
+    const ex = { particles: c.particles, tilt: c.tilt, badge_style: c.badge_style };
+    const bt = cleanText(c.badge_text, 14), tg = cleanText(c.tagline, 60);
+    if (bt) ex.badge_text = bt;
+    if (tg) ex.tagline = tg;
+    if (c.preset === 'default') return { preset: 'default', ...ex };
+    return { preset: 'custom', accent: c.accent, bg1: c.bg1, bg2: c.bg2, glow: c.glow, anim: c.anim, flow: c.flow, shimmer: c.shimmer, colors: c.anim === 'cycle' ? c.colors : undefined,
+             radius: c.radius, border: c.border, bwidth: c.bwidth, pattern: c.pattern, ...ex };
+};
+// الميزات الجديدة (v3) محتاجة تحديث الدوال في قاعدة البيانات (sql/vip_v3_features.sql) — بنستخدمها بس عشان نوضّح رسالة الخطأ
+const usesV3 = () =>
+    (state.ring.photo && (state.ring.photo.anim !== 'none' || state.ring.photo.fx !== 'none'))
+    || state.name.type === 'rainbow' || state.name.font !== 'default' || !!state.name.stroke || ['pulse', 'float', 'flicker', 'swing'].includes(state.name.anim)
+    || state.banner.overlay !== 'none' || state.banner.dim > 0 || state.banner.blur > 0
+    || state.ring.colors.length > 4 || state.name.colors.length > 4 || state.banner.colors.length > 4
+    || state.card.particles !== 'none' || state.card.tilt || state.card.badge_style !== 'default' || !!state.card.badge_text || !!state.card.tagline
+    || (state.card.preset === 'custom' && (state.card.radius !== 20 || state.card.border !== 'solid' || state.card.bwidth !== 1 || state.card.pattern !== 'none'));
+
+// ---------- بناء الصفحة ----------
+function build() {
+    const app = $('app'); app.textContent = '';
+    const title = el('div', 'vc-title'); title.append(el('h1', null, 'تخصيص حسابك VIP'), el('p', null, 'صمّم دايرة صورتك ولون اسمك وبنر بروفايلك — بيظهر لكل اللي يزور بروفايلك.'));
+
+    // معاينة
+    const pv = el('div'); pv.innerHTML = `
+        <div class="pv-cover" id="pvCover"></div>
+        <div class="pv-card" id="pvCard">
+          <div class="pv-row"><div class="pv-avatar-wrap" id="pvAvatarWrap"><div class="pv-avatar" id="pvAvatar"></div></div></div>
+          <div><span class="pv-name" id="pvName"></span><span class="pv-badge"><i class="fa-solid fa-crown"></i> VIP</span></div>
+        </div>`;
+    const av = pv.querySelector('#pvAvatar');
+    if (me.photo_url && /^https:\/\//.test(me.photo_url)) { const im = el('img'); im.src = me.photo_url; im.alt = ''; im.referrerPolicy = 'no-referrer'; av.append(im); }
+    else av.textContent = (me.username || '؟').charAt(0).toUpperCase();
+    pv.querySelector('#pvName').textContent = me.username || 'اسمك';
+
+    // تابات
+    const tabs = el('div', 'vc-tabs');
+    const defs = [['ring', 'fa-circle-notch', 'الدائرة'], ['photo', 'fa-compact-disc', 'حركة الصورة'], ['name', 'fa-font', 'الاسم'], ['banner', 'fa-image', 'البنر'], ['card', 'fa-palette', 'ثيم الكارت'], ['gallery', 'fa-store', 'معرض الدواير']];
+    const panels = {};
+    defs.forEach(([k, ic, lb], i) => {
+        const t = el('button', 'vc-tab' + (i === 0 ? ' on' : '')); t.type = 'button'; t.innerHTML = `<i class="fa-solid ${ic}"></i> ${lb}`;
+        t.onclick = () => { tabs.querySelectorAll('.vc-tab').forEach(x => x.classList.remove('on')); t.classList.add('on'); Object.values(panels).forEach(p => p.classList.remove('on')); panels[k].classList.add('on'); if (k === 'gallery') loadGallery(); };
+        tabs.append(t);
+        panels[k] = el('section', 'vc-panel' + (i === 0 ? ' on' : ''));
+    });
+
+    buildRingPanel(panels.ring); buildPhotoPanel(panels.photo); buildNamePanel(panels.name); buildBannerPanel(panels.banner); buildCardPanel(panels.card); buildGalleryPanel(panels.gallery);
+
+    const bar = el('div', 'vc-save'); const inner = el('div', 'vc-save-inner');
+    const save = el('button', 'vc-btn'); save.type = 'button'; save.id = 'saveAll'; save.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات';
+    save.onclick = saveAll;
+    const view = el('button', 'vc-btn ghost'); view.type = 'button'; view.innerHTML = '<i class="fa-solid fa-eye"></i> بروفايلي'; view.onclick = () => { location.href = 'profile.html'; };
+    inner.append(save, view); bar.append(inner);
+
+    app.append(title, pv, tabs, ...Object.values(panels), bar);
+    previewRefresh();
+}
+
+const toggle = (host, current, onPick) => optGroup(host, [[false, 'لأ'], [true, 'أيوه']], current, onPick);
+const hasGlow = a => a === 'glow' || a === 'spinglow' || a === 'shineglow';
+
+function buildRingPanel(p) {
+    p.append(el('div', 'vc-h', 'نوع الدايرة'));
+    const types = el('div', 'vc-opts'); p.append(types);
+    const colorsHost = el('div', 'vc-colors');
+    const sliders = el('div'); const upl = el('div');
+    const imgNote = el('div', 'vc-note', 'ارفع أي صورة وهتتحوّل لإطار دايري تلقائياً (بيتقص النص). أو ارفع إطار PNG/WebP جاهز بخلفية شفافة وفتحة في النص. الصورة بتتضغط تلقائياً.');
+    const widthRow = range('السماكة', 2, 10, state.ring.width, v => { state.ring.width = v; previewRefresh(); });
+    const render = () => {
+        const t = state.ring.type;
+        colorsHost.style.display = (t === 'solid' || t === 'gradient' || t === 'image') ? '' : 'none';
+        if (t === 'solid' || t === 'image') soloList(colorsHost, state.ring.colors, previewRefresh);
+        else if (t === 'gradient') { while (state.ring.colors.length < 2) state.ring.colors.push('#f59e0b'); colorList(colorsHost, state.ring.colors, 2, MAX_GRADIENT, previewRefresh); }
+        sliders.style.display = (t === 'none') ? 'none' : '';
+        widthRow.style.display = t === 'image' ? 'none' : '';
+        upl.style.display = imgNote.style.display = (t === 'image') ? '' : 'none';
+        previewRefresh();
+    };
+    optGroup(types, [['none', 'بدون'], ['solid', 'لون واحد'], ['gradient', 'تدرج'], ['rainbow', 'قوس قزح'], ['image', 'صورة']], state.ring.type, v => { state.ring.type = v; render(); });
+    p.append(el('div', 'vc-h', 'الألوان (HEX أو RGB)'), colorsHost);
+
+    sliders.append(
+        el('div', 'vc-h', 'الشكل'),
+        widthRow,
+        range('التوهج (أقصى سطوع)', 0, 40, state.ring.glow, v => { state.ring.glow = v; previewRefresh(); }),
+    );
+    const animHost = el('div', 'vc-opts'); animHost.style.margin = '10px 0';
+    optGroup(animHost, [['none', 'ثابت'], ['spin', 'دوران'], ['pulse', 'نبض'], ['glow', 'وهج متغيّر'], ['spinglow', 'دوران + وهج']], state.ring.anim, v => { state.ring.anim = v; previewRefresh(); });
+    sliders.append(animHost,
+        el('div', 'vc-note', 'الوهج المتغيّر: السطوع بيطلع مع كل لون وبيهدى لما اللون يروح ويجي لون تاني مكانه.'),
+        range('السرعة', 1, 10, state.ring.speed, v => { state.ring.speed = v; previewRefresh(); }));
+    p.append(sliders);
+
+    // رفع صورة الدايرة
+    const file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
+    const btn = el('button', 'vc-btn ghost'); btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-upload"></i> ارفع الصورة';
+    btn.onclick = () => file.click();
+    const modeHost = el('div', 'vc-opts');
+    optGroup(modeHost, [[true, 'حوّلها لإطار دايري'], [false, 'إطار جاهز (شفاف)']], state.ringAutoHole, v => { state.ringAutoHole = v; });
+    file.onchange = async () => {
+        const f = file.files[0]; file.value = ''; if (!f) return;
+        btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ التجهيز...';
+        try {
+            const blob = await encodeImage(f, 320, 320, 'contain', { ring: true, autoHole: state.ringAutoHole });
+            state.ring.image = await uploadAsset(blob, 'ring');
+            state.ring.type = 'image';
+            build();
+            toast('اتحمّلت الصورة. اضغط "حفظ التغييرات" عشان تثبت.', 'ok');
+        } catch (e) { console.warn(e); toast(e.message || 'تعذّر رفع الصورة', 'err'); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-upload"></i> ارفع الصورة'; }
+    };
+    upl.append(el('div', 'vc-h', 'صورة الإطار'), modeHost, file, btn); upl.className = 'vc-upload'; upl.style.flexDirection = 'column'; upl.style.alignItems = 'flex-start';
+    p.append(upl, imgNote);
+
+    // نشر كتصميم
+    p.append(el('div', 'vc-h', 'انشر تصميمك'));
+    const nm = el('input', 'vc-input'); nm.placeholder = 'اسم التصميم (2–30 حرف)'; nm.maxLength = 30;
+    const pub = el('button', 'vc-btn'); pub.type = 'button'; pub.style.marginTop = '10px'; pub.innerHTML = '<i class="fa-solid fa-share-nodes"></i> انشر في المعرض';
+    pub.onclick = async () => {
+        pub.disabled = true;
+        try {
+            const spec = ringForRender();
+            delete spec.photo; // حركة الصورة شخصية بس، مش جزء من تصميم الدايرة المنشور
+            if (spec.type === 'none') throw new Error('اختار دايرة الأول');
+            if (spec.type === 'image') { // نسخة ثابتة للتصميم (d0..d9) عشان تغيير صورتك الشغالة ما يبوّظش المنشور
+                await loadDesigns();
+                const used = new Set(designs.filter(d => d.author_id === me.id && d.spec?.image).map(d => (d.spec.image.match(/\/(d[0-9])\.(?:png|webp)/) || [])[1]));
+                const slot = ['d0','d1','d2','d3','d4','d5','d6','d7','d8','d9'].find(s => !used.has(s));
+                if (!slot) throw new Error(ERR.too_many);
+                const blob = await (await fetch(spec.image)).blob();
+                spec.image = await uploadAsset(blob, slot);
+            }
+            const { data, error } = await supabase.rpc('publish_ring_design', { p_name: nm.value, p_spec: spec });
+            if (error) throw error;
+            if (!data?.ok) throw new Error(ERR[data?.error] || 'تعذّر النشر');
+            nm.value = ''; toast('اتنشر التصميم 🎉', 'ok'); designs = [];
+        } catch (e) { console.warn(e); toast(e.message || 'تعذّر النشر', 'err'); }
+        pub.disabled = false;
+    };
+    p.append(nm, pub, el('div', 'vc-note', 'التصميمات المنشورة بيقدر أي VIP يستخدمها. أقصى حد 10 تصميمات، و3 في اليوم.'));
+    render();
+}
+
+// حركة الصورة الشخصية نفسها (بتدور / تنبض / تطفو ...) + فلتر ألوان
+function buildPhotoPanel(p) {
+    const ph = state.ring.photo;
+    p.append(el('div', 'vc-h', 'حركة صورتك'));
+    const animHost = el('div', 'vc-opts');
+    optGroup(animHost, [['none', 'ثابتة'], ['spin', 'تدور'], ['spin_rev', 'تدور عكسي'], ['pulse', 'نبض'], ['float', 'تطفو'], ['swing', 'تتأرجح'], ['heartbeat', 'نبضة قلب'], ['flip', 'قلب 3D'], ['bounce', 'نطّ']], ph.anim, v => { ph.anim = v; previewRefresh(); });
+    p.append(animHost, range('السرعة', 1, 10, ph.speed, v => { ph.speed = v; previewRefresh(); }));
+    p.append(el('div', 'vc-h', 'فلتر الصورة'));
+    const fxHost = el('div', 'vc-opts');
+    optGroup(fxHost, [['none', 'عادي'], ['hue', 'ألوان متغيّرة'], ['vivid', 'حيوية'], ['gray', 'أبيض وأسود'], ['sepia', 'قديم'], ['warm', 'دافئ'], ['cool', 'بارد']], ph.fx, v => { ph.fx = v; previewRefresh(); });
+    p.append(fxHost, el('div', 'vc-note', 'الصورة هي اللي بتتحرك والدايرة اللي حواليها بتفضل زي ما هي. بتظهر في بروفايلك. جرّب "تدور" مع دايرة "وهج متغيّر".'));
+}
+
+function buildNamePanel(p) {
+    p.append(el('div', 'vc-h', 'لون الاسم'));
+    const types = el('div', 'vc-opts'); const colorsHost = el('div', 'vc-colors');
+    const animTitle = el('div', 'vc-h', 'حركة الاسم'); const animHost = el('div', 'vc-opts');
+    const glowRow = range('قوة الوهج', 0, 30, state.name.glow, v => { state.name.glow = v; previewRefresh(); });
+    const animOpts = () => state.name.type === 'solid'
+        ? [['none', 'ثابت'], ['glow', 'وهج متغيّر'], ['pulse', 'نبض'], ['float', 'يطفو'], ['swing', 'تأرجح'], ['flicker', 'نيون يرمش']]
+        : [['none', 'ثابت'], ['shine', 'لمعان متحرك'], ['glow', 'وهج متغيّر'], ['shineglow', 'لمعان + وهج'], ['pulse', 'نبض'], ['float', 'يطفو'], ['swing', 'تأرجح'], ['flicker', 'نيون يرمش']];
+    const paintAnim = () => {
+        if (state.name.type === 'solid') { if (state.name.anim === 'shine') state.name.anim = 'none'; if (state.name.anim === 'shineglow') state.name.anim = 'glow'; }
+        optGroup(animHost, animOpts(), state.name.anim, v => { state.name.anim = v; glowRow.style.display = hasGlow(v) ? '' : 'none'; previewRefresh(); });
+        glowRow.style.display = hasGlow(state.name.anim) ? '' : 'none';
+    };
+    const render = () => {
+        const t = state.name.type;
+        colorsHost.style.display = (t === 'default' || t === 'rainbow') ? 'none' : '';
+        animTitle.style.display = animHost.style.display = t === 'default' ? 'none' : '';
+        if (t === 'default') glowRow.style.display = 'none'; else paintAnim();
+        if (t === 'solid') soloList(colorsHost, state.name.colors, previewRefresh);
+        else if (t === 'gradient') { while (state.name.colors.length < 2) state.name.colors.push('#f59e0b'); colorList(colorsHost, state.name.colors, 2, MAX_GRADIENT, previewRefresh); }
+        previewRefresh();
+    };
+    optGroup(types, [['default', 'الذهبي الافتراضي'], ['solid', 'لون واحد'], ['gradient', 'تدرج'], ['rainbow', 'قوس قزح']], state.name.type, v => { state.name.type = v; render(); });
+    p.append(types, el('div', 'vc-h', 'الألوان'), colorsHost, animTitle, animHost, glowRow,
+        el('div', 'vc-note', 'الوهج المتغيّر بيمشي مع ألوان الاسم: يسطع مع لون ويهدى لما يروح ويجي اللون اللي بعده.'));
+
+    // الخط (بيشتغل حتى مع الاسم الذهبي الافتراضي)
+    p.append(el('div', 'vc-h', 'شكل الخط'));
+    const fontHost = el('div', 'vc-opts');
+    optGroup(fontHost, [['default', 'عادي'], ['rounded', 'مدوّر'], ['serif', 'كلاسيك'], ['mono', 'آلة كاتبة'], ['cursive', 'خط يد']], state.name.font, v => { state.name.font = v; previewRefresh(); });
+    p.append(fontHost);
+
+    // حدود للحروف
+    p.append(el('div', 'vc-h', 'حدود حروف الاسم'));
+    const strokeHost = el('div', 'vc-opts'); const strokeColor = el('div', 'vc-colors');
+    const paintStroke = () => {
+        strokeColor.textContent = '';
+        if (state.name.stroke) { const tmp = [state.name.stroke]; colorList(strokeColor, tmp, 1, 1, () => { state.name.stroke = tmp[0]; previewRefresh(); }); }
+    };
+    optGroup(strokeHost, [[false, 'بدون'], [true, 'بحد ملوّن']], !!state.name.stroke, v => { state.name.stroke = v ? (state.name.stroke || '#000000') : ''; paintStroke(); previewRefresh(); });
+    p.append(strokeHost, strokeColor); paintStroke();
+    render();
+}
+
+function buildBannerPanel(p) {
+    p.append(el('div', 'vc-h', 'بنر البروفايل'));
+    const types = el('div', 'vc-opts'); const colorsHost = el('div', 'vc-colors'); const upl = el('div', 'vc-upload');
+    const flowTitle = el('div', 'vc-h', 'ألوان متحركة'); const flowHost = el('div', 'vc-opts');
+    const ovTitle = el('div', 'vc-h', 'تأثير فوق البنر'); const ovHost = el('div', 'vc-opts');
+    const imgFx = el('div');
+    imgFx.append(el('div', 'vc-h', 'تظليل وتغبيش الصورة'),
+        range('تظليل', 0, 80, state.banner.dim, v => { state.banner.dim = v; previewRefresh(); }),
+        range('تغبيش', 0, 12, state.banner.blur, v => { state.banner.blur = v; previewRefresh(); }));
+    optGroup(ovHost, [['none', 'بدون'], ['stars', 'نجوم'], ['snow', 'ثلج'], ['rain', 'مطر'], ['bokeh', 'بوكيه'], ['aurora', 'شفق قطبي'], ['fireflies', 'يراعات']], state.banner.overlay, v => { state.banner.overlay = v; previewRefresh(); });
+    const render = () => {
+        const t = state.banner.type;
+        colorsHost.style.display = (t === 'solid' || t === 'gradient') ? '' : 'none';
+        flowTitle.style.display = flowHost.style.display = t === 'gradient' ? '' : 'none';
+        ovTitle.style.display = ovHost.style.display = t === 'none' ? 'none' : '';
+        imgFx.style.display = t === 'image' ? '' : 'none';
+        upl.style.display = t === 'image' ? '' : 'none';
+        if (t === 'solid') soloList(colorsHost, state.banner.colors, previewRefresh);
+        else if (t === 'gradient') { while (state.banner.colors.length < 2) state.banner.colors.push('#8b5cf6'); colorList(colorsHost, state.banner.colors, 2, MAX_GRADIENT, previewRefresh); }
+        previewRefresh();
+    };
+    optGroup(types, [['none', 'بدون (صورة غلافي)'], ['solid', 'لون'], ['gradient', 'تدرج'], ['image', 'صورة']], state.banner.type, v => { state.banner.type = v; render(); });
+    toggle(flowHost, state.banner.anim === 'flow', v => { state.banner.anim = v ? 'flow' : 'none'; previewRefresh(); });
+    const file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
+    const btn = el('button', 'vc-btn ghost'); btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-upload"></i> ارفع صورة البنر';
+    btn.onclick = () => file.click();
+    file.onchange = async () => {
+        const f = file.files[0]; file.value = ''; if (!f) return;
+        btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ التجهيز...';
+        try { const blob = await encodeImage(f, 900, 300, 'cover'); state.banner.image = await uploadAsset(blob, 'banner'); previewRefresh(); toast('اتحمّلت الصورة. اضغط "حفظ التغييرات" عشان تثبت.', 'ok'); }
+        catch (e) { console.warn(e); toast(e.message || 'تعذّر رفع الصورة', 'err'); }
+        btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-upload"></i> ارفع صورة البنر';
+    };
+    upl.append(file, btn);
+    p.append(types, colorsHost, flowTitle, flowHost, upl, imgFx, ovTitle, ovHost, el('div', 'vc-note', 'البنر بيتحط مكان صورة الغلاف في بروفايلك ومش بيطلع برّاه. صورة الغلاف بتاعتك مش بتتمسح.'));
+    render();
+}
+
+function buildCardPanel(p) {
+    p.append(el('div', 'vc-h', 'ثيم كارت البروفايل'));
+    const types = el('div', 'vc-opts'); const host = el('div', 'vc-colors');
+    const render = () => {
+        host.textContent = '';
+        if (state.card.preset === 'custom') {
+            [['accent', 'لون الإطار'], ['bg1', 'خلفية (أول)'], ['bg2', 'خلفية (تاني)']].forEach(([k, lb]) => {
+                host.append(el('div', 'vc-note', lb));
+                const tmp = [state.card[k]];
+                colorList(host.appendChild(el('div', 'vc-colors')), tmp, 1, 1, () => { state.card[k] = tmp[0]; previewRefresh(); });
+            });
+            host.append(el('div', 'vc-h', 'شكل الإطار'));
+            host.append(el('div', 'vc-sub', 'نوع الخط'));
+            const bh = el('div', 'vc-opts'); optGroup(bh, [['solid', 'عادي'], ['dashed', 'شرطات'], ['dotted', 'نقط'], ['double', 'مزدوج'], ['groove', 'محفور']], state.card.border, v => { state.card.border = v; previewRefresh(); }); host.append(bh);
+            host.append(range('السماكة', 1, 6, state.card.bwidth, v => { state.card.bwidth = v; previewRefresh(); }));
+            host.append(range('استدارة', 8, 40, state.card.radius, v => { state.card.radius = v; previewRefresh(); }));
+            host.append(el('div', 'vc-sub', 'نقشة الخلفية'));
+            const ph = el('div', 'vc-opts'); optGroup(ph, [['none', 'بدون'], ['dots', 'نقط'], ['grid', 'شبكة'], ['diagonal', 'خطوط مائلة'], ['stars', 'نجوم'], ['waves', 'موجات'], ['checker', 'مربعات']], state.card.pattern, v => { state.card.pattern = v; previewRefresh(); }); host.append(ph);
+            host.append(el('div', 'vc-h', 'التوهج'), range('قوة التوهج', 0, 40, state.card.glow, v => { state.card.glow = v; previewRefresh(); }));
+            host.append(el('div', 'vc-h', 'حركة الإطار'));
+            const ah = el('div', 'vc-opts'); const cyc = el('div', 'vc-colors');
+            const paintCyc = () => {
+                cyc.textContent = '';
+                if (state.card.anim !== 'cycle') return;
+                cyc.append(el('div', 'vc-note', 'ألوان الوهج (بتتغيّر واحد ورا التاني):'));
+                const box = el('div', 'vc-colors'); colorList(box, state.card.colors, 1, MAX_GRADIENT, previewRefresh); cyc.append(box);
+            };
+            optGroup(ah, [['none', 'ثابت'], ['cycle', 'وهج متغيّر الألوان']], state.card.anim, v => { state.card.anim = v; paintCyc(); previewRefresh(); });
+            host.append(ah, cyc); paintCyc();
+            host.append(el('div', 'vc-h', 'خلفية متحركة'));
+            const fh = el('div', 'vc-opts'); toggle(fh, state.card.flow, v => { state.card.flow = v; previewRefresh(); }); host.append(fh);
+            host.append(el('div', 'vc-h', 'لمعة'));
+            const sh = el('div', 'vc-opts'); toggle(sh, state.card.shimmer, v => { state.card.shimmer = v; previewRefresh(); }); host.append(sh);
+        }
+        previewRefresh();
+    };
+    optGroup(types, [['default', 'الافتراضي'], ['custom', 'مخصص']], state.card.preset, v => { state.card.preset = v; render(); });
+    p.append(types, host); render();
+
+    // مميزات بتشتغل مع الثيم الافتراضي والمخصص
+    const extras = el('div', 'vc-colors');
+    extras.append(el('div', 'vc-h', 'جزيئات متحركة في الكارت'));
+    const pth = el('div', 'vc-opts');
+    optGroup(pth, [['none', 'بدون'], ['stars', 'نجوم ✦'], ['sparkles', 'لمعان ✧'], ['snow', 'ثلج ❄'], ['hearts', 'قلوب ♥'], ['bubbles', 'فقاقيع'], ['embers', 'شرار']], state.card.particles, v => { state.card.particles = v; previewRefresh(); });
+    extras.append(pth);
+    extras.append(el('div', 'vc-h', 'ميلان ثلاثي الأبعاد'));
+    const tlt = el('div', 'vc-opts'); toggle(tlt, state.card.tilt, v => { state.card.tilt = v; previewRefresh(); });
+    extras.append(tlt, el('div', 'vc-note', 'الكارت بيميل مع حركة الماوس أو صباعك لما حد يزور بروفايلك.'));
+
+    extras.append(el('div', 'vc-h', 'شارة VIP'));
+    const bsh = el('div', 'vc-opts');
+    optGroup(bsh, [['default', 'ذهبي'], ['rose', 'وردي'], ['cyan', 'سماوي'], ['emerald', 'زمردي'], ['violet', 'بنفسجي'], ['fire', 'نار'], ['ice', 'جليد'], ['black', 'أسود'], ['rainbow', 'قوس قزح']], state.card.badge_style, v => { state.card.badge_style = v; previewRefresh(); });
+    extras.append(bsh, el('div', 'vc-sub', 'نص الشارة (لحد 14 حرف، سيبه فاضي عشان يفضل VIP)'));
+    const bti = el('input', 'vc-text'); bti.maxLength = 14; bti.placeholder = 'مثال: ملك السكربتات'; bti.value = state.card.badge_text || '';
+    bti.oninput = () => { state.card.badge_text = bti.value; previewRefresh(); };
+    extras.append(bti);
+
+    extras.append(el('div', 'vc-h', 'سطر تحت الاسم'));
+    const tgi = el('input', 'vc-text'); tgi.maxLength = 60; tgi.placeholder = 'جملة قصيرة تظهر تحت اسمك (لحد 60 حرف)'; tgi.value = state.card.tagline || '';
+    tgi.oninput = () => { state.card.tagline = tgi.value; previewRefresh(); };
+    extras.append(tgi, el('div', 'vc-note', 'ممنوع الرموز < > & " \' ` \\ — لو كتبتها السطر بيتجاهل ومش بيتحفظ.'));
+    p.append(extras);
+}
+
+// ---------- المعرض ----------
+function buildGalleryPanel(p) {
+    p.append(el('div', 'vc-h', 'دواير الـVIP'));
+    const g = el('div', 'gl-grid'); g.id = 'glGrid'; p.append(g, el('div', 'vc-note', 'اضغط "استخدم" عشان تجرب التصميم على حسابك (بيتحفظ على طول).'));
+}
+async function loadDesigns() {
+    const { data, error } = await supabase.from('public_ring_designs').select('*').order('uses_count', { ascending: false }).order('created_at', { ascending: false }).limit(60);
+    if (error) throw error;
+    designs = data || [];
+}
+async function loadGallery() {
+    const g = $('glGrid'); g.textContent = ''; g.append(el('div', 'gl-empty', 'جارٍ التحميل...'));
+    try { await loadDesigns(); } catch (e) { g.textContent = ''; g.append(el('div', 'gl-empty', 'تعذّر تحميل المعرض')); return; }
+    g.textContent = '';
+    if (!designs.length) { g.append(el('div', 'gl-empty', 'مفيش تصميمات منشورة لسه. كن أول واحد!')); return; }
+    designs.forEach(d => {
+        const it = el('div', 'gl-item'); const av = el('div', 'gl-av'); const sp = el('span', null, (d.author_name || '؟').charAt(0).toUpperCase()); av.append(sp);
+        renderRing(av, d.spec);
+        const nm = el('div', 'gl-name', d.name); const meta = el('div', 'gl-meta', `${d.author_name || 'مجهول'} · ${d.uses_count} استخدام`);
+        const use = el('button', 'vc-btn', 'استخدم'); use.type = 'button';
+        use.onclick = async () => {
+            use.disabled = true;
+            try {
+                const { data, error } = await supabase.rpc('use_ring_design', { p_id: d.id });
+                if (error) throw error;
+                if (!data?.ok) throw new Error(ERR[data?.error] || 'تعذّر');
+                const r = cleanRing(data.ring); if (r) state.ring = { ...state.ring, ...r, colors: [...(r.colors || [])] };
+                const hasPhoto = state.ring.photo && (state.ring.photo.anim !== 'none' || state.ring.photo.fx !== 'none');
+                build(); toast(hasPhoto ? 'اتطبّق ✨ اضغط "حفظ التغييرات" عشان تثبّت حركة صورتك كمان' : 'اتطبّق على حسابك ✨', 'ok');
+            } catch (e) { console.warn(e); toast(e.message || 'تعذّر', 'err'); use.disabled = false; }
+        };
+        it.append(av, nm, meta, use);
+        if (d.author_id === me.id) {
+            const del = el('button', 'vc-btn ghost', 'احذف تصميمي'); del.type = 'button';
+            del.onclick = async () => { if (!confirm('تحذف التصميم ده من المعرض؟')) return; await supabase.rpc('delete_ring_design', { p_id: d.id }); loadGallery(); };
+            it.append(del);
+        }
+        g.append(it);
+    });
+}
+
+// ---------- حفظ ----------
+async function saveAll() {
+    const btn = $('saveAll'); btn.disabled = true;
+    try {
+        const ring = cleanRing(ringForRender()) || { type: 'none' };
+        const name = cleanName(nameForRender());
+        const banner = cleanBanner(bannerForRender());
+        const card = cleanCard(cardForRender());
+        if (!name || !banner || !card) throw new Error(ERR.invalid);
+        const { data, error } = await supabase.rpc('save_vip_customization', { p_ring: ring, p_name: name, p_banner: banner, p_card: card });
+        if (error) throw error;
+        if (!data?.ok) {
+            if (data?.error === 'invalid' && usesV3()) throw new Error('بعض الميزات الجديدة محتاجة تحديث قاعدة البيانات (ملف sql/vip_v3_features.sql).');
+            throw new Error(ERR[data?.error] || 'تعذّر الحفظ');
+        }
+        toast('اتحفظ! بروفايلك اتحدّث ✨', 'ok');
+    } catch (e) { console.warn(e); toast(e.message || 'تعذّر الحفظ', 'err'); }
+    btn.disabled = false;
+}
+
+// ---------- تحميل ----------
+async function init() {
+    const app = $('app');
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { app.innerHTML = '<div class="vc-msg">سجّل دخول الأول. <a href="login.html">تسجيل الدخول</a></div>'; return; }
+        const { data: row } = await supabase.from('users').select('id, username, photo_url, is_vip').eq('auth_uid', session.user.id).maybeSingle();
+        if (!row) { app.innerHTML = '<div class="vc-msg">تعذّر تحميل حسابك.</div>'; return; }
+        if (!row.is_vip) { app.innerHTML = '<div class="vc-msg">التخصيص للـ VIP بس. <a href="vip.html">اشترك VIP</a></div>'; return; }
+        me = { id: row.id, authUid: session.user.id, username: row.username, photo_url: row.photo_url };
+        // حمّل التخصيص الحالي
+        const { data: c } = await supabase.from('public_vip_customization').select('*').eq('user_id', row.id).maybeSingle();
+        if (c) {
+            const r = cleanRing(c.ring); if (r) state.ring = { ...state.ring, ...r, colors: r.colors?.length ? [...r.colors] : state.ring.colors };
+            const n = cleanName(c.name_style); if (n) state.name = { ...state.name, ...n, colors: n.colors ? [...n.colors] : state.name.colors };
+            const b = cleanBanner(c.banner); if (b) state.banner = { ...state.banner, ...b, colors: b.colors ? [...b.colors] : state.banner.colors };
+            const k = cleanCard(c.card_theme); if (k) state.card = { ...state.card, ...k, colors: k.colors?.length ? [...k.colors] : state.card.colors };
+        }
+        build();
+    } catch (e) {
+        console.warn(e);
+        app.innerHTML = '<div class="vc-msg">تعذّر الاتصال بالخادم.</div>';
+    }
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12131a">
+<title>فحص تثبيت التطبيق</title>
+<script>
+(function(){var m=(location.search.match(/[?&]v=(\w+)/)||[])[1]||"full";var MAP={min:"/pwa-test/min.webmanifest",mid:"/pwa-test/mid.webmanifest",full:"/manifest.webmanifest",nosw:"/manifest.webmanifest"};window.__V=MAP[m]?m:"full";var l=document.createElement("link");l.rel="manifest";l.href=MAP[window.__V];document.head.appendChild(l);
+if(window.__V==="nosw"&&!sessionStorage.getItem("nosw_done")&&navigator.serviceWorker){sessionStorage.setItem("nosw_done","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).then(function(){location.reload();});}
+})();
+</script>
+<link rel="icon" href="/favicon-192.png" type="image/png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0c10;color:#e8e8f2;font:15px/1.6 Cairo,Tajawal,system-ui,sans-serif;padding:16px}
+h1{font-size:1.15rem;margin:0 0 4px}
+.sub{color:#9a9aab;font-size:.82rem;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:flex-start;background:#14151d;border:1px solid #23242f;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row b{display:block;font-size:.88rem}
+.row small{display:block;color:#9a9aab;font-size:.76rem;word-break:break-all;direction:ltr;text-align:left}
+.ic{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;margin-top:2px}
+.ok .ic{background:#16a34a}.bad .ic{background:#dc2626}.warn .ic{background:#d97706}.wait .ic{background:#52525b}
+.bad{border-color:#7f1d1d}
+button{width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font:800 .95rem Cairo,Tajawal,sans-serif}
+pre{white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;background:#07070a;border:1px solid #23242f;border-radius:10px;padding:10px;font-size:.72rem;color:#c4c4d4;display:none}
+</style>
+</head>
+<body>
+<h1>فحص تثبيت التطبيق</h1>
+<p class="sub">افتح الصفحة دي من كروم الموبايل، استنى 6 ثواني، وابعت لقطة شاشة للنتيجة.</p>
+<p class="sub" id="vinfo"></p>
+<div id="out"></div>
+<div id="vlinks" style="display:flex;gap:8px;margin:10px 0"></div>
+<button id="again" type="button">أعد الفحص</button>
+<button id="cp" type="button" style="background:#1f2030">نسخ التقرير</button>
+<pre id="rep"></pre>
+<script>
+(function () {
+    var out = document.getElementById('out'), lines = [];
+    var bip = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; });
+
+    function row(state, title, detail) {
+        var d = document.createElement('div'); d.className = 'row ' + state;
+        var ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = state === 'ok' ? '✓' : state === 'bad' ? '✕' : state === 'warn' ? '!' : '…';
+        var b = document.createElement('div'); var t = document.createElement('b'); t.textContent = title; b.appendChild(t);
+        if (detail) { var s = document.createElement('small'); s.textContent = detail; b.appendChild(s); }
+        d.appendChild(ic); d.appendChild(b); out.appendChild(d);
+        lines.push((state === 'ok' ? '[OK] ' : state === 'bad' ? '[FAIL] ' : '[WARN] ') + title + (detail ? ' :: ' + detail : ''));
+    }
+    function img(url) {
+        return new Promise(function (res) {
+            var i = new Image(); i.onload = function () { res({ ok: true, w: i.naturalWidth, h: i.naturalHeight }); };
+            i.onerror = function () { res({ ok: false }); }; i.src = url + (url.indexOf('?') < 0 ? '?c=' : '&c=') + Date.now();
+        });
+    }
+    async function run() {
+        out.textContent = ''; lines = [];
+        row(location.protocol === 'https:' ? 'ok' : 'bad', 'الاتصال HTTPS', location.origin);
+        var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        row(standalone ? 'warn' : 'ok', standalone ? 'التطبيق شغّال كتطبيق بالفعل (مثبّت)' : 'مفتوح من المتصفح (مش تطبيق)', '');
+        row('warn', 'المتصفح', navigator.userAgent);
+        try { var est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (est && est.quota && est.quota < 130000000) row('warn', 'غالبًا تصفح خفي (Incognito): التثبيت بيتعطّل فيه', 'quota=' + est.quota); } catch (e) {}
+
+        var MURL = document.querySelector('link[rel="manifest"]').getAttribute('href');
+        var link = document.querySelector('link[rel="manifest"]');
+        row(link ? 'ok' : 'bad', 'رابط الـ manifest في الصفحة', link ? link.getAttribute('href') : 'مفيش');
+        var man = null;
+        try {
+            var r = await fetch(MURL, { cache: 'no-store' });
+            var ct = r.headers.get('content-type') || '';
+            var txt = await r.text();
+            row(r.ok ? 'ok' : 'bad', 'تحميل manifest: HTTP ' + r.status, 'final=' + r.url + (r.redirected ? '  (حصل تحويل redirect!)' : ''));
+            row(/json/i.test(ct) ? 'ok' : 'warn', 'نوع الملف Content-Type', ct || 'فاضي');
+            try { man = JSON.parse(txt); row('ok', 'الـ manifest JSON سليم', (man.name || '') + ' | display=' + man.display + ' | start_url=' + man.start_url); }
+            catch (e) { row('bad', 'الـ manifest مش JSON سليم (غالبًا بيرجّع صفحة HTML)', txt.slice(0, 80).replace(/\s+/g, ' ')); }
+        } catch (e) { row('bad', 'مقدرتش أحمّل الـ manifest', String(e)); }
+
+        if (man) {
+            row(man.name || man.short_name ? 'ok' : 'bad', 'الاسم name/short_name', man.name || man.short_name || '');
+            row(['standalone', 'fullscreen', 'minimal-ui'].indexOf(man.display) >= 0 ? 'ok' : 'bad', 'display', String(man.display));
+            var has192 = false, has512 = false;
+            for (var k = 0; k < (man.icons || []).length; k++) {
+                var ic = man.icons[k], u = new URL(ic.src, location.origin + '/').href;
+                var rr = await fetch(u, { cache: 'no-store' }).catch(function () { return null; });
+                var im = await img(u);
+                var okIcon = rr && rr.ok && im.ok;
+                row(okIcon ? 'ok' : 'bad', 'أيقونة ' + ic.sizes, 'HTTP ' + (rr ? rr.status : 'خطأ') + ' | ' + (rr ? rr.headers.get('content-type') : '') + (im.ok ? ' | فعليًا ' + im.w + 'x' + im.h : ' | الصورة ما اتحمّلتش') + (rr && rr.redirected ? ' | redirect!' : ''));
+                if (okIcon && im.w >= 192) has192 = true; if (okIcon && im.w >= 512) has512 = true;
+            }
+            row(has192 && has512 ? 'ok' : 'bad', 'أيقونات 192 و512 شغّالة', '');
+        }
+
+        try {
+            var sw = await fetch('/pwa-sw.js', { cache: 'no-store' });
+            row(sw.ok ? 'ok' : 'bad', 'ملف الـ Service Worker: HTTP ' + sw.status, 'type=' + (sw.headers.get('content-type') || '') + (sw.redirected ? ' redirect!' : ''));
+        } catch (e) { row('bad', 'ملف الـ Service Worker ما اتحمّلش', String(e)); }
+        try {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            if (!regs.length && window.__V !== 'nosw') { try { await navigator.serviceWorker.register('/pwa-sw.js', { scope: '/' }); await navigator.serviceWorker.ready; regs = await navigator.serviceWorker.getRegistrations(); } catch (e) { row('bad', 'تسجيل الـ Service Worker فشل', String(e)); } }
+            row(regs.length ? 'ok' : 'bad', 'Service Workers مسجّلة: ' + regs.length, regs.map(function (g) { return g.scope + ' → ' + ((g.active || g.waiting || g.installing || {}).scriptURL || '?'); }).join('\n'));
+            try { var ks = await caches.keys(); var has = false; for (var q = 0; q < ks.length; q++) { var cc = await caches.open(ks[q]); if (await cc.match('/offline.html')) has = true; } row(has ? 'ok' : 'warn', has ? 'صفحة الأوفلاين محفوظة (الـ SW الجديد شغّال)' : 'صفحة الأوفلاين لسه مش محفوظة — اعمل Reload مرة واحدة'); } catch (e) {}
+            row(navigator.serviceWorker.controller ? 'ok' : 'warn', navigator.serviceWorker.controller ? 'الصفحة متحكَّم فيها بالـ SW' : 'الصفحة لسه مش متحكَّم فيها (اعمل Reload مرة)', '');
+        } catch (e) { row('bad', 'Service Worker مش مدعوم', String(e)); }
+
+        await new Promise(function (r) { setTimeout(r, 3000); });
+        row(bip ? 'ok' : 'bad', bip ? 'كروم قال: التطبيق قابل للتثبيت ✅ (beforeinstallprompt)' : 'كروم ما بعتش إشارة «قابل للتثبيت» (beforeinstallprompt)', bip ? '' : 'لو كل اللي فوق ✓ يبقى السبب من كروم/الجهاز نفسه');
+        document.getElementById('rep').textContent = lines.join('\n');
+    }
+    document.getElementById('vinfo').textContent = 'نسخة الـ manifest المختبَرة: ' + window.__V;
+    var vl = document.getElementById('vlinks');
+    ['min', 'mid', 'full', 'nosw'].forEach(function (v) {
+        var a = document.createElement('a'); a.href = '?v=' + v; a.textContent = v;
+        a.style.cssText = 'flex:1;text-align:center;padding:10px;border-radius:10px;background:' + (v === window.__V ? '#7c3aed' : '#1f2030') + ';color:#fff;text-decoration:none;font-weight:800';
+        vl.appendChild(a);
+    });
+    document.getElementById('again').onclick = run;
+    document.getElementById('cp').onclick = function () { var p = document.getElementById('rep'); p.style.display = 'block'; try { navigator.clipboard.writeText(p.textContent); } catch (e) {} };
+    run();
+})();
+</script>
+</body>
+</html>

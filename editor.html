@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CCRAFT Editor">
+<link rel="manifest" href="editor.webmanifest">
+<script src="pwa-install.js" defer></script>
+<title>CCRAFT SPACE | محرر الأكواد</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | محرر الأكواد">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/editor">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/editor">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root {
+    --nova-primary: #8b5cf6;
+    --nova-accent: #a855f7;
+    --nova-primary-soft: rgba(139,92,246,0.14);
+    --nova-gradient: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    --nova-bg: #0b0c10;
+    --nova-bar: #12131a;
+    --nova-tabs: #0e0f15;
+    --nova-surface: #14151c;
+    --nova-card: #1a1c25;
+    --nova-border: rgba(255,255,255,0.08);
+    --nova-text: #eceef2;
+    --nova-text-dim: #9a9db0;
+    --nova-success: #4ade80;
+    --nova-danger: #f87171;
+    --nova-warn: #fbbf24;
+    --nova-code-bg: #0d0e13;
+
+    --tok-keyword: #c792ea;
+    --tok-const: #ff9d76;
+    --tok-global: #c084fc;
+    --tok-fn: #ffd479;
+    --tok-string: #a5d6a7;
+    --tok-comment: #6b7280;
+    --tok-number: #f78c6c;
+
+    --fs: 14px;
+    --lh: 22px;
+    --mono: 'Fira Code', 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0; padding: 0;
+    background: var(--nova-bg);
+    background-image: none;
+    color: var(--nova-text);
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+body {
+    position: fixed;
+    top: var(--vvt, 0px); left: 0; right: 0;
+    height: var(--vvh, 100dvh);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* إلغاء ستايل الأزرار العام (الـ hover بيرفع الزر على الموبايل) */
+button, a.icon-btn { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+button:hover, button:active { transform: none !important; filter: none !important; }
+button { gap: 6px; padding: 0; margin: 0; border-radius: 0; background: none; font-size: inherit; }
+button:focus-visible { outline: 2px solid var(--nova-accent); outline-offset: -2px; }
+
+.editor-app {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+    background: var(--nova-code-bg);
+}
+
+/* ===================== الشريط العلوي ===================== */
+.topbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: calc(5px + env(safe-area-inset-top)) 8px 5px;
+    background: var(--nova-bar);
+    border-bottom: 1px solid var(--nova-border);
+}
+.icon-btn {
+    flex: none;
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #c9cbd8;
+    font-size: 1.02rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; margin: 0; padding: 0;
+    text-decoration: none;
+    position: relative;
+}
+.icon-btn:active { background: rgba(255,255,255,0.09); }
+.icon-btn.active { color: #fff; background: var(--nova-primary-soft); }
+.tb-spacer { flex: 1 1 auto; min-width: 0; }
+
+.detect-btn {
+    flex: none;
+    height: 34px;
+    padding: 0 14px !important;
+    border-radius: 17px !important;
+    background: var(--nova-gradient) !important;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.78rem; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 2px 14px rgba(139,92,246,0.4);
+    margin-inline: 4px 2px;
+}
+.detect-btn:disabled { opacity: 0.8; cursor: progress; }
+.detect-btn .spin { display: none; }
+.detect-btn.busy .spin { display: inline-block; }
+.detect-btn.busy .bug { display: none; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.badge-dot {
+    position: absolute; top: 4px; left: 4px;
+    min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 8px; background: var(--nova-danger); color: #fff;
+    font-size: 0.6rem; font-weight: 900; line-height: 15px; text-align: center;
+    display: none;
+}
+.badge-dot.show { display: block; }
+
+/* ===================== التابات (زي VS Code) ===================== */
+.tabbar {
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    background: var(--nova-tabs);
+    border-bottom: 1px solid var(--nova-border);
+    height: 38px;
+}
+.tabs {
+    flex: 1 1 auto; min-width: 0;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+    flex: none;
+    display: flex; align-items: center; gap: 7px;
+    min-width: 96px; max-width: 170px;
+    padding: 0 8px 0 10px;
+    height: 100%;
+    border: none; border-radius: 0;
+    border-inline-end: 1px solid var(--nova-border);
+    border-top: 2px solid transparent;
+    background: transparent;
+    color: var(--nova-text-dim);
+    font-family: 'Fira Code', 'Tajawal', monospace;
+    font-size: 0.74rem; font-weight: 500;
+    cursor: pointer;
+}
+.tab.active {
+    background: var(--nova-code-bg);
+    color: #fff;
+    border-top-color: var(--nova-accent);
+}
+.tab .t-ico { font-size: 0.72rem; color: var(--nova-accent); flex: none; }
+.tab .t-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; unicode-bidi: plaintext; }
+.tab .t-dirty { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #c4b5fd; display: none; }
+.tab.dirty .t-dirty { display: block; }
+.tab .t-x {
+    flex: none; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; color: var(--nova-text-dim);
+}
+.tab .t-x:active { background: rgba(255,255,255,0.12); }
+.new-tab-btn {
+    flex: none; width: 40px; height: 100%;
+    background: transparent; border: none; color: var(--nova-text-dim);
+    font-size: 0.85rem; cursor: pointer; padding: 0;
+}
+.new-tab-btn:active { background: rgba(255,255,255,0.08); }
+
+/* ===================== بحث واستبدال ===================== */
+.find-bar {
+    flex: none;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--nova-surface);
+    border-bottom: 1px solid var(--nova-border);
+}
+.find-bar.show { display: flex; }
+.fb-row { display: flex; align-items: center; gap: 6px; }
+.fb-row input {
+    flex: 1 1 auto; min-width: 0; height: 34px;
+    background: var(--nova-code-bg);
+    border: 1px solid var(--nova-border);
+    border-radius: 8px;
+    color: var(--nova-text);
+    font-family: var(--mono); font-size: 0.8rem;
+    padding: 0 10px; margin: 0;
+    direction: ltr; text-align: left; outline: none;
+    box-shadow: none !important; transform: none !important; min-height: 0;
+}
+.fb-row input:focus { border-color: var(--nova-accent); background: var(--nova-code-bg); }
+.fb-btn {
+    flex: none; min-width: 34px; height: 34px; padding: 0 8px;
+    border-radius: 8px; border: 1px solid var(--nova-border);
+    background: rgba(255,255,255,0.04); color: var(--nova-text);
+    font-family: 'Tajawal', sans-serif; font-size: 0.74rem; font-weight: 800;
+    cursor: pointer;
+}
+.fb-btn:active { background: rgba(255,255,255,0.12); }
+.fb-btn.on { background: var(--nova-primary-soft); border-color: var(--nova-accent); color: #fff; }
+.fb-count { flex: none; min-width: 48px; text-align: center; font-size: 0.7rem; color: var(--nova-text-dim); font-family: var(--mono); direction: ltr; }
+
+/* ===================== منطقة المحرر ===================== */
+.editor-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    direction: ltr;
+    position: relative;
+    background: var(--nova-code-bg);
+}
+.gutter {
+    flex: none;
+    width: 44px;
+    overflow: hidden;
+    padding: 10px 0;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: var(--fs);
+    line-height: var(--lh);
+    color: #565a6e;
+    background: rgba(255,255,255,0.015);
+    border-right: 1px solid var(--nova-border);
+    user-select: none; -webkit-user-select: none;
+}
+.gutter div { height: var(--lh); padding: 0 9px 0 4px; position: relative; }
+.gutter div.cur { color: #d8ccff; font-weight: 700; }
+.gutter div.err::before, .gutter div.warn::before {
+    content: ''; position: absolute; left: 3px; top: 50%; width: 6px; height: 6px;
+    margin-top: -3px; border-radius: 50%; background: var(--nova-danger);
+}
+.gutter div.warn::before { background: var(--nova-warn); }
+
+.code-stack { flex: 1 1 auto; min-width: 0; position: relative; overflow: hidden; }
+
+#marks { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+#marksInner { position: relative; min-width: 100%; }
+.mk { position: absolute; left: 0; right: 0; }
+.mk.cur { background: rgba(255,255,255,0.045); box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), inset 0 -1px 0 rgba(255,255,255,0.03); }
+.mk.err { background: rgba(248,113,113,0.13); box-shadow: inset 3px 0 0 var(--nova-danger); }
+.mk.warn { background: rgba(251,191,36,0.10); box-shadow: inset 3px 0 0 var(--nova-warn); }
+.mk.err::after, .mk.warn::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 1px; height: 2px;
+    background: repeating-linear-gradient(135deg, var(--nova-danger) 0 3px, transparent 3px 6px); opacity: .75;
+}
+.mk.warn::after { background: repeating-linear-gradient(135deg, var(--nova-warn) 0 3px, transparent 3px 6px); }
+.mk.find { background: rgba(251,191,36,0.28); border-radius: 2px; left: auto; right: auto; }
+.mk.findcur { background: rgba(168,85,247,0.55); outline: 1px solid #c4b5fd; border-radius: 2px; left: auto; right: auto; }
+
+#codeHighlight, #codeInput {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: var(--fs);
+    line-height: var(--lh);
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    letter-spacing: 0;
+    white-space: pre;
+    overflow: auto;
+    direction: ltr;
+    text-align: left;
+    tab-size: 4; -moz-tab-size: 4;
+    border: none; border-radius: 0;
+}
+#codeHighlight { color: #d6d6e2; pointer-events: none; z-index: 1; overflow: hidden; background: none; }
+#codeHighlight code { font: inherit; }
+#codeInput {
+    background: transparent !important;
+    color: transparent;
+    caret-color: #d8ccff;
+    outline: none;
+    resize: none;
+    z-index: 2;
+    width: 100%; height: 100%; min-height: 0;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none;
+    -webkit-text-fill-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139,92,246,0.45) transparent;
+}
+#codeInput::placeholder { -webkit-text-fill-color: #4a4a6a; color: #4a4a6a; font-family: 'Tajawal', var(--mono); opacity: 1; }
+#codeInput::selection { background: rgba(139,92,246,0.5); -webkit-text-fill-color: transparent; }
+#codeInput::-webkit-scrollbar { width: 6px; height: 6px; }
+#codeInput::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.45); border-radius: 6px; border: none; }
+#codeInput::-webkit-scrollbar-track { background: transparent; }
+#codeHighlight .tok-kw { color: var(--tok-keyword); font-weight: 600; }
+#codeHighlight .tok-const { color: var(--tok-const); }
+#codeHighlight .tok-gl { color: var(--tok-global); }
+#codeHighlight .tok-fn { color: var(--tok-fn); }
+#codeHighlight .tok-str { color: var(--tok-string); }
+#codeHighlight .tok-cm { color: var(--tok-comment); font-style: italic; }
+#codeHighlight .tok-num { color: var(--tok-number); }
+.char-probe { position: absolute; visibility: hidden; pointer-events: none; white-space: pre; font-family: var(--mono); font-size: var(--fs); font-variant-ligatures: none; left: -9999px; top: 0; }
+
+/* ===================== شريط الاقتراحات + الرموز السريعة (زي Acode) ===================== */
+.keys-row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    direction: ltr;
+    gap: 5px;
+    padding: 5px 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: var(--nova-bar);
+    border-top: 1px solid var(--nova-border);
+}
+.keys-row::-webkit-scrollbar { display: none; }
+.keys-group { display: flex; align-items: center; gap: 5px; flex: none; }
+.sg-sep { flex: none; width: 1px; height: 22px; background: var(--nova-border); margin: 0 3px; display: none; }
+.sg-sep.show { display: block; }
+.kbtn {
+    flex: none;
+    min-width: 38px; height: 36px;
+    padding: 0 10px !important;
+    border-radius: 9px !important;
+    border: 1px solid var(--nova-border);
+    background: var(--nova-card);
+    color: #e4e4f0;
+    font-family: var(--mono);
+    font-size: 0.88rem; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+}
+.kbtn:active { background: rgba(139,92,246,0.3); border-color: var(--nova-accent); }
+.kbtn.fn { color: #d8ccff; font-size: 0.8rem; }
+.kbtn.word { font-size: 0.78rem; color: var(--tok-keyword); }
+.kbtn.sg {
+    background: rgba(168,85,247,0.14);
+    border-color: rgba(168,85,247,0.4);
+    color: #e9d5ff; font-weight: 600;
+}
+
+/* ===================== شريط الحالة ===================== */
+.statusbar {
+    flex: none;
+    display: flex; align-items: center; gap: 2px;
+    padding: 0 6px calc(0px + env(safe-area-inset-bottom));
+    min-height: 26px;
+    background: linear-gradient(90deg, #6d28d9, #7c3aed);
+    color: #fff;
+    font-size: 0.68rem; font-weight: 700;
+    direction: rtl;
+}
+body.kb .statusbar { display: none; }
+.sb-item {
+    flex: none; height: 26px; padding: 0 8px !important; border: none; background: transparent;
+    color: #fff; font-family: 'Tajawal', var(--mono); font-size: 0.68rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer; border-radius: 0 !important;
+}
+.sb-item:active { background: rgba(255,255,255,0.18); }
+.sb-item .num { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+.sb-spacer { flex: 1 1 auto; }
+.sb-nova.busy i { animation: spin 0.9s linear infinite; }
+
+/* ===================== الأدراج (ملفاتي / نوفا) ===================== */
+.sidebar-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 90; opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+.sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+
+.nova-panel, .files-panel {
+    position: fixed; top: 0; bottom: 0; right: 0;
+    width: min(340px, 90vw);
+    background: var(--nova-surface);
+    border-left: 1px solid var(--nova-border);
+    z-index: 100;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    padding-top: env(safe-area-inset-top);
+}
+.nova-panel.open, .files-panel.open { transform: translateX(0); }
+
+.fp-head, .np-head {
+    flex: none;
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--nova-border);
+}
+.fp-head h2, .np-head h2 {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 0.92rem; font-weight: 900; margin: 0;
+    background: var(--nova-gradient);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.small-x { width: 32px !important; height: 32px !important; font-size: 0.85rem !important; }
+.fp-actions { flex: none; display: flex; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--nova-border); }
+.fp-btn {
+    flex: 1 1 auto;
+    background: var(--nova-primary-soft);
+    border: 1px solid rgba(139,92,246,0.3);
+    color: #c4b5fd;
+    border-radius: 10px !important;
+    padding: 9px !important;
+    font-size: 0.76rem; font-weight: 800;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+}
+.fp-btn:active { background: rgba(139,92,246,0.25); }
+.fp-list {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.fp-hint { flex: none; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); font-size: 0.68rem; color: var(--nova-text-dim); line-height: 1.6; text-align: center; }
+
+.conv-item {
+    flex: none; display: flex; align-items: center; gap: 8px;
+    padding: 11px 12px; border-radius: 10px;
+    font-size: 0.84rem; color: var(--nova-text-dim); cursor: pointer;
+}
+.conv-item:active { background: rgba(255,255,255,0.06); }
+.conv-item.active { background: var(--nova-primary-soft); color: var(--nova-text); }
+.conv-item .conv-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv-item .conv-del { flex: none; font-size: 0.85rem; color: var(--nova-text-dim); padding: 4px 8px; border-radius: 6px; }
+.conv-item .conv-del:active { color: var(--nova-danger); background: rgba(248,113,113,0.15); }
+
+.nova-avatar {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--nova-gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: #fff; box-shadow: 0 0 14px rgba(168,85,247,0.45);
+}
+.np-head .nova-avatar { width: 30px; height: 30px; font-size: 0.85rem; }
+.np-actions { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--nova-border); }
+.np-action {
+    flex: none;
+    background: var(--nova-primary-soft);
+    border: 1px solid rgba(139,92,246,0.3);
+    color: #c4b5fd;
+    border-radius: 8px !important;
+    padding: 7px 10px !important;
+    font-size: 0.72rem; font-weight: 800;
+    cursor: pointer; font-family: 'Tajawal', sans-serif;
+}
+.np-action:active { background: rgba(139,92,246,0.25); }
+.np-chat { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; }
+.np-empty { margin: auto 0; text-align: center; color: var(--nova-text-dim); font-size: 0.8rem; padding: 20px; line-height: 1.7; }
+.message-row { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
+.message-row.user { flex-direction: row-reverse; align-self: flex-end; max-width: 90%; }
+.message-row.nova { align-self: flex-start; max-width: 96%; width: 100%; }
+.msg-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; margin-top: 2px; }
+.message-row.user .msg-avatar { background: var(--nova-gradient); color: white; font-weight: 900; }
+.message-row.nova .msg-avatar { background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); }
+.msg-bubble { min-width: 0; padding: 9px 12px; border-radius: 14px; font-size: 0.82rem; line-height: 1.6; word-break: break-word; overflow-wrap: anywhere; }
+.message-row.user .msg-bubble { background: var(--nova-gradient); color: white; border-bottom-left-radius: 4px; }
+.message-row.nova .msg-bubble { background: var(--nova-card); border: 1px solid var(--nova-border); border-bottom-right-radius: 4px; direction: rtl; text-align: right; flex: 1 1 auto; }
+.np-code-block { direction: ltr; text-align: left; background: var(--nova-code-bg); border: 1px solid var(--nova-border); border-radius: 10px; margin: 8px 0; overflow: hidden; }
+.np-code-block pre { margin: 0; padding: 10px; overflow-x: auto; }
+.np-code-block code { font-family: var(--mono); font-size: 0.76rem; color: #d6d6e2; white-space: pre; }
+.np-copy-btn {
+    display: block; width: 100%;
+    background: rgba(139,92,246,0.15); border: none; border-top: 1px solid var(--nova-border);
+    color: #c4b5fd; padding: 7px !important; font-size: 0.72rem; font-weight: 800;
+    cursor: pointer; font-family: 'Tajawal', sans-serif;
+}
+.typing-dots { display: flex; gap: 5px; padding: 3px 0; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--nova-accent); animation: bounce 1.2s ease infinite; }
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-5px);opacity:1} }
+.np-input-bar { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--nova-border); }
+#npInput {
+    flex: 1 1 auto; min-width: 0;
+    background: var(--nova-card); border: 1px solid var(--nova-border);
+    border-radius: 14px; padding: 10px 13px; color: var(--nova-text);
+    font-family: 'Tajawal', sans-serif; font-size: 0.85rem; outline: none; resize: none; max-height: 90px; min-height: 0;
+    line-height: 1.5; direction: rtl; margin: 0 !important;
+    box-shadow: none !important; transform: none !important;
+}
+#npInput::placeholder { color: var(--nova-text-dim); }
+#npInput:focus { border-color: var(--nova-accent); background: var(--nova-card); }
+#npSendBtn {
+    flex: none; width: 40px; height: 40px; border-radius: 50% !important;
+    background: var(--nova-gradient); color: white; border: none; font-size: 0.95rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    margin: 0; padding: 0; box-shadow: 0 4px 14px rgba(168,85,247,0.3);
+}
+#npSendBtn:disabled { opacity: 0.4; }
+
+/* ===================== Bottom sheet (الأوامر / المقتطفات) ===================== */
+.sheet {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    max-width: 640px; margin: 0 auto;
+    max-height: min(72%, 560px);
+    background: var(--nova-surface);
+    border: 1px solid var(--nova-border); border-bottom: none;
+    border-radius: 18px 18px 0 0;
+    z-index: 120;
+    display: flex; flex-direction: column;
+    transform: translateY(105%);
+    transition: transform 0.25s ease;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.sheet.open { transform: translateY(0); }
+.sheet-grab { flex: none; width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.18); margin: 8px auto 4px; }
+.sheet-search { flex: none; padding: 6px 12px 8px; }
+.sheet-search input {
+    width: 100%; height: 40px; margin: 0 !important;
+    background: var(--nova-code-bg); border: 1px solid var(--nova-border); border-radius: 10px;
+    color: var(--nova-text); font-family: 'Tajawal', sans-serif; font-size: 0.88rem;
+    padding: 0 12px; outline: none; box-shadow: none !important; transform: none !important; min-height: 0;
+}
+.sheet-search input:focus { border-color: var(--nova-accent); background: var(--nova-code-bg); }
+.sheet-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 8px 10px; }
+.cmd {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 11px 10px !important; border: none; border-radius: 10px !important;
+    background: transparent; color: var(--nova-text);
+    font-family: 'Tajawal', sans-serif; font-size: 0.88rem; font-weight: 700; text-align: start; cursor: pointer;
+}
+.cmd:active { background: rgba(139,92,246,0.16); }
+.cmd .c-ico { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--nova-primary-soft); color: #c4b5fd; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+.cmd .c-label { flex: 1 1 auto; min-width: 0; }
+.cmd .c-hint { flex: none; font-size: 0.66rem; color: var(--nova-text-dim); font-family: var(--mono); direction: ltr; }
+.cmd .c-prev { display: block; font-family: var(--mono); font-size: 0.66rem; font-weight: 400; color: var(--nova-text-dim); direction: ltr; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.sheet-empty { text-align: center; color: var(--nova-text-dim); font-size: 0.8rem; padding: 22px; }
+
+/* ===================== إشعار نوفا بالأخطاء ===================== */
+.nova-notice {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px;
+    max-width: 560px; margin: 0 auto;
+    max-height: min(62%, 520px);
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(34,28,56,0.98), rgba(22,20,34,0.98));
+    border: 1px solid rgba(168,85,247,0.55);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(139,92,246,0.15);
+    z-index: 150;
+    transform: translateY(-130%);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(.2,.9,.3,1), opacity 0.25s ease;
+    pointer-events: none;
+}
+.nova-notice.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.nn-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 11px 12px 9px; }
+.nn-title { flex: 1 1 auto; min-width: 0; }
+.nn-title b { display: block; font-size: 0.88rem; font-weight: 900; color: #fff; }
+.nn-title span { display: block; font-size: 0.7rem; color: var(--nova-text-dim); margin-top: 2px; }
+.nn-fixall {
+    flex: none; height: 32px; padding: 0 12px !important; border-radius: 16px !important;
+    background: var(--nova-gradient); color: #fff; font-family: 'Tajawal', sans-serif;
+    font-size: 0.74rem; font-weight: 800; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.nn-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.nn-item {
+    flex: none; display: flex; flex-direction: column; gap: 8px;
+    background: rgba(255,255,255,0.045); border: 1px solid var(--nova-border);
+    border-radius: 12px; padding: 10px 11px;
+}
+.nn-item.stale { opacity: 0.55; }
+.nn-top { display: flex; align-items: flex-start; gap: 9px; }
+.nn-sev { flex: none; margin-top: 2px; font-size: 0.9rem; }
+.nn-sev.error { color: var(--nova-danger); }
+.nn-sev.warning { color: var(--nova-warn); }
+.nn-msg { flex: 1 1 auto; min-width: 0; font-size: 0.8rem; line-height: 1.6; color: var(--nova-text); word-break: break-word; }
+.nn-line { flex: none; font-family: var(--mono); font-size: 0.68rem; color: #c4b5fd; background: var(--nova-primary-soft); border-radius: 6px; padding: 2px 7px; direction: ltr; cursor: pointer; border: none; height: auto; }
+.nn-fix-preview { tab-size: 2; direction: ltr; text-align: left; font-family: var(--mono); font-size: 0.7rem; line-height: 1.5; background: var(--nova-code-bg); border: 1px solid var(--nova-border); border-radius: 8px; padding: 6px 8px; color: #a5d6a7; white-space: pre; overflow-x: auto; max-height: 96px; }
+.nn-acts { display: flex; gap: 8px; }
+.nn-btn {
+    flex: none; height: 30px; padding: 0 12px !important; border-radius: 8px !important;
+    border: 1px solid var(--nova-border); background: rgba(255,255,255,0.05); color: var(--nova-text);
+    font-family: 'Tajawal', sans-serif; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.nn-btn.primary { background: var(--nova-gradient); border: none; color: #fff; }
+.nn-btn:disabled { opacity: .45; }
+.nn-ok { padding: 4px 12px 14px; font-size: 0.78rem; color: var(--nova-success); line-height: 1.6; }
+.nn-note { padding: 0 12px 8px; font-size: 0.68rem; color: var(--nova-text-dim); }
+
+/* ===================== توست ===================== */
+.nova-toast {
+    position: fixed;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--nova-card);
+    border: 1px solid var(--nova-primary);
+    border-radius: 50px;
+    padding: 9px 20px;
+    font-size: 0.82rem; font-weight: 800;
+    z-index: 400;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    max-width: 88vw; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+    pointer-events: none;
+}
+.nova-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+#ccraftLangFab { display: none !important; }
+
+/* ===================== التفاف السطور (للكود العريض) ===================== */
+body.wrap #codeHighlight, body.wrap #codeInput {
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; overflow-x: hidden;
+}
+body.wrap #codeInput { scrollbar-width: none; }
+body.wrap #codeInput::-webkit-scrollbar { display: none; }
+body.wrap #codeHighlight code { display: block; }
+#codeHighlight .hl { min-height: var(--lh); }
+.sb-item.on { background: rgba(255,255,255,0.22); }
+.icon-btn.on { color: #fff; background: var(--nova-primary-soft); }
+
+/* ===================== التيرمنال ===================== */
+.term-panel {
+    flex: none; display: none; flex-direction: column;
+    height: var(--termh, 210px); max-height: 62%; min-height: 90px;
+    background: #08090d; border-top: 1px solid rgba(139,92,246,0.45);
+    direction: ltr; text-align: left;
+}
+body.term-open .term-panel { display: flex; }
+.term-grab { flex: none; height: 14px; cursor: ns-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.term-grab::after { content: ''; width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.2); }
+.term-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 4px 12px; font-size: 0.72rem; font-weight: 800; color: #c4b5fd; }
+.term-head .term-sub { flex: 1 1 auto; min-width: 0; font-weight: 500; color: var(--nova-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Tajawal', sans-serif; direction: rtl; text-align: left; }
+.term-head button { flex: none; width: 28px; height: 24px; border: none; background: transparent; color: var(--nova-text-dim); border-radius: 6px !important; cursor: pointer; }
+.term-head button:active { background: rgba(255,255,255,0.1); }
+.term-out { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 2px 12px 6px; font-family: var(--mono); font-size: 0.74rem; line-height: 1.55; color: #c9cbd8; user-select: text; -webkit-user-select: text; }
+.term-out .tl { white-space: pre-wrap; word-break: break-all; }
+.term-out .cmd { color: #c4b5fd; }
+.term-out .nova { color: #f0abfc; }
+.term-out .ok { color: var(--nova-success); }
+.term-out .err { color: var(--nova-danger); }
+.term-out .dim { color: #6b7280; }
+.term-in { flex: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--nova-border); }
+body:not(.kb) .term-in { padding-bottom: 7px; }
+.term-in span { color: #a855f7; font-weight: 900; font-family: var(--mono); }
+.term-in input { flex: 1 1 auto; min-width: 0; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; outline: 0; box-shadow: none !important; color: var(--nova-text); font: inherit; font-family: var(--mono); font-size: 16px; direction: ltr; text-align: left; height: 28px; }
+.term-in button { flex: none; height: 28px; padding: 0 10px !important; border-radius: 8px !important; background: var(--nova-primary-soft); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+.np-term-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(240,171,252,0.12); border: 1px solid rgba(240,171,252,0.35); color: #f0abfc; border-radius: 8px; padding: 4px 9px; font-size: 0.7rem; font-weight: 800; }
+@media (max-width: 400px) { .icon-btn { width: 35px; } .topbar { gap: 2px; } }
+
+
+@media (max-width: 370px) {
+    .detect-btn .lbl { display: none; }
+    .detect-btn { padding: 0 11px !important; }
+}
+
+/* ===== خلّي سكربتك قصير ===== */
+.short-strip { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--nova-bar); border-bottom: 1px solid rgba(255,255,255,0.06); }
+.short-strip .ss-ex { flex: 1; min-width: 0; direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', Consolas, monospace; font-size: .66rem; color: #a3a8b8; background: rgba(255,255,255,0.04); border: 1px dashed rgba(251,191,36,0.35); border-radius: 8px; padding: 9px 10px; }
+.short-strip .ss-btn { flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: .88rem; font-weight: 900; color: #3b2a00 !important; background: linear-gradient(135deg,#fde68a,#f59e0b) !important; box-shadow: 0 2px 14px rgba(245,158,11,.35) !important; display: inline-flex; align-items: center; gap: 7px; touch-action: manipulation; }
+.short-modal { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.62); }
+.short-modal[hidden] { display: none; }
+.sm-box { width: 100%; max-width: 480px; max-height: 92vh; max-height: 92dvh; overflow: auto; background: #14151d; border: 1px solid rgba(255,255,255,.1); border-radius: 20px 20px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); }
+@media (min-width: 560px) { .short-modal { align-items: center; } .sm-box { border-radius: 20px; } }
+.sm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 1.05rem; }
+.sm-head b i { color: #f59e0b; margin-inline-end: 6px; }
+.sm-body p { margin: 0 0 12px; font-size: .88rem; line-height: 1.8; color: #c9cddb; }
+.sm-body .sm-code { direction: ltr; text-align: left; font-family: 'JetBrains Mono', Consolas, monospace; font-size: .74rem; line-height: 1.7; word-break: break-all; padding: 12px; margin: 0 0 12px; border-radius: 12px; background: #0b0c10; border: 1px solid rgba(251,191,36,.35); color: #fde68a; }
+.sm-body label { display: block; margin: 0 0 6px; font-size: .8rem; font-weight: 700; color: #a3a8b8; }
+.sm-body input[type=text] { width: 100%; padding: 12px 14px; margin-bottom: 12px; font-size: 16px; font-family: 'Tajawal', sans-serif; color: #fff; background: #0b0c10; border: 1px solid rgba(255,255,255,.12); border-radius: 11px; outline: none; }
+.sm-body .sm-opt { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: .8rem; line-height: 1.7; color: #c9cddb; cursor: pointer; }
+.sm-body .sm-opt input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.sm-body .sm-meta { margin: 0 0 12px; font-size: .78rem; color: #a3a8b8; }
+.sm-body .sm-meta.bad { color: #f87171; }
+.sm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 12px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: .95rem; font-weight: 900; color: #fff; background: var(--nova-gradient); text-decoration: none; touch-action: manipulation; }
+.sm-btn.gold { color: #3b2a00 !important; background: linear-gradient(135deg,#fde68a,#f59e0b) !important; }
+.sm-btn.ghost { color: #e5e7f0 !important; background: rgba(255,255,255,.08) !important; box-shadow: none !important; font-weight: 700; }
+.sm-btn:disabled { opacity: .55; cursor: progress; }
+.sm-err { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-size: .82rem; color: #fecaca; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.35); }
+@media (max-width: 420px) { .short-strip .ss-btn .sm-txt { display: none; } }
+
+/* ===== تصميم هادي وواضح (بدون لمعان ولا سماوي) ===== */
+:root { --nova-primary:#9b8be0; --nova-accent:#b3a6ea; --nova-primary-soft:rgba(155,139,224,.13); --nova-gradient:linear-gradient(135deg,#8d7bdc,#7b69cc); --nova-bg:#0d0e12; --nova-bar:#13141a; --nova-tabs:#101116; --nova-surface:#15161d; --nova-card:#1a1b23; --nova-border:rgba(255,255,255,.07); --nova-code-bg:#0e0f14; }
+.detect-btn { box-shadow:none !important; background:#2b2842 !important; border:1px solid rgba(155,139,224,.35) !important; color:#e6e0ff !important; padding:0 12px !important; }
+.run-btn { flex:none; height:34px; padding:0 14px !important; border-radius:17px !important; background:#3f7d5c !important; color:#fff !important; font-family:'Tajawal',sans-serif; font-size:.78rem; font-weight:800; display:inline-flex; align-items:center; gap:7px; border:0; box-shadow:none !important; cursor:pointer; }
+.run-btn:disabled { opacity:.6; cursor:progress; }
+.topbar { gap:3px; }
+#termBtn[hidden] { display:none !important; }
+.nova-avatar { box-shadow:none !important; }
+.np-send, #npSendBtn { box-shadow:none !important; }
+.statusbar { background:#1d1b2e !important; }
+#codeInput::selection { background:rgba(155,139,224,.4); }
+.term-panel, .run-panel { border-top-color:rgba(155,139,224,.35); }
+.run-panel { flex:none; display:none; flex-direction:column; height:var(--runh,200px); max-height:55%; min-height:90px; background:#08090d; border-top:1px solid rgba(155,139,224,.35); direction:ltr; text-align:left; }
+.run-panel.open { display:flex; }
+.run-panel .tl.print { color:#e4e6ee; } .run-panel .tl.warn { color:#fbbf24; } .run-panel .tl.error { color:#f87171; cursor:pointer; }
+.run-panel .tl.info, .run-panel .tl.dim { color:#8b8fa3; } .run-panel .tl.ok { color:#6fcf97; }
+.empty-start { position:absolute; left:44px; right:0; top:44px; bottom:0; z-index:5; display:flex; justify-content:center; align-items:flex-start; padding:8px 14px; pointer-events:none; direction:rtl; overflow:auto; }
+.empty-start[hidden] { display:none; }
+.es-card { pointer-events:auto; width:100%; max-width:440px; background:var(--nova-card); border:1px solid var(--nova-border); border-radius:16px; padding:16px; font-family:'Tajawal',sans-serif; }
+.es-title { font-size:1.02rem; font-weight:900; color:#ece8ff; display:flex; align-items:center; gap:8px; }
+.es-sub { font-size:.8rem; color:var(--nova-text-dim); margin:4px 0 10px; line-height:1.6; }
+.es-card textarea { width:100%; min-height:64px; resize:none; background:#0e0f14; color:var(--nova-text); border:1px solid var(--nova-border); border-radius:12px; padding:10px 12px; font-family:'Tajawal',sans-serif; font-size:16px; outline:none; direction:rtl; }
+.es-card textarea:focus { border-color:rgba(155,139,224,.6); }
+.es-go { width:100%; height:42px; margin-top:8px; border:0; border-radius:12px !important; background:var(--nova-gradient) !important; color:#fff !important; font-family:'Tajawal',sans-serif; font-size:.92rem; font-weight:900; cursor:pointer; box-shadow:none !important; display:flex; align-items:center; justify-content:center; gap:8px; }
+.es-go:disabled { opacity:.6; cursor:progress; }
+.es-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.es-chip { border:1px solid var(--nova-border) !important; background:rgba(255,255,255,.04) !important; color:#cfcbe6 !important; border-radius:999px !important; padding:6px 11px !important; font-family:'Tajawal',sans-serif; font-size:.74rem; cursor:pointer; box-shadow:none !important; }
+.es-hint { margin-top:10px; font-size:.72rem; color:#767a8e; text-align:center; }
+.agent-steps { margin-top:8px; font-size:.72rem; color:var(--nova-text-dim); line-height:1.7; }
+@media (max-width:420px) { .run-btn .lbl, .detect-btn .lbl { font-size:.74rem; } .run-btn { padding:0 11px !important; } }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<div class="editor-app" id="app">
+
+    <!-- الشريط العلوي -->
+    <div class="topbar">
+        <a class="icon-btn" href="index.html" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية"><i class="fa-solid fa-house" aria-hidden="true"></i></a>
+        <button class="icon-btn" onclick="toggleFilesPanel(true)" title="ملفاتي" aria-label="ملفاتي"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
+        <button class="run-btn" id="runBtn" onclick="runCode()" title="شغّل الكود في المحاكي"><i class="fa-solid fa-play" aria-hidden="true"></i><span class="lbl">تشغيل</span></button>
+        <button class="detect-btn" id="detectBtn" onclick="runDetect()" title="كشف الأخطاء في الكود">
+            <i class="fa-solid fa-bug bug" aria-hidden="true"></i><i class="fa-solid fa-spinner spin" aria-hidden="true"></i><span class="lbl">كشف أخطاء</span>
+        </button>
+        <div class="tb-spacer"></div>
+        <button class="icon-btn" id="searchBtn" onclick="toggleFind()" title="بحث واستبدال" aria-label="بحث"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        <button class="icon-btn" id="termBtn" onclick="toggleTerm()" title="تيرمنال" aria-label="تيرمنال" hidden><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+        <button class="icon-btn" id="novaBtn" onclick="togglePanel(true)" title="اسأل نوفا" aria-label="نوفا"><i class="fa-solid fa-robot" aria-hidden="true"></i></button>
+        <button class="icon-btn" onclick="openPalette()" title="الأوامر" aria-label="الأوامر"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
+    </div>
+
+    <!-- التابات -->
+    <div class="tabbar">
+        <div class="tabs" id="tabs"></div>
+        <button class="new-tab-btn" onclick="newTab()" title="تاب جديد" aria-label="تاب جديد"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    </div>
+
+
+    <!-- خلّي سكربتك قصير -->
+    <div class="short-strip" id="shortStrip" data-no-i18n>
+        <code class="ss-ex" dir="ltr" title="مثال على السطر القصير">loadstring(game:HttpGet("https://api.ccraftspace.dpdns.org/p/b1bf73d14f94478ebf3af5ed1fdd704a"))()</code>
+        <button class="ss-btn" id="shortBtn" type="button" onclick="openShort()"><i class="fa-solid fa-link" aria-hidden="true"></i> خلّي سكربتك قصير</button>
+    </div>
+
+    <!-- بحث واستبدال -->
+    <div class="find-bar" id="findBar">
+        <div class="fb-row">
+            <input id="findInput" type="text" placeholder="بحث..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <span class="fb-count" id="findCount">0/0</span>
+            <button class="fb-btn" onclick="findStep(-1)" title="السابق" aria-label="السابق"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+            <button class="fb-btn" onclick="findStep(1)" title="التالي" aria-label="التالي"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+            <button class="fb-btn" id="fbCase" onclick="toggleCase()" title="حساس لحالة الحروف">Aa</button>
+            <button class="fb-btn" onclick="toggleFind(false)" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="fb-row">
+            <input id="replaceInput" type="text" placeholder="استبدال بـ..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="fb-btn" onclick="replaceOne()">استبدل</button>
+            <button class="fb-btn" onclick="replaceAllMatches()">الكل</button>
+        </div>
+    </div>
+
+    <!-- المحرر -->
+    <div class="editor-wrap">
+        <div class="empty-start" id="emptyStart" data-no-i18n hidden>
+            <div class="es-card">
+                <div class="es-title"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> اصنع سكربتك من نوفا</div>
+                <div class="es-sub">اوصف اللي عايزه وهتكتبه نوفا لك في المحرر — أو اضغط على أي مكان فاضي واكتب بنفسك.</div>
+                <textarea id="esInput" rows="2" placeholder="مثال: سكربت GUI فيه زر يغيّر سرعة الشخصية"></textarea>
+                <button class="es-go" id="esGo" type="button"><i class="fa-solid fa-robot" aria-hidden="true"></i> اكتب لي السكربت</button>
+                <div class="es-chips">
+                    <button class="es-chip" type="button" data-p="سكربت GUI بسيط فيه زر وسلايدر يتحكم في سرعة الشخصية">GUI + سرعة</button>
+                    <button class="es-chip" type="button" data-p="سكربت يطبع اسم كل لاعب بيدخل اللعبة ويعمله leaderstats فيه نقاط">leaderstats</button>
+                    <button class="es-chip" type="button" data-p="سكربت قفز لا نهائي (infinite jump) للاعب المحلي">قفز لا نهائي</button>
+                    <button class="es-chip" type="button" data-p="سكربت بيعمل Part بيدوّر ويغيّر لونه كل ثانية">Part يلف</button>
+                </div>
+            </div>
+        </div>
+        <div class="gutter" id="gutter"><div>1</div></div>
+        <div class="code-stack" id="codeStack">
+            <div id="marks"><div id="marksInner"></div></div>
+            <pre id="codeHighlight" aria-hidden="true"><code></code></pre>
+            <textarea id="codeInput" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-gramm="false" aria-label="محرر الكود" placeholder="-- ابدأ الكتابة هنا..."></textarea>
+        </div>
+    </div>
+
+    <!-- شاشة البداية: بتظهر لما المحرر يبقى فاضي -->
+    <!-- المحاكي -->
+    <div class="run-panel" id="runPanel" data-no-i18n>
+        <div class="term-head">
+            <span><i class="fa-solid fa-play" aria-hidden="true"></i> المحاكي</span>
+            <span class="term-sub">Lua 5.3 مبسّط — مش Roblox حقيقي (مفيش نت ولا أحداث لعبة)</span>
+            <button onclick="runCode()" title="شغّل تاني" aria-label="شغّل تاني"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+            <button onclick="$('runOut').textContent=''" title="مسح" aria-label="مسح"><i class="fa-solid fa-broom" aria-hidden="true"></i></button>
+            <button onclick="closeRun()" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        </div>
+        <div class="term-out" id="runOut"></div>
+    </div>
+
+    <!-- التيرمنال: أوامر تعديل على نص الكود بس (من غير تنفيذ كود) -->
+    <div class="term-panel" id="termPanel" data-no-i18n>
+        <div class="term-grab" id="termGrab" aria-hidden="true"></div>
+        <div class="term-head">
+            <span><i class="fa-solid fa-terminal" aria-hidden="true"></i> TERMINAL</span>
+            <span class="term-sub">بيعدّل نص الكود بس — اكتب help</span>
+            <button onclick="$('termOut').textContent=''" title="مسح الشاشة" aria-label="مسح الشاشة"><i class="fa-solid fa-broom" aria-hidden="true"></i></button>
+            <button onclick="toggleTerm(false)" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        </div>
+        <div class="term-out" id="termOut"></div>
+        <form class="term-in" id="termForm" autocomplete="off">
+            <span>&gt;</span>
+            <input id="termIn" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="help" aria-label="أمر التيرمنال">
+            <button type="submit">تنفيذ</button>
+        </form>
+    </div>
+
+    <!-- اقتراحات + رموز سريعة -->
+    <div class="keys-row" id="keysRow">
+        <div class="keys-group" id="sgBox"></div>
+        <div class="sg-sep" id="sgSep"></div>
+        <div class="keys-group" id="keysBox"></div>
+    </div>
+
+    <!-- شريط الحالة -->
+    <div class="statusbar" id="statusbar">
+        <button class="sb-item" id="sbProblems" onclick="onProblemsClick()" title="المشاكل">
+            <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i><span class="num" id="sbErr">0</span>
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span class="num" id="sbWarn">0</span>
+        </button>
+        <button class="sb-item" onclick="gotoLinePrompt()" title="الانتقال لسطر"><span class="num" id="sbPos">Ln 1, Col 1</span></button>
+        <div class="sb-spacer"></div>
+        <button class="sb-item" id="sbWrap" onclick="toggleWrap()" title="التفاف السطور"><i class="fa-solid fa-text-width" aria-hidden="true"></i></button>
+        <button class="sb-item" id="sbTerm" onclick="toggleTerm()" title="تيرمنال"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+        <button class="sb-item" onclick="changeFont(1, true)" title="حجم الخط"><i class="fa-solid fa-text-height" aria-hidden="true"></i><span class="num" id="sbFont">14</span></button>
+        <button class="sb-item" onclick="openPalette('snip')" title="مقتطفات"><span>Luau</span></button>
+        <button class="sb-item sb-nova" id="sbNova" onclick="togglePanel(true)" title="نوفا"><i class="fa-solid fa-robot" aria-hidden="true"></i><span id="sbNovaTxt">نوفا</span></button>
+    </div>
+
+</div>
+
+<div class="sidebar-backdrop" id="backdrop" onclick="closeAllPanels()"></div>
+
+<!-- ملفاتي -->
+<aside class="files-panel" id="filesPanel">
+    <div class="fp-head">
+        <span style="font-size:1.1rem;color:#c4b5fd;"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></span>
+        <h2>ملفاتي</h2>
+        <button class="icon-btn small-x" onclick="toggleFilesPanel(false)" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="fp-actions">
+        <button class="fp-btn" onclick="saveCurrentFile()"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ الحالي</button>
+        <button class="fp-btn" onclick="saveAsNewFile()"><i class="fa-solid fa-plus" aria-hidden="true"></i> حفظ كملف جديد</button>
+    </div>
+    <div class="fp-list" id="filesList"></div>
+    <div class="fp-hint">تقدر تشفّر أي ملف بكلمة سر وقت الحفظ — التشفير بسيط ومحلي بالكامل جوه المتصفح من غير أي سيرفر</div>
+</aside>
+
+<!-- نوفا -->
+<aside class="nova-panel" id="novaPanel">
+    <div class="np-head">
+        <div class="nova-avatar"><i class="fa-solid fa-robot" aria-hidden="true"></i></div>
+        <h2>مساعد نوفا للكود</h2>
+        <button class="icon-btn small-x" onclick="togglePanel(false)" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="np-actions">
+        <button class="np-action" onclick="askNova('اشرحلي الكود ده بالتفصيل، من غير ما تديني كود جديد، فسّر بس')"><i class="fa-solid fa-book-open" aria-hidden="true"></i> اشرح الكود</button>
+        <button class="np-action" onclick="togglePanel(false); runDetect()"><i class="fa-solid fa-bug" aria-hidden="true"></i> كشف الأخطاء</button>
+        <button class="np-action" onclick="askNova('حسّن أداء وتنظيم الكود ده وابعتلي الكود الكامل بعد التحسين')"><i class="fa-solid fa-bolt" aria-hidden="true"></i> حسّن الكود</button>
+        <button class="np-action" onclick="askNova('كمل الكود ده بمنطقية وابعتلي الكود الكامل بعد الإكمال')"><i class="fa-solid fa-plus" aria-hidden="true"></i> أكمل الكود</button>
+    </div>
+    <div class="np-chat" id="npChat" data-no-i18n>
+        <div class="np-empty" id="npEmpty">اسألني عن أي حاجة في الكود اللي بتكتبه، أو دوس على زر جاهز فوق <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></div>
+    </div>
+    <div class="np-input-bar">
+        <textarea id="npInput" rows="1" placeholder="اكتب سؤالك لنوفا..."></textarea>
+        <button id="npSendBtn" onclick="sendNovaMessage()" aria-label="إرسال"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+    </div>
+</aside>
+
+<!-- الأوامر / المقتطفات -->
+<div class="sheet" id="sheet" role="dialog" aria-label="الأوامر">
+    <div class="sheet-grab"></div>
+    <div class="sheet-search"><input id="sheetInput" type="text" placeholder="اكتب اسم أمر..." autocomplete="off" spellcheck="false"></div>
+    <div class="sheet-list" id="sheetList"></div>
+</div>
+
+<!-- إشعار نوفا بالأخطاء -->
+<div class="nova-notice" id="notice" role="status" aria-live="polite"></div>
+
+<div class="nova-toast" id="novaToast"></div>
+
+<!-- نافذة خلّي سكربتك قصير -->
+<div class="short-modal" id="shortModal" hidden data-no-i18n>
+    <div class="sm-box" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+        <div class="sm-head"><b id="smTitle"><i class="fa-solid fa-link" aria-hidden="true"></i> خلّي سكربتك قصير</b>
+            <button class="icon-btn small-x" type="button" onclick="closeShort()" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        <div class="sm-body" id="smBody"></div>
+    </div>
+</div>
+
+
+<script>
+/* ================================================================
+   إعدادات عامة
+   ================================================================ */
+const NOVA_URL = "https://api.ccraftspace.dpdns.org";
+const $ = (id) => document.getElementById(id);
+
+const codeInput = $('codeInput');
+
+const codeHiPre = $('codeHighlight');
+const codeHi    = codeHiPre.querySelector('code');
+const gutter    = $('gutter');
+const marksEl   = $('marks');
+const marksInner = $('marksInner');
+const sgBox     = $('sgBox');
+const sgSep     = $('sgSep');
+const keysBox   = $('keysBox');
+const keysRow   = $('keysRow');
+const novaPanel = $('novaPanel');
+const filesPanel = $('filesPanel');
+const backdrop  = $('backdrop');
+const sheetEl   = $('sheet');
+const noticeEl  = $('notice');
+const npChat    = $('npChat');
+const npInput   = $('npInput');
+const npSendBtn = $('npSendBtn');
+
+const PADX = 12, PADY = 10, TABW = 4;
+
+/* التفاف السطور: للكود العريض (الافتراضي شغّال على الموبايل) */
+let wrapOn = false;
+try {
+    const w = localStorage.getItem('ccraftEditorWrap');
+    wrapOn = w === null ? matchMedia('(max-width: 760px)').matches : w === '1';
+} catch {}
+let lineTops = null, lineHs = null, gutterKey = '';
+document.body.classList.toggle('wrap', wrapOn);
+codeInput.setAttribute('wrap', wrapOn ? 'soft' : 'off');
+
+/* هوية المستخدم لجلسات نوفا الخاصة بالمحرر */
+let userId = localStorage.getItem('novaUserId');
+if (!userId) {
+    userId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('novaUserId', userId);
+}
+const editorSessionKey = userId + '::editor';
+const lintSessionKey   = userId + '::lint';
+
+function uid(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+let toastTimer = 0;
+function showToast(msg) {
+    const t = $('novaToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ================================================================
+   قوائم الكلمات لـ Luau / Roblox
+   ================================================================ */
+const KEYWORDS = ['and','break','do','else','elseif','end','for','function','if','in',
+    'local','not','or','repeat','return','then','until','while','self','continue'];
+const CONSTS = ['true','false','nil'];
+const GLOBALS = ['game','workspace','script','Instance','Vector3','Vector2','CFrame','Color3',
+    'UDim2','UDim','Enum','Ray','BrickColor','TweenInfo','Random','math','string','table','os',
+    'task','Players','Workspace','Humanoid','require','typeof','warn','print','pairs','ipairs',
+    'pcall','xpcall','wait','spawn','delay','tick','tostring','tonumber','type','select','unpack',
+    'setmetatable','getmetatable','error','assert','next','rawget','rawset','loadstring'];
+
+const SUGGESTIONS = [
+    'print(', 'pairs(', 'ipairs(', 'pcall(', 'xpcall(', 'require(', 'typeof(', 'warn(', 'tostring(', 'tonumber(',
+    'wait(', 'task.wait(', 'task.spawn(', 'task.delay(', 'task.defer(', 'spawn(', 'delay(', 'tick()',
+    'local function', 'function', 'end', 'if', 'then', 'else', 'elseif', 'for', 'while',
+    'repeat', 'until', 'return', 'break', 'continue', 'do', 'not', 'and', 'or', 'nil', 'true', 'false', 'self',
+    'game', 'game:GetService("', 'workspace', 'script', 'script.Parent',
+    'Instance.new("', 'Vector3.new(', 'Vector2.new(', 'CFrame.new(', 'CFrame.Angles(',
+    'Color3.fromRGB(', 'Color3.new(', 'UDim2.new(', 'UDim.new(', 'Enum.',
+    'BrickColor.new("', 'TweenInfo.new(', 'Random.new()',
+    'math.random(', 'math.floor(', 'math.ceil(', 'math.abs(', 'math.huge', 'math.clamp(', 'math.sin(', 'math.cos(',
+    'string.format(', 'string.sub(', 'string.find(', 'string.split(', 'string.gsub(', 'string.lower(', 'string.upper(',
+    'table.insert(', 'table.remove(', 'table.concat(', 'table.find(', 'table.sort(', 'os.time()', 'os.clock()',
+    'Players.LocalPlayer', 'Players.PlayerAdded:Connect(function(',
+    'Humanoid', 'Humanoid.Died:Connect(function()', 'Humanoid.WalkSpeed', 'Humanoid.JumpPower',
+    'RunService.Heartbeat:Connect(function(', 'RunService.RenderStepped:Connect(function(',
+    ':Connect(function(', ':FindFirstChild("', ':WaitForChild("', ':IsA("',
+    ':Destroy()', ':Clone()', ':GetChildren()', ':GetDescendants()', ':FireServer(', ':FireClient(', ':InvokeServer(',
+    'LocalPlayer.Character', 'Character.HumanoidRootPart', 'HumanoidRootPart.CFrame', 'HumanoidRootPart.Position'
+];
+
+/* ================================================================
+   تلوين الكود (Syntax Highlighting)
+   ================================================================ */
+const masterRe = new RegExp(
+    '(--\\[(=*)\\[[\\s\\S]*?\\]\\2\\])' +           // 1: block comment (2: = signs)
+    '|(--[^\\n]*)' +                                 // 3: line comment
+    '|(\\[(=*)\\[[\\s\\S]*?\\]\\5\\])' +             // 4: long string (5: = signs)
+    '|("(?:[^"\\\\\\n]|\\\\.)*"?)' +                 // 6: double-quoted string
+    "|('(?:[^'\\\\\\n]|\\\\.)*'?)" +                 // 7: single-quoted string
+    '|\\b(' + KEYWORDS.join('|') + ')\\b' +          // 8: keyword
+    '|\\b(' + CONSTS.join('|') + ')\\b' +            // 9: const
+    '|\\b(' + GLOBALS.join('|') + ')\\b' +           // 10: global
+    '|\\b(\\d+\\.?\\d*(?:[eE][+-]?\\d+)?|0[xX][0-9a-fA-F]+)\\b' + // 11: number
+    '|\\b([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()'        // 12: function call
+, 'g');
+
+function tokSpan(cls, m) {
+    if (m.indexOf('\n') < 0) return '<span class="' + cls + '">' + m + '</span>';
+    return m.split('\n').map(part => '<span class="' + cls + '">' + part + '</span>').join('\n');
+}
+function highlight(code) {
+    return escapeHtml(code).replace(masterRe, (m, bc, _e1, lc, ls, _e2, dq, sq, kw, cn, gl, num, fn) => {
+        if (bc !== undefined || lc !== undefined) return tokSpan('tok-cm', m);
+        if (ls !== undefined || dq !== undefined || sq !== undefined) return tokSpan('tok-str', m);
+        if (kw !== undefined) return '<span class="tok-kw">' + m + '</span>';
+        if (cn !== undefined) return '<span class="tok-const">' + m + '</span>';
+        if (gl !== undefined) return '<span class="tok-gl">' + m + '</span>';
+        if (num !== undefined) return '<span class="tok-num">' + m + '</span>';
+        if (fn !== undefined) return '<span class="tok-fn">' + m + '</span>';
+        return m;
+    });
+}
+
+/* ================================================================
+   خط المحرر + قياس عرض الحرف
+   ================================================================ */
+let fontSize = parseInt(localStorage.getItem('ccraftEditorFs') || '14', 10);
+if (!(fontSize >= 11 && fontSize <= 22)) fontSize = 14;
+let LH = 22, CW = 8.4;
+const probe = document.createElement('span');
+probe.className = 'char-probe';
+$('codeStack').appendChild(probe);
+
+function measureChar() {
+    probe.textContent = 'M'.repeat(100);
+    const w = probe.getBoundingClientRect().width / 100;
+    if (w > 2) CW = w;
+}
+function applyFont() {
+    LH = Math.round(fontSize * 1.6);
+    document.documentElement.style.setProperty('--fs', fontSize + 'px');
+    document.documentElement.style.setProperty('--lh', LH + 'px');
+    measureChar();
+    $('sbFont').textContent = fontSize;
+    gutterCount = -1;
+    renderAll();
+}
+function changeFont(delta, wrap) {
+    let n = fontSize + delta;
+    if (n > 22) n = wrap ? 12 : 22;
+    if (n < 11) n = 11;
+    fontSize = n;
+    try { localStorage.setItem('ccraftEditorFs', String(n)); } catch {}
+    applyFont();
+}
+
+/* ================================================================
+   حالة التابات والجلسة
+   ================================================================ */
+const SESSION_KEY = 'ccraftEditorSession_v2';
+const OLD_DEFAULT = `-- اكتب سكربت الروبلوكس بتاعك هنا
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+\tprint(player.Name .. " انضم للعبة")
+end)`;
+const DEFAULT_CODE = '';
+
+let tabs = [];
+let activeId = null;
+function activeTab() { return tabs.find(t => t.id === activeId); }
+function isDirty(t) { return t.code !== t.clean; }
+
+function loadSession() {
+    try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (s && Array.isArray(s.tabs) && s.tabs.length) {
+            tabs = s.tabs.map(t => ({
+                id: t.id || uid('t'), name: String(t.name || 'سكربت'), code: String(t.code || '') === OLD_DEFAULT ? '' : String(t.code || ''),
+                clean: String(t.clean || '') === OLD_DEFAULT ? '' : (typeof t.clean === 'string' ? t.clean : String(t.code || '')),
+                fileId: t.fileId || null, encrypted: false, issues: []
+            }));
+            activeId = tabs.some(t => t.id === s.active) ? s.active : tabs[0].id;
+            return true;
+        }
+    } catch {}
+    return false;
+}
+let persistTimer = 0;
+function persistSession() {
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(() => {
+        try {
+            const keep = tabs.filter(t => !t.encrypted).map(t => ({ id: t.id, name: t.name, code: t.code, clean: t.clean, fileId: t.fileId }));
+            if (!keep.length) { localStorage.removeItem(SESSION_KEY); return; }
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ tabs: keep, active: keep.some(t => t.id === activeId) ? activeId : keep[0].id }));
+        } catch {}
+    }, 400);
+}
+
+const tabEls = {};
+function renderTabs() {
+    const wrap = $('tabs');
+    wrap.innerHTML = '';
+    tabs.forEach(t => {
+        const d = document.createElement('div');
+        d.className = 'tab' + (t.id === activeId ? ' active' : '') + (isDirty(t) ? ' dirty' : '');
+        d.setAttribute('role', 'tab');
+        d.tabIndex = 0;
+        d.innerHTML = '<i class="fa-solid ' + (t.encrypted ? 'fa-lock' : 'fa-file-code') + ' t-ico" aria-hidden="true"></i>' +
+            '<span class="t-name"></span><span class="t-dirty"></span>' +
+            '<span class="t-x" role="button" aria-label="إغلاق التاب"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>';
+        d.querySelector('.t-name').textContent = t.name;
+        d.addEventListener('click', () => switchTab(t.id));
+        d.querySelector('.t-x').addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
+        wrap.appendChild(d);
+        tabEls[t.id] = d;
+    });
+    const a = tabEls[activeId];
+    if (a) { try { a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch {} }
+}
+function updateTabDirty() {
+    const t = activeTab(), el = t && tabEls[t.id];
+    if (el) el.classList.toggle('dirty', isDirty(t));
+}
+
+function saveViewState() {
+    const t = activeTab();
+    if (!t) return;
+    t.code = codeInput.value;
+    t.sel = [codeInput.selectionStart, codeInput.selectionEnd];
+    t.scroll = [codeInput.scrollTop, codeInput.scrollLeft];
+}
+function loadActiveIntoEditor() {
+    const t = activeTab();
+    codeInput.value = t.code;
+    const len = t.code.length, sel = t.sel || [0, 0];
+    try { codeInput.setSelectionRange(Math.min(sel[0], len), Math.min(sel[1], len)); } catch {}
+    renderAll();
+    const sc = t.scroll || [0, 0];
+    codeInput.scrollTop = sc[0]; codeInput.scrollLeft = sc[1];
+    syncScroll();
+    if (findOpen) { computeMatches(); renderMarks(); }
+}
+function switchTab(id) {
+    if (id === activeId || !tabs.some(t => t.id === id)) return;
+    saveViewState();
+    activeId = id;
+    loadActiveIntoEditor();
+    renderTabs();
+    hideNotice();
+    persistSession();
+}
+function newTab(name, code, fileId, encrypted) {
+    saveViewState();
+    const n = tabs.length + 1;
+    const t = { id: uid('t'), name: name || ('سكربت ' + n), code: code || '', clean: code || '', fileId: fileId || null, encrypted: !!encrypted, issues: [] };
+    tabs.push(t);
+    activeId = t.id;
+    loadActiveIntoEditor();
+    renderTabs();
+    hideNotice();
+    persistSession();
+    if (!code) { try { codeInput.focus(); } catch {} }
+    return t;
+}
+function closeTab(id) {
+    const i = tabs.findIndex(t => t.id === id);
+    if (i < 0) return;
+    const t = tabs[i];
+    if (id === activeId) t.code = codeInput.value;
+    if (isDirty(t) && t.code.trim() && !confirm('"' + t.name + '" فيه تعديلات مش محفوظة. تقفله برضه؟')) return;
+    tabs.splice(i, 1);
+    if (!tabs.length) {
+        tabs.push({ id: uid('t'), name: 'سكربت 1', code: '', clean: '', fileId: null, encrypted: false, issues: [] });
+        activeId = tabs[0].id;
+    } else if (id === activeId) {
+        activeId = tabs[Math.min(i, tabs.length - 1)].id;
+    }
+    loadActiveIntoEditor();
+    renderTabs();
+    hideNotice();
+    persistSession();
+}
+function renameTab() {
+    const t = activeTab();
+    const name = prompt('اسم جديد للتاب:', t.name);
+    if (!name || !name.trim()) return;
+    t.name = name.trim();
+    if (t.fileId) {
+        const files = loadFiles(), f = files.find(x => x.id === t.fileId);
+        if (f) { f.name = t.name; saveFilesList(files); }
+    }
+    renderTabs();
+    persistSession();
+}
+
+/* ================================================================
+   عرض: الأرقام + التلوين + العلامات (السطر الحالي / الأخطاء / البحث)
+   ================================================================ */
+let gutterCount = -1, lineTotal = 1, curLine = 1, curCol = 1;
+let gutterCurEl = null;
+
+function linesHtml(html) {
+    return html.split('\n').map(l => '<div class="hl">' + l + '&#8203;</div>').join('');
+}
+function measureLines() {
+    const kids = codeHi.children, n = kids.length;
+    lineTops = new Array(n); lineHs = new Array(n);
+    for (let i = 0; i < n; i++) { lineTops[i] = kids[i].offsetTop; lineHs[i] = kids[i].offsetHeight; }
+}
+function lineTop(line) { return wrapOn && lineTops && lineTops[line - 1] != null ? lineTops[line - 1] : PADY + (line - 1) * LH; }
+function lineH(line) { return wrapOn && lineHs && lineHs[line - 1] ? lineHs[line - 1] : LH; }
+function toggleWrap(force) {
+    wrapOn = force !== undefined ? !!force : !wrapOn;
+    try { localStorage.setItem('ccraftEditorWrap', wrapOn ? '1' : '0'); } catch {}
+    document.body.classList.toggle('wrap', wrapOn);
+    codeInput.setAttribute('wrap', wrapOn ? 'soft' : 'off');
+    $('sbWrap').classList.toggle('on', wrapOn);
+    gutterCount = -1; gutterKey = '';
+    renderAll();
+    if (wrapOn) { codeInput.scrollLeft = 0; syncScroll(); }
+    showToast(wrapOn ? 'التفاف السطور: شغّال' : 'التفاف السطور: مقفول');
+}
+function renderAll() {
+    const v = codeInput.value;
+    const html = v.length > 400000 ? escapeHtml(v) : highlight(v);
+    if (wrapOn) { codeHi.innerHTML = linesHtml(html); measureLines(); }
+    else { codeHi.innerHTML = html + '\n'; lineTops = lineHs = null; }
+    renderGutter();
+    renderMarks();
+    updateStatus();
+    syncScroll();
+    updateEmptyState();
+}
+function renderGutter() {
+    const v = codeInput.value;
+    let n = 1;
+    for (let i = 0; i < v.length; i++) if (v.charCodeAt(i) === 10) n++;
+    lineTotal = n;
+    if (wrapOn && lineHs && lineHs.length === n) {
+        const key = n + ':' + lineHs.join(',');
+        if (key !== gutterKey) {
+            let h = '';
+            for (let i = 0; i < n; i++) h += '<div style="height:' + lineHs[i] + 'px">' + (i + 1) + '</div>';
+            gutter.innerHTML = h;
+            gutterKey = key; gutterCount = -1; gutterCurEl = null;
+            gutter.style.width = (Math.max(2, String(n).length) * CW + 22) + 'px';
+        }
+    } else if (n !== gutterCount) {
+        gutterKey = '';
+        let h = '';
+        for (let i = 1; i <= n; i++) h += '<div>' + i + '</div>';
+        gutter.innerHTML = h;
+        gutterCount = n;
+        gutterCurEl = null;
+        gutter.style.width = (Math.max(2, String(n).length) * CW + 22) + 'px';
+    }
+    updateGutterMarks();
+}
+function updateGutterMarks() {
+    if (gutterCurEl) gutterCurEl.classList.remove('cur');
+    const kids = gutter.children;
+    gutterCurEl = kids[curLine - 1] || null;
+    if (gutterCurEl) gutterCurEl.classList.add('cur');
+    for (let i = 0; i < kids.length; i++) { if (kids[i].classList.contains('err') || kids[i].classList.contains('warn')) kids[i].classList.remove('err', 'warn'); }
+    const t = activeTab();
+    (t && t.issues || []).forEach(is => {
+        const k = kids[is.line - 1];
+        if (k) k.classList.add(is.severity === 'warning' ? 'warn' : 'err');
+    });
+}
+function syncScroll() {
+    const st = codeInput.scrollTop, sl = codeInput.scrollLeft;
+    codeHiPre.scrollTop = st; codeHiPre.scrollLeft = sl;
+    gutter.scrollTop = st;
+    marksEl.scrollTop = st; marksEl.scrollLeft = sl;
+}
+
+function colsFor(str, startCol) {
+    let c = startCol || 0;
+    for (let i = 0; i < str.length; i++) c += str[i] === '\t' ? TABW - (c % TABW) : 1;
+    return c;
+}
+function renderMarks() {
+    const v = codeInput.value;
+    marksInner.style.height = (wrapOn ? codeInput.scrollHeight : lineTotal * LH + PADY * 2) + 'px';
+    marksInner.style.width = (wrapOn ? codeInput.clientWidth : Math.max(codeInput.scrollWidth, codeInput.clientWidth)) + 'px';
+    let h = '';
+    const row = (cls, line) => '<div class="mk ' + cls + '" style="top:' + lineTop(line) + 'px;height:' + lineH(line) + 'px"></div>';
+    h += row('cur', curLine);
+    const t = activeTab();
+    (t && t.issues || []).forEach(is => { h += row(is.severity === 'warning' ? 'warn' : 'err', is.line); });
+    if (findOpen && findMatches.length) {
+        const q = $('findInput').value.length;
+        const starts = [0];
+        for (let i = 0; i < v.length; i++) if (v.charCodeAt(i) === 10) starts.push(i + 1);
+        const limit = Math.min(findMatches.length, 400);
+        for (let k = 0; k < limit; k++) {
+            const m = findMatches[k];
+            let lo = 0, hi = starts.length - 1;
+            while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= m) lo = mid; else hi = mid - 1; }
+            const ls = starts[lo];
+            if (wrapOn && lineTops) { h += wrapFindMarks(lo, m - ls, m - ls + q, k === findIdx); continue; }
+            const c0 = colsFor(v.slice(ls, m), 0);
+            const c1 = colsFor(v.slice(m, m + q), c0);
+            h += '<div class="mk ' + (k === findIdx ? 'findcur' : 'find') + '" style="top:' + (PADY + lo * LH) + 'px;height:' + LH + 'px;left:' + (PADX + c0 * CW) + 'px;width:' + ((c1 - c0) * CW) + 'px"></div>';
+        }
+    }
+    marksInner.innerHTML = h;
+}
+
+function wrapFindMarks(lineIdx, a, b, cur) {
+    const el = codeHi.children[lineIdx];
+    if (!el) return '';
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node, off = 0, sN = null, sO = 0, eN = null, eO = 0;
+    while ((node = tw.nextNode())) {
+        const len = node.nodeValue.length;
+        if (!sN && a <= off + len) { sN = node; sO = Math.max(0, a - off); }
+        if (!eN && b <= off + len) { eN = node; eO = Math.max(0, b - off); break; }
+        off += len;
+    }
+    if (!sN || !eN) return '';
+    const rg = document.createRange();
+    try { rg.setStart(sN, sO); rg.setEnd(eN, eO); } catch { return ''; }
+    const base = codeHiPre.getBoundingClientRect();
+    let out = '';
+    for (const r of rg.getClientRects()) {
+        if (r.width < 1) continue;
+        out += '<div class="mk ' + (cur ? 'findcur' : 'find') + '" style="top:' + (r.top - base.top + codeHiPre.scrollTop) + 'px;height:' + r.height + 'px;left:' + (r.left - base.left + codeHiPre.scrollLeft) + 'px;width:' + r.width + 'px"></div>';
+    }
+    return out;
+}
+function posToLineCol(v, pos) {
+    let line = 1, last = -1;
+    for (let i = 0; i < pos; i++) if (v.charCodeAt(i) === 10) { line++; last = i; }
+    return { line, col: pos - last };
+}
+function updateCaret() {
+    const v = codeInput.value;
+    const back = codeInput.selectionDirection === 'backward';
+    const pos = back ? codeInput.selectionStart : codeInput.selectionEnd;
+    const lc = posToLineCol(v, pos);
+    curLine = lc.line; curCol = lc.col;
+    renderMarks();
+    updateGutterMarks();
+    updateStatus();
+}
+let caretRaf = 0;
+function scheduleCaret() {
+    if (caretRaf) return;
+    caretRaf = requestAnimationFrame(() => { caretRaf = 0; updateCaret(); });
+}
+function updateStatus() {
+    const selLen = Math.abs(codeInput.selectionEnd - codeInput.selectionStart);
+    $('sbPos').textContent = 'Ln ' + curLine + ', Col ' + curCol + (selLen ? ' (' + selLen + ')' : '');
+    const t = activeTab();
+    const is = (t && t.issues) || [];
+    $('sbErr').textContent = is.filter(i => i.severity !== 'warning').length;
+    $('sbWarn').textContent = is.filter(i => i.severity === 'warning').length;
+}
+function lineStartOffset(v, line) {
+    let idx = 0;
+    for (let l = 1; l < line; l++) { const n = v.indexOf('\n', idx); if (n < 0) return v.length; idx = n + 1; }
+    return idx;
+}
+function scrollToLine(line, center) {
+    const top = lineTop(line), lh = lineH(line);
+    const st = codeInput.scrollTop, ch = codeInput.clientHeight;
+    if (center) codeInput.scrollTop = Math.max(0, top - ch / 3);
+    else if (top < st + LH) codeInput.scrollTop = Math.max(0, top - LH);
+    else if (top + lh > st + ch - LH) codeInput.scrollTop = top + lh + LH - ch;
+}
+function gotoLine(n) {
+    n = Math.max(1, Math.min(lineTotal, n | 0));
+    const off = lineStartOffset(codeInput.value, n);
+    codeInput.setSelectionRange(off, off);
+    scrollToLine(n, true);
+    updateCaret();
+}
+function gotoLinePrompt() {
+    const r = prompt('الانتقال لسطر رقم (1 - ' + lineTotal + '):', String(curLine));
+    if (r === null) return;
+    const n = parseInt(r, 10);
+    if (n >= 1) { gotoLine(n); try { codeInput.focus({ preventScroll: true }); } catch {} }
+}
+
+/* ================================================================
+   عمليات التحرير (قابلة للتراجع Undo/Redo الأصلي للمتصفح)
+   ================================================================ */
+let internalEdit = false;
+function withFocus(fn) {
+    const was = document.activeElement === codeInput;
+    let prev = '';
+    if (!was) { prev = codeInput.inputMode; codeInput.inputMode = 'none'; codeInput.focus({ preventScroll: true }); }
+    try { fn(); } finally { if (!was) { codeInput.blur(); codeInput.inputMode = prev || ''; } }
+}
+function editText(start, end, text, selStart, selEnd) {
+    withFocus(() => {
+        internalEdit = true;
+        try {
+            codeInput.setSelectionRange(start, end);
+            let ok = false;
+            try { ok = text === '' ? (start === end ? true : document.execCommand('delete')) : document.execCommand('insertText', false, text); } catch { ok = false; }
+            if (!ok) { codeInput.setRangeText(text, start, end, 'end'); codeInput.dispatchEvent(new Event('input', { bubbles: true })); }
+        } finally { internalEdit = false; }
+        if (selStart != null) codeInput.setSelectionRange(selStart, selEnd != null ? selEnd : selStart);
+    });
+    scheduleCaret();
+}
+function replaceAllText(txt, caret) {
+    const old = codeInput.selectionStart;
+    editText(0, codeInput.value.length, txt, caret != null ? caret : Math.min(old, txt.length));
+}
+function typeText(text) {
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd;
+    if (text.length === 1 && s === e && handleTypedChar(text)) return;
+    editText(s, e, text, s + text.length);
+}
+
+const AUTO_PAIRS = { '(': ')', '{': '}', '[': ']', '"': '"', "'": "'" };
+const AUTO_CLOSERS = [')', '}', ']', '"', "'"];
+function handleTypedChar(ch) {
+    const s = codeInput.selectionStart, v = codeInput.value, next = v[s], prev = v[s - 1];
+    if (AUTO_CLOSERS.includes(ch) && next === ch) { codeInput.setSelectionRange(s + 1, s + 1); scheduleCaret(); return true; }
+    if (Object.prototype.hasOwnProperty.call(AUTO_PAIRS, ch)) {
+        if ((ch === '"' || ch === "'") && prev && /[A-Za-z0-9_]/.test(prev)) return false;
+        if (next && /[A-Za-z0-9_]/.test(next)) return false;
+        editText(s, s, ch + AUTO_PAIRS[ch], s + 1);
+        return true;
+    }
+    return false;
+}
+function smartEnter() {
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd, v = codeInput.value;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    const before = v.slice(ls, s);
+    const indent = (before.match(/^[ \t]*/) || [''])[0];
+    const trimmed = before.trim();
+    const pc = v[s - 1], nc = v[e];
+    if ((pc === '{' && nc === '}') || (pc === '(' && nc === ')') || (pc === '[' && nc === ']')) {
+        editText(s, e, '\n' + indent + '\t' + '\n' + indent, s + 1 + indent.length + 1);
+        return;
+    }
+    let extra = '';
+    if (/(\bthen|\bdo|\belse|\brepeat|function\s*[\w.:]*\s*\([^)]*\)|[{(\[])$/.test(trimmed)) extra = '\t';
+    editText(s, e, '\n' + indent + extra);
+}
+function selectedLinesRange() {
+    const v = codeInput.value, s = codeInput.selectionStart, e = codeInput.selectionEnd;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    let le = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e);
+    if (le < 0) le = v.length;
+    return { ls, le, s, e };
+}
+function indentLines(dir) {
+    const v = codeInput.value, { ls, le, s, e } = selectedLinesRange();
+    const lines = v.slice(ls, le).split('\n');
+    const out = dir > 0 ? lines.map(l => '\t' + l) : lines.map(l => l.replace(/^(\t| {1,4})/, ''));
+    const res = out.join('\n');
+    if (res === v.slice(ls, le)) return;
+    if (s === e) {
+        const delta = out[0].length - lines[0].length;
+        const c = Math.max(ls, s + delta);
+        editText(ls, le, res, c);
+    } else {
+        editText(ls, le, res, ls, ls + res.length);
+    }
+}
+function tabKey(shift) {
+    if (shift) { indentLines(-1); return; }
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd;
+    if (s === e || codeInput.value.slice(s, e).indexOf('\n') < 0) { editText(s, e, '\t', s + 1); return; }
+    indentLines(1);
+}
+function toggleComment() {
+    const v = codeInput.value, { ls, le, s, e } = selectedLinesRange();
+    const lines = v.slice(ls, le).split('\n');
+    const nonEmpty = lines.filter(l => l.trim());
+    if (!nonEmpty.length) return;
+    const allC = nonEmpty.every(l => /^\s*--/.test(l));
+    const out = lines.map(l => {
+        if (!l.trim()) return l;
+        if (allC) return l.replace(/^(\s*)-- ?/, '$1');
+        const m = l.match(/^\s*/)[0];
+        return m + '-- ' + l.slice(m.length);
+    });
+    const res = out.join('\n');
+    if (s === e) editText(ls, le, res, Math.max(ls, s + (res.length - (le - ls))));
+    else editText(ls, le, res, ls, ls + res.length);
+}
+function doUndo() { withFocus(() => { try { document.execCommand('undo'); } catch {} }); scheduleCaret(); }
+function doRedo() { withFocus(() => { try { document.execCommand('redo'); } catch {} }); scheduleCaret(); }
+function moveCaret(dir) {
+    const v = codeInput.value;
+    const back = codeInput.selectionDirection === 'backward';
+    let p = codeInput.selectionStart === codeInput.selectionEnd ? codeInput.selectionStart : (back ? codeInput.selectionStart : codeInput.selectionEnd);
+    if (dir === 'left') p = Math.max(0, p - 1);
+    else if (dir === 'right') p = Math.min(v.length, p + 1);
+    else {
+        const ls = v.lastIndexOf('\n', p - 1) + 1, col = p - ls;
+        if (dir === 'up') {
+            if (ls === 0) p = 0;
+            else { const pe = ls - 1, ps = v.lastIndexOf('\n', pe - 1) + 1; p = Math.min(ps + col, pe); }
+        } else {
+            const ne = v.indexOf('\n', p);
+            if (ne < 0) p = v.length;
+            else { const ns = ne + 1; let nn = v.indexOf('\n', ns); if (nn < 0) nn = v.length; p = Math.min(ns + col, nn); }
+        }
+    }
+    codeInput.setSelectionRange(p, p);
+    const lc = posToLineCol(v, p);
+    scrollToLine(lc.line, false);
+    scheduleCaret();
+}
+
+/* ================================================================
+   ترتيب الكود (Format) لـ Luau
+   ================================================================ */
+function formatLuau(src) {
+    const lines = src.replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let level = 0, inLong = null;
+    for (const raw of lines) {
+        if (inLong) {
+            out.push(raw);
+            if (raw.indexOf(inLong) >= 0) inLong = null;
+            continue;
+        }
+        const trimmed = raw.trim();
+        if (!trimmed) { out.push(''); continue; }
+        // نبني نسخة نضيفة من السطر من غير نصوص أو تعليقات
+        let clean = '', i = 0;
+        while (i < trimmed.length) {
+            const ch = trimmed[i];
+            if (ch === '"' || ch === "'") {
+                let j = i + 1;
+                while (j < trimmed.length && trimmed[j] !== ch) { if (trimmed[j] === '\\') j++; j++; }
+                clean += ' '.repeat(Math.min(j, trimmed.length - 1) - i + 1);
+                i = j + 1; continue;
+            }
+            if (ch === '-' && trimmed[i + 1] === '-') {
+                const lm = trimmed.slice(i + 2).match(/^\[(=*)\[/);
+                if (lm) {
+                    const close = ']' + lm[1] + ']';
+                    const k = trimmed.indexOf(close, i + 2 + lm[0].length);
+                    if (k < 0) inLong = close; else { i = k + close.length; continue; }
+                }
+                break;
+            }
+            if (ch === '[') {
+                const lm = trimmed.slice(i).match(/^\[(=*)\[/);
+                if (lm) {
+                    const close = ']' + lm[1] + ']';
+                    const k = trimmed.indexOf(close, i + lm[0].length);
+                    if (k < 0) { inLong = close; break; }
+                    clean += ' '.repeat(k + close.length - i); i = k + close.length; continue;
+                }
+            }
+            clean += ch; i++;
+        }
+        let lead = 0, rest = clean;
+        const leadRe = /^\s*(end\b|until\b|\}|elseif\b|else\b)/;
+        let m;
+        while ((m = leadRe.exec(rest))) {
+            lead++;
+            rest = rest.slice(m[0].length);
+            if (m[1] === 'else' || m[1] === 'elseif') break;
+        }
+        let delta = 0, skipThen = false;
+        const tokRe = /\b(function|then|do|repeat|end|until|elseif|else)\b|[{}]/g;
+        let tk;
+        while ((tk = tokRe.exec(clean))) {
+            const w = tk[0];
+            if (w === 'function' || w === 'do' || w === 'repeat' || w === '{') delta++;
+            else if (w === 'then') { if (skipThen) skipThen = false; else delta++; }
+            else if (w === 'end' || w === 'until' || w === '}') delta--;
+            else if (w === 'elseif') skipThen = true;
+        }
+        out.push('\t'.repeat(Math.max(0, level - lead)) + trimmed);
+        level = Math.max(0, level + delta);
+    }
+    return out.join('\n');
+}
+function formatCode() {
+    const v = codeInput.value;
+    if (!v.trim()) { showToast('المحرر فارغ'); return; }
+    const res = formatLuau(v);
+    if (res === v) { showToast('الكود مترتب بالفعل ✨'); return; }
+    const lc = posToLineCol(v, codeInput.selectionStart);
+    replaceAllText(res, Math.min(res.length, lineStartOffset(res, lc.line)));
+    showToast('تم ترتيب الكود');
+}
+
+/* ================================================================
+   الإكمال التلقائي (يظهر في نفس صف الرموز السريعة)
+   ================================================================ */
+function getWordRange() {
+    const pos = codeInput.selectionStart, v = codeInput.value;
+    let st = pos;
+    while (st > 0 && /[A-Za-z0-9_.:]/.test(v[st - 1])) st--;
+    return { start: st, end: pos, word: v.slice(st, pos) };
+}
+function docWords() {
+    const set = new Set(), re = /[A-Za-z_][A-Za-z0-9_]{2,}/g, v = codeInput.value;
+    let m;
+    while ((m = re.exec(v)) && set.size < 400) set.add(m[0]);
+    return [...set];
+}
+function clearSuggestions() { sgBox.innerHTML = ''; sgSep.classList.remove('show'); }
+function updateSuggestions() {
+    clearSuggestions();
+    if (document.activeElement !== codeInput || codeInput.selectionStart !== codeInput.selectionEnd) return;
+    const { word } = getWordRange();
+    if (!word) return;
+    const lower = word.toLowerCase();
+    const base = SUGGESTIONS.filter(s => s.toLowerCase().startsWith(lower) && s.toLowerCase() !== lower);
+    const words = docWords().filter(w => w.toLowerCase().startsWith(lower) && w !== word && !base.includes(w));
+    const matches = base.concat(words).slice(0, 8);
+    if (!matches.length) return;
+    matches.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'kbtn sg'; b.textContent = s; b.dataset.sg = s;
+        sgBox.appendChild(b);
+    });
+    sgSep.classList.add('show');
+    keysRow.scrollLeft = 0;
+}
+function applySuggestion(sug) {
+    const { start, end } = getWordRange();
+    const v = codeInput.value;
+    let text = sug, caret = start + sug.length;
+    if (/\("$/.test(sug) && v.slice(end, end + 2) !== '")') { text = sug + '")'; caret = start + sug.length; }
+    else if (/\($/.test(sug) && v[end] !== ')') { text = sug + ')'; caret = start + sug.length; }
+    editText(start, end, text, caret);
+    clearSuggestions();
+}
+sgBox.addEventListener('click', (e) => {
+    const b = e.target.closest('.kbtn');
+    if (b) applySuggestion(b.dataset.sg);
+});
+
+/* ================================================================
+   الرموز السريعة (زي Acode)
+   ================================================================ */
+const KEY_DEFS = [
+    { k: 'tab', h: 'Tab', cls: 'fn', t: 'Tab' },
+    { k: 'outdent', h: '<i class="fa-solid fa-outdent"></i>', cls: 'fn', t: 'تقليل المسافة' },
+    { k: 'indent', h: '<i class="fa-solid fa-indent"></i>', cls: 'fn', t: 'زيادة المسافة' },
+    { k: 'left', h: '<i class="fa-solid fa-arrow-left"></i>', cls: 'fn', rep: 1, t: 'يسار' },
+    { k: 'down', h: '<i class="fa-solid fa-arrow-down"></i>', cls: 'fn', rep: 1, t: 'تحت' },
+    { k: 'up', h: '<i class="fa-solid fa-arrow-up"></i>', cls: 'fn', rep: 1, t: 'فوق' },
+    { k: 'right', h: '<i class="fa-solid fa-arrow-right"></i>', cls: 'fn', rep: 1, t: 'يمين' },
+    { k: 'undo', h: '<i class="fa-solid fa-rotate-left"></i>', cls: 'fn', t: 'تراجع' },
+    { k: 'redo', h: '<i class="fa-solid fa-rotate-right"></i>', cls: 'fn', t: 'إعادة' }
+];
+const SYMBOLS = ['(', ')', '{', '}', '[', ']', '"', "'", '=', '.', ':', ',', ';', '<', '>', '+', '-', '*', '/', '\\', '|', '&', '_', '#', '!', '?', '@', '~', '%', '^', '$'];
+const WORDS = ['local ', 'function ', 'end', 'if ', 'then', 'return ', 'nil', 'true', 'false', '--', '..', '==', '~='];
+
+(function buildKeys() {
+    const frag = document.createDocumentFragment();
+    KEY_DEFS.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'kbtn ' + d.cls; b.innerHTML = d.h;
+        b.dataset.k = d.k; if (d.rep) b.dataset.rep = '1';
+        b.title = d.t; b.setAttribute('aria-label', d.t);
+        frag.appendChild(b);
+    });
+    SYMBOLS.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'kbtn'; b.textContent = s; b.dataset.k = 'type'; b.dataset.v = s;
+        frag.appendChild(b);
+    });
+    WORDS.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'kbtn word'; b.textContent = s.trim(); b.dataset.k = 'type'; b.dataset.v = s;
+        frag.appendChild(b);
+    });
+    keysBox.appendChild(frag);
+})();
+
+function runKey(k, v) {
+    switch (k) {
+        case 'tab': tabKey(false); break;
+        case 'indent': indentLines(1); break;
+        case 'outdent': indentLines(-1); break;
+        case 'undo': doUndo(); break;
+        case 'redo': doRedo(); break;
+        case 'left': case 'right': case 'up': case 'down': moveCaret(k); break;
+        case 'type': typeText(v); break;
+    }
+}
+// نمنع سحب الفوكس من المحرر عشان الكيبورد يفضل مفتوح
+keysRow.addEventListener('mousedown', (e) => e.preventDefault());
+let holdTimer = 0, holdInt = 0, repeated = false;
+function stopHold() { clearTimeout(holdTimer); clearInterval(holdInt); holdTimer = 0; holdInt = 0; }
+keysBox.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.kbtn');
+    if (!b || !b.dataset.rep) return;
+    repeated = false; stopHold();
+    holdTimer = setTimeout(() => {
+        repeated = true;
+        runKey(b.dataset.k);
+        holdInt = setInterval(() => runKey(b.dataset.k), 70);
+    }, 380);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => keysBox.addEventListener(ev, stopHold));
+keysBox.addEventListener('click', (e) => {
+    const b = e.target.closest('.kbtn');
+    if (!b) return;
+    if (repeated) { repeated = false; return; }
+    runKey(b.dataset.k, b.dataset.v);
+});
+
+/* ================================================================
+   بحث واستبدال
+   ================================================================ */
+let findOpen = false, findCase = false, findMatches = [], findIdx = -1;
+function toggleFind(force, withReplace) {
+    findOpen = force !== undefined ? force : !findOpen;
+    $('findBar').classList.toggle('show', findOpen);
+    $('searchBtn').classList.toggle('active', findOpen);
+    if (findOpen) {
+        const sel = codeInput.value.slice(codeInput.selectionStart, codeInput.selectionEnd);
+        if (sel && sel.indexOf('\n') < 0 && sel.length < 80) $('findInput').value = sel;
+        computeMatches();
+        findJump(codeInput.selectionStart, 1);
+        setTimeout(() => { $(withReplace ? 'replaceInput' : 'findInput').focus(); $('findInput').select && !withReplace && $('findInput').select(); }, 30);
+    } else {
+        findMatches = []; findIdx = -1;
+        renderMarks();
+    }
+}
+function toggleCase() { findCase = !findCase; $('fbCase').classList.toggle('on', findCase); computeMatches(); findJump(codeInput.selectionStart, 1); }
+function computeMatches() {
+    const q = $('findInput').value;
+    findMatches = []; findIdx = -1;
+    if (q) {
+        const v = codeInput.value, hay = findCase ? v : v.toLowerCase(), nd = findCase ? q : q.toLowerCase();
+        let i = 0;
+        while ((i = hay.indexOf(nd, i)) !== -1 && findMatches.length < 3000) { findMatches.push(i); i += Math.max(1, nd.length); }
+    }
+    updateFindCount();
+}
+function updateFindCount() {
+    $('findCount').textContent = (findMatches.length ? (findIdx >= 0 ? findIdx + 1 : 0) : 0) + '/' + findMatches.length;
+}
+function findJump(from, dir) {
+    if (!findMatches.length) { renderMarks(); updateFindCount(); return false; }
+    let idx = -1;
+    if (dir > 0) { idx = findMatches.findIndex(m => m >= from); if (idx < 0) idx = 0; }
+    else { for (let i = findMatches.length - 1; i >= 0; i--) if (findMatches[i] < from) { idx = i; break; } if (idx < 0) idx = findMatches.length - 1; }
+    selectMatch(idx);
+    return true;
+}
+function selectMatch(idx) {
+    findIdx = idx;
+    const m = findMatches[idx], len = $('findInput').value.length;
+    codeInput.setSelectionRange(m, m + len);
+    const lc = posToLineCol(codeInput.value, m);
+    scrollToLine(lc.line, false);
+    updateCaret();
+    updateFindCount();
+}
+function findStep(dir) {
+    computeMatches();
+    if (!findMatches.length) { showToast('مفيش نتايج'); return; }
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd;
+    const len = $('findInput').value.length;
+    const onMatch = findMatches.indexOf(s) >= 0 && e - s === len;
+    if (dir > 0) findJump(onMatch ? e : s, 1);
+    else findJump(s, -1);
+}
+function replaceOne() {
+    const q = $('findInput').value;
+    if (!q) return;
+    computeMatches();
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd;
+    if (findMatches.indexOf(s) >= 0 && e - s === q.length) {
+        const rep = $('replaceInput').value;
+        editText(s, e, rep, s + rep.length);
+        computeMatches();
+        findJump(s + rep.length, 1);
+    } else {
+        findJump(s, 1);
+    }
+}
+function replaceAllMatches() {
+    const q = $('findInput').value;
+    if (!q) return;
+    computeMatches();
+    if (!findMatches.length) { showToast('مفيش نتايج'); return; }
+    const rep = $('replaceInput').value, v = codeInput.value, n = findMatches.length;
+    let out = '', last = 0;
+    findMatches.forEach(m => { out += v.slice(last, m) + rep; last = m + q.length; });
+    out += v.slice(last);
+    replaceAllText(out);
+    computeMatches();
+    showToast('اتبدّل ' + n + ' نتيجة');
+}
+$('findInput').addEventListener('input', () => { computeMatches(); findJump(codeInput.selectionStart, 1); });
+$('findInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findStep(e.shiftKey ? -1 : 1); } });
+$('replaceInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } });
+
+/* ================================================================
+   لوحة الأوامر + المقتطفات (Bottom sheet)
+   ================================================================ */
+const SNIPPETS = [
+    { l: 'دالة جديدة', i: 'fa-puzzle-piece', c: 'local function ${1}()\n\t\nend' },
+    { l: 'GetService', i: 'fa-wrench', c: 'game:GetService("${1}")' },
+    { l: 'Instance.new', i: 'fa-wand-magic-sparkles', c: 'Instance.new("${1}")' },
+    { l: 'LocalPlayer', i: 'fa-user', c: 'local player = game.Players.LocalPlayer' },
+    { l: 'PlayerAdded', i: 'fa-plug', c: 'game.Players.PlayerAdded:Connect(function(player)\n\t${1}\nend)' },
+    { l: 'task.wait', i: 'fa-hourglass-half', c: 'task.wait(${1})' },
+    { l: 'pcall مع معالجة خطأ', i: 'fa-shield-halved', c: 'local ok, err = pcall(function()\n\t${1}\nend)\nif not ok then\n\twarn(err)\nend' },
+    { l: 'حلقة for رقمية', i: 'fa-repeat', c: 'for i = 1, 10 do\n\t${1}\nend' },
+    { l: 'حلقة ipairs', i: 'fa-list', c: 'for _, v in ipairs(${1}) do\n\t\nend' },
+    { l: 'while مع task.wait', i: 'fa-rotate', c: 'while task.wait(1) do\n\t${1}\nend' },
+    { l: 'Heartbeat', i: 'fa-heart-pulse', c: 'game:GetService("RunService").Heartbeat:Connect(function(dt)\n\t${1}\nend)' },
+    { l: 'Tween', i: 'fa-arrows-left-right', c: 'local TweenService = game:GetService("TweenService")\nlocal tween = TweenService:Create(${1}, TweenInfo.new(1), {})\ntween:Play()' },
+    { l: 'InputBegan', i: 'fa-keyboard', c: 'game:GetService("UserInputService").InputBegan:Connect(function(input, gp)\n\tif gp then return end\n\t${1}\nend)' },
+    { l: 'Touched', i: 'fa-hand-pointer', c: '${1}.Touched:Connect(function(hit)\n\t\nend)' },
+    { l: 'RemoteEvent (سيرفر)', i: 'fa-tower-broadcast', c: 'game.ReplicatedStorage:WaitForChild("${1}").OnServerEvent:Connect(function(player)\n\t\nend)' }
+];
+function insertSnippet(tpl) {
+    const s = codeInput.selectionStart, e = codeInput.selectionEnd, v = codeInput.value;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    const indent = (v.slice(ls, s).match(/^[ \t]*/) || [''])[0];
+    const idx = tpl.indexOf('${1}');
+    const clean = tpl.replace(/\$\{\d+\}/g, '').replace(/\n/g, '\n' + indent);
+    const head = (idx >= 0 ? tpl.slice(0, idx) : tpl).replace(/\$\{\d+\}/g, '').replace(/\n/g, '\n' + indent);
+    editText(s, e, clean, s + head.length);
+    try { codeInput.focus({ preventScroll: true }); } catch {}
+}
+
+let sheetMode = 'cmd';
+function commandList() {
+    return [
+        { i: 'fa-bug', l: 'كشف الأخطاء (نوفا)', h: 'Ctrl+E', run: runDetect },
+        { i: 'fa-magnifying-glass', l: 'بحث', h: 'Ctrl+F', run: () => toggleFind(true) },
+        { i: 'fa-right-left', l: 'بحث واستبدال', run: () => toggleFind(true, true) },
+        { i: 'fa-arrow-down-1-9', l: 'الانتقال لسطر', h: 'Ctrl+G', run: gotoLinePrompt },
+        { i: 'fa-file-circle-plus', l: 'تاب جديد', run: () => newTab() },
+        { i: 'fa-pen', l: 'إعادة تسمية التاب', run: renameTab },
+        { i: 'fa-floppy-disk', l: 'حفظ في ملفاتي', h: 'Ctrl+S', run: saveCurrentFile },
+        { i: 'fa-folder-open', l: 'ملفاتي', run: () => toggleFilesPanel(true) },
+        { i: 'fa-align-left', l: 'ترتيب الكود (محاذاة)', h: 'Shift+Alt+F', run: formatCode },
+        { i: 'fa-comment-slash', l: 'تعليق / إلغاء تعليق السطر', h: 'Ctrl+/', run: toggleComment },
+        { i: 'fa-puzzle-piece', l: 'مقتطفات جاهزة', run: () => openPalette('snip') },
+        { i: 'fa-magnifying-glass-plus', l: 'تكبير الخط', run: () => changeFont(1) },
+        { i: 'fa-magnifying-glass-minus', l: 'تصغير الخط', run: () => changeFont(-1) },
+        { i: 'fa-clipboard-list', l: 'نسخ الكود كله', run: copyAllCode },
+        { i: 'fa-download', l: 'تحميل كملف .lua', run: downloadCode },
+        { i: 'fa-robot', l: 'اسأل نوفا', run: () => togglePanel(true) },
+        { i: 'fa-terminal', l: 'التيرمنال', h: 'Ctrl+`', run: () => toggleTerm(true) },
+        { i: 'fa-text-width', l: 'التفاف السطور (للكود العريض)', h: 'Alt+Z', run: () => toggleWrap() },
+        { i: 'fa-expand', l: 'ملء الشاشة', run: toggleFullscreen },
+        { i: 'fa-trash', l: 'مسح الكل', run: clearEditor }
+    ];
+}
+function openPalette(mode) {
+    sheetMode = mode || 'cmd';
+    novaPanel.classList.remove('open'); filesPanel.classList.remove('open');
+    $('sheetInput').value = '';
+    $('sheetInput').placeholder = sheetMode === 'snip' ? 'ابحث في المقتطفات...' : 'اكتب اسم أمر...';
+    renderSheet();
+    sheetEl.classList.add('open');
+    backdrop.classList.add('show');
+    if (matchMedia('(hover: hover)').matches) setTimeout(() => $('sheetInput').focus(), 60);
+}
+function closeSheet() { sheetEl.classList.remove('open'); if (!novaPanel.classList.contains('open') && !filesPanel.classList.contains('open')) backdrop.classList.remove('show'); }
+function renderSheet() {
+    const q = $('sheetInput').value.trim().toLowerCase();
+    const list = $('sheetList');
+    list.innerHTML = '';
+    const items = sheetMode === 'snip'
+        ? SNIPPETS.map(s => ({ i: s.i, l: s.l, prev: s.c.replace(/\$\{\d+\}/g, '').split('\n')[0], run: () => insertSnippet(s.c) }))
+        : commandList();
+    const shown = items.filter(it => !q || it.l.toLowerCase().includes(q) || (it.prev || '').toLowerCase().includes(q));
+    if (!shown.length) { list.innerHTML = '<div class="sheet-empty">مفيش نتايج</div>'; return; }
+    shown.forEach(it => {
+        const b = document.createElement('button');
+        b.className = 'cmd';
+        b.innerHTML = '<span class="c-ico"><i class="fa-solid ' + it.i + '" aria-hidden="true"></i></span><span class="c-label"></span>' + (it.h ? '<span class="c-hint"></span>' : '');
+        const lab = b.querySelector('.c-label');
+        lab.textContent = it.l;
+        if (it.prev) { const p = document.createElement('span'); p.className = 'c-prev'; p.textContent = it.prev; lab.appendChild(p); }
+        if (it.h) b.querySelector('.c-hint').textContent = it.h;
+        b.addEventListener('click', () => { closeSheet(); setTimeout(it.run, 30); });
+        list.appendChild(b);
+    });
+}
+$('sheetInput').addEventListener('input', renderSheet);
+$('sheetInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const first = $('sheetList').querySelector('.cmd'); if (first) first.click(); }
+});
+
+/* ================================================================
+   أزرار: مسح / نسخ / تحميل
+   ================================================================ */
+function clearEditor() {
+    if (codeInput.value && !confirm('مسح كل الكود؟')) return;
+    replaceAllText('', 0);
+    codeInput.value = '';
+    onEditorInput();
+}
+function copyAllCode() {
+    const code = codeInput.value;
+    if (!code) { showToast('المحرر فارغ'); return; }
+    navigator.clipboard?.writeText(code).then(() => showToast('تم نسخ الكود'))
+        .catch(() => { fallbackCopy(code); showToast('تم نسخ الكود'); });
+}
+function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+}
+function downloadCode() {
+    const code = codeInput.value;
+    if (!code) { showToast('المحرر فارغ'); return; }
+    const t = activeTab();
+    const base = (t && t.name ? t.name : 'script').replace(/[\\/:*?"<>|]+/g, '_').replace(/\.(lua|luau|txt)$/i, '');
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = base + '.lua';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('تم تحميل الملف');
+}
+
+/* ================================================================
+   أحداث المحرر
+   ================================================================ */
+let reconcileTimer = 0;
+function onEditorInput() {
+    const t = activeTab();
+    if (t) t.code = codeInput.value;
+    updateTabDirty();
+    persistSession();
+    renderAll();
+    updateCaret();
+    updateSuggestions();
+    if (findOpen) { const keep = findIdx; computeMatches(); findIdx = -1; renderMarks(); void keep; }
+    clearTimeout(reconcileTimer);
+    reconcileTimer = setTimeout(reconcileIssues, 300);
+}
+let inputRaf = 0;
+codeInput.addEventListener('input', () => {
+    // أول مرة نحدّث الحالة فورًا (عشان تابات/حفظ)، والتلوين نفسه على frame واحد
+    const t = activeTab();
+    if (t) t.code = codeInput.value;
+    updateTabDirty(); persistSession();
+    if (inputRaf) return;
+    inputRaf = requestAnimationFrame(() => { inputRaf = 0; onEditorInput(); });
+});
+codeInput.addEventListener('scroll', syncScroll, { passive: true });
+codeInput.addEventListener('beforeinput', (e) => {
+    if (internalEdit) return;
+    const s = codeInput.selectionStart, en = codeInput.selectionEnd, v = codeInput.value;
+    if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') { e.preventDefault(); smartEnter(); return; }
+    if (e.inputType === 'insertText' && e.data && e.data.length === 1 && s === en) {
+        if (handleTypedChar(e.data)) e.preventDefault();
+        return;
+    }
+    if (e.inputType === 'deleteContentBackward' && s === en && s > 0) {
+        if (Object.prototype.hasOwnProperty.call(AUTO_PAIRS, v[s - 1]) && AUTO_PAIRS[v[s - 1]] === v[s]) { e.preventDefault(); editText(s - 1, s + 1, ''); }
+    }
+});
+codeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); tabKey(e.shiftKey); }
+});
+['keyup', 'click', 'touchend', 'focus', 'select'].forEach(ev => codeInput.addEventListener(ev, () => { scheduleCaret(); if (ev !== 'keyup' || ev === 'keyup') updateSuggestionsSoon(); }));
+document.addEventListener('selectionchange', () => { if (document.activeElement === codeInput) scheduleCaret(); });
+let sgTimer = 0;
+function updateSuggestionsSoon() { clearTimeout(sgTimer); sgTimer = setTimeout(updateSuggestions, 30); }
+codeInput.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== codeInput) clearSuggestions(); }, 200));
+
+/* اختصارات الكيبورد (للتابلت / الكيبورد الخارجي) */
+document.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (e.key === 'Escape') {
+        if (sheetEl.classList.contains('open')) { closeSheet(); return; }
+        if (novaPanel.classList.contains('open') || filesPanel.classList.contains('open')) { closeAllPanels(); return; }
+        if (noticeEl.classList.contains('show')) { hideNotice(); return; }
+        if (findOpen) { toggleFind(false); return; }
+        if (term.open) { toggleTerm(false); return; }
+        return;
+    }
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && (e.code === 'KeyZ')) { e.preventDefault(); toggleWrap(); return; }
+    if (e.altKey && e.shiftKey && k === 'f') { e.preventDefault(); formatCode(); return; }
+    if (!mod) return;
+    if (k === 's') { e.preventDefault(); saveCurrentFile(); }
+    else if (k === 'f') { e.preventDefault(); toggleFind(true); }
+    else if (k === 'g') { e.preventDefault(); gotoLinePrompt(); }
+    else if (k === 'e') { e.preventDefault(); runDetect(); }
+    else if (k === 'p' && e.shiftKey) { e.preventDefault(); openPalette(); }
+    else if (e.key === '`') { e.preventDefault(); toggleTerm(); }
+    else if (k === '/' && document.activeElement === codeInput) { e.preventDefault(); toggleComment(); }
+});
+
+/* ================================================================
+   فتح/قفل اللوحات
+   ================================================================ */
+function refreshBackdrop() {
+    backdrop.classList.toggle('show', novaPanel.classList.contains('open') || filesPanel.classList.contains('open') || sheetEl.classList.contains('open'));
+}
+function togglePanel(force) {
+    const open = force !== undefined ? force : !novaPanel.classList.contains('open');
+    if (open) { filesPanel.classList.remove('open'); sheetEl.classList.remove('open'); }
+    novaPanel.classList.toggle('open', open);
+    refreshBackdrop();
+}
+function toggleFilesPanel(force) {
+    const open = force !== undefined ? force : !filesPanel.classList.contains('open');
+    if (open) { novaPanel.classList.remove('open'); sheetEl.classList.remove('open'); }
+    filesPanel.classList.toggle('open', open);
+    refreshBackdrop();
+    if (open) renderFilesList();
+}
+function closeAllPanels() {
+    novaPanel.classList.remove('open');
+    filesPanel.classList.remove('open');
+    sheetEl.classList.remove('open');
+    backdrop.classList.remove('show');
+}
+
+/* ================================================================
+   نظام حفظ الملفات — محلي بالكامل (localStorage)
+   ================================================================ */
+const FILES_KEY = 'ccraftEditorFiles_v1';
+function loadFiles() { try { return JSON.parse(localStorage.getItem(FILES_KEY) || '[]'); } catch { return []; } }
+function saveFilesList(files) { localStorage.setItem(FILES_KEY, JSON.stringify(files)); }
+
+function simpleChecksum(str) {
+    let sum = 7;
+    for (let i = 0; i < str.length; i++) sum = (sum * 31 + str.charCodeAt(i)) % 999999937;
+    return sum;
+}
+function xorBytes(bytes, key) {
+    const keyBytes = new TextEncoder().encode(key);
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+    return out;
+}
+function bytesToBase64(bytes) { let b = ''; bytes.forEach(x => b += String.fromCharCode(x)); return btoa(b); }
+function base64ToBytes(b64) { const b = atob(b64), out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+function encryptText(text, password) { return bytesToBase64(xorBytes(new TextEncoder().encode(text), password)); }
+function decryptText(b64, password) { return new TextDecoder().decode(xorBytes(base64ToBytes(b64), password)); }
+
+function saveCurrentFile() {
+    const tab = activeTab();
+    const code = codeInput.value;
+    if (!code.trim()) { showToast('المحرر فارغ، اكتب كود الأول'); return; }
+
+    let files = loadFiles();
+    let file = files.find(f => f.id === tab.fileId);
+    const wantEncrypt = confirm('عايز تشفّر الملف بكلمة سر؟\n"موافق" = تشفير، "إلغاء" = حفظ عادي');
+
+    let payload = code, encrypted = false, checksum = null;
+    if (wantEncrypt) {
+        const password = prompt('اكتب كلمة السر للتشفير:');
+        if (!password) { showToast('اتلغى الحفظ، محتاج كلمة سر للتشفير'); return; }
+        checksum = simpleChecksum(code);
+        payload = encryptText(code, password);
+        encrypted = true;
+    }
+
+    if (file) {
+        file.encrypted = encrypted; file.data = payload; file.checksum = checksum; file.updatedAt = Date.now();
+    } else {
+        const name = prompt('اسم الملف:', tab.name || 'سكربت جديد');
+        if (!name) return;
+        file = { id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name, encrypted, data: payload, checksum, updatedAt: Date.now() };
+        files.unshift(file);
+        tab.fileId = file.id;
+        tab.name = name;
+    }
+    tab.clean = code;
+    tab.encrypted = encrypted;
+    saveFilesList(files);
+    renderFilesList();
+    renderTabs();
+    persistSession();
+    showToast(encrypted ? '🔒 تم حفظ الملف مشفّرًا' : '💾 تم حفظ الملف');
+}
+function saveAsNewFile() {
+    const tab = activeTab();
+    tab.fileId = null;
+    saveCurrentFile();
+}
+function openFile(id) {
+    const files = loadFiles();
+    const file = files.find(f => f.id === id);
+    if (!file) return;
+    const existing = tabs.find(t => t.fileId === id);
+    if (existing) { switchTab(existing.id); toggleFilesPanel(false); return; }
+
+    let code;
+    if (file.encrypted) {
+        const password = prompt('الملف ده مشفّر اكتب كلمة السر:');
+        if (!password) return;
+        let dec;
+        try { dec = decryptText(file.data, password); } catch { showToast('كلمة السر غلط'); return; }
+        if (simpleChecksum(dec) !== file.checksum) { showToast('كلمة السر غلط'); return; }
+        code = dec;
+    } else {
+        code = file.data;
+    }
+    // لو التاب الحالي فاضي وجديد نستخدمه بدل ما نفتح تاب زيادة
+    const cur = activeTab();
+    if (cur && !cur.code.trim() && !cur.fileId && tabs.length === 1) {
+        cur.name = file.name; cur.code = code; cur.clean = code; cur.fileId = file.id; cur.encrypted = !!file.encrypted;
+        loadActiveIntoEditor(); renderTabs(); persistSession();
+    } else {
+        newTab(file.name, code, file.id, file.encrypted);
+    }
+    toggleFilesPanel(false);
+    showToast('اتفتح: ' + file.name);
+}
+function renameFile(id, evt) {
+    evt.stopPropagation();
+    const files = loadFiles();
+    const file = files.find(f => f.id === id);
+    if (!file) return;
+    const name = prompt('اسم جديد للملف:', file.name);
+    if (!name) return;
+    file.name = name;
+    saveFilesList(files);
+    tabs.forEach(t => { if (t.fileId === id) t.name = name; });
+    renderTabs(); renderFilesList(); persistSession();
+}
+function deleteFile(id, evt) {
+    evt.stopPropagation();
+    if (!confirm('حذف الملف ده نهائيًا؟')) return;
+    saveFilesList(loadFiles().filter(f => f.id !== id));
+    tabs.forEach(t => { if (t.fileId === id) { t.fileId = null; t.clean = '\u0000'; } });
+    renderTabs(); renderFilesList(); persistSession();
+}
+function renderFilesList() {
+    const files = loadFiles();
+    const list = $('filesList');
+    list.innerHTML = '';
+    const cur = activeTab();
+    if (files.length === 0) {
+        list.innerHTML = '<div class="np-empty">لسه مفيش ملفات محفوظة. احفظ أول سكربت من الأزرار فوق <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i></div>';
+        return;
+    }
+    files.forEach(f => {
+        const item = document.createElement('div');
+        item.className = 'conv-item' + (cur && f.id === cur.fileId ? ' active' : '');
+        item.onclick = () => openFile(f.id);
+
+        const title = document.createElement('span');
+        title.className = 'conv-title';
+        title.textContent = f.name;
+        title.insertAdjacentHTML('afterbegin', (f.encrypted ? '<i class="fa-solid fa-lock" aria-hidden="true"></i>' : '<i class="fa-solid fa-file-code" aria-hidden="true"></i>') + ' ');
+
+        const ren = document.createElement('span');
+        ren.className = 'conv-del';
+        ren.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i>';
+        ren.onclick = (e) => renameFile(f.id, e);
+
+        const del = document.createElement('span');
+        del.className = 'conv-del';
+        del.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
+        del.onclick = (e) => deleteFile(f.id, e);
+
+        item.appendChild(title); item.appendChild(ren); item.appendChild(del);
+        list.appendChild(item);
+    });
+}
+
+/* ================================================================
+   نوفا: الدردشة + تطبيق التعديلات
+   ================================================================ */
+function npAppendMessage(text, sender) {
+    $('npEmpty')?.remove();
+    const row = document.createElement('div');
+    row.className = 'message-row ' + sender;
+    const avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.innerHTML = sender === 'user' ? '<i class="fa-solid fa-user" aria-hidden="true"></i>' : '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = sender === 'nova' ? renderNovaRichText(text) : escapeHtml(text);
+    row.appendChild(avatar); row.appendChild(bubble);
+    npChat.appendChild(row);
+    npChat.scrollTop = npChat.scrollHeight;
+}
+function renderNovaRichText(text) {
+    const blocks = [];
+    let working = String(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (m, lang, code) => {
+        blocks.push(code.replace(/\n$/, ''));
+        return `%%CB${blocks.length - 1}%%`;
+    });
+    working = escapeHtml(working)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+?)`/g, '<span style="background:rgba(139,92,246,0.18);padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:0.85em;direction:ltr;display:inline-block;">$1</span>')
+        .replace(/\n/g, '<br>');
+    working = working.replace(/%%CB(\d+)%%/g, (m, i) => {
+        const code = blocks[+i];
+        return `<div class="np-code-block"><pre><code>${escapeHtml(code)}</code></pre>
+            <button class="np-copy-btn" data-code="${encodeURIComponent(code)}" onclick="npCopyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ الكود</button></div>`;
+    });
+    return working;
+}
+function npCopyCode(btn) {
+    const code = decodeURIComponent(btn.getAttribute('data-code'));
+    const done = () => { btn.textContent = 'تم النسخ'; setTimeout(() => btn.textContent = 'نسخ الكود', 1500); };
+    navigator.clipboard?.writeText(code).then(done).catch(() => { fallbackCopy(code); done(); });
+}
+
+const novaUndoStack = [];
+let novaInFlight = false, novaRound = 0, pendingFollow = null;
+const TERM_BLOCK_RE = /```(?:term|terminal|cmd)[^\n]*\n?([\s\S]*?)```/gi;
+const TERM_VERBS = new Set(['help','?','clear','cls','wc','tabs','tab','lines','show','cat','cols','find','grep','replace','sed','rx','sub','set','insert','append','delete','del','rm','goto','go','format','wrap','undo','copy','download','nova','ask']);
+const TERM_TEXT_VERBS = new Set(['sub','set','insert','append','replace','sed','rx']);
+/* بيقسّم محتوى بلوك term لأوامر. السطر اللي مش بيبدأ بأمر معروف بيتضم للأمر اللي قبله (نص متعدد الأسطر) ومسافاته بتتحفظ */
+/* السيرفر بيفصل الكود عن الرد: reply فيه الكلام بس، والكود (term/json/lua) في data.code. بنرجّعه جوه الرد كبلوك عشان باقي المحرر يفهمه */
+function novaReplyText(data) {
+    let t = String((data && data.reply) || '');
+    const code = data && typeof data.code === 'string' ? data.code.replace(/\s+$/, '') : '';
+    if (!code.trim()) return t;
+    const probe = code.trim().slice(0, 40);
+    if (t.includes(probe)) return t;                       // الكود موجود أصلًا في الرد
+    let lang = String(data.language || '').toLowerCase().replace(/[^a-z]/g, '');
+    const first = code.trim().split('\n')[0].replace(/^\s*(?:[>$›]\s+)/, '');
+    const fm = /^(\S+)\s+(\S)/.exec(first);
+    const looksTerm = fm && TERM_VERBS.has(fm[1].toLowerCase()) && !'=(.:,['.includes(fm[2]);
+    if (looksTerm && (!lang || lang === 'lua' || lang === 'luau' || lang === 'text' || lang === 'txt' || lang === 'plaintext')) lang = 'term';
+    else if (!lang) lang = /^\s*[{\[]/.test(code) ? 'json' : 'lua';
+    return (t ? t + '\n' : '') + '```' + lang + '\n' + code + '\n```';
+}
+function parseTermBlock(body, out) {
+    let prevVerb = null;
+    for (const raw0 of String(body).split('\n')) {
+        const raw = raw0.replace(/\r$/, '');
+        if (!raw.trim()) continue;
+        const stripped = raw.replace(/^\s*(?:[>$›]\s+)/, '');
+        const first = stripped.trim().split(/\s/)[0].toLowerCase();
+        if (TERM_VERBS.has(first) || !prevVerb || !TERM_TEXT_VERBS.has(prevVerb) || !out.length) {
+            out.push(stripped.trim()); prevVerb = first;
+        } else {
+            out[out.length - 1] += '\n' + raw.replace(/\s+$/, '');
+        }
+    }
+}
+function npAppendNote(text) {
+    $('npEmpty')?.remove();
+    const d = document.createElement('div');
+    d.className = 'np-empty'; d.style.cssText = 'margin:0;padding:2px 8px;font-size:0.7rem;';
+    d.textContent = text;
+    npChat.appendChild(d); npChat.scrollTop = npChat.scrollHeight;
+}
+function buildEditorCtx() {
+    const code = codeInput.value, ls = code.split('\n'), n = ls.length;
+    const t = activeTab();
+    const proto = 'أنت نوفا جوه محرر أكواد CCRAFT. في المحرر تيرمنال محلي بيعدّل نص الكود الحالي بس (مفيش تنفيذ كود).\n' +
+        'لو المستخدم طلب تعديل/إصلاح/حذف/إضافة: ابعت الأوامر في بلوك ```term (أمر في كل سطر) وهتتنفذ تلقائيًا، وشرح قصير بره البلوك. لو سؤال أو شرح بس: رد بكلام عادي من غير term.\n' +
+        'الأوامر: lines a-b | cols N from-to | find نص | replace قديم => جديد | rx /regex/ => بديل | sub N (أو a-b) نص | insert N|end نص | delete N (أو a-b) | append نص | wc | undo.\n' +
+        'قواعد مهمة: (1) أرقام الأسطر دايمًا بالنسبة للكود قبل تنفيذ البلوك ده، والمحرر بيظبط الإزاحة لوحده، فاكتب الأوامر بالأرقام المكتوبة تحت من غير ما تحسب الإزاحة. ' +
+        '(2) \\n = سطر جديد و \\t = تاب جوه نص الأمر، وحافظ على المسافات البادئة (indentation). لو الكود نفسه فيه \\n حرفية اكتبها \\\\n. ' +
+        '(3) replace لازم يكون النص القديم مطابق بالظبط وكافي عشان يبقى فريد. لو مش متأكد من النص شوفه الأول بـ lines أو find وهتتبعتلك النتيجة وكمّل. ' +
+        '(4) متكتبش الكود كله في بلوك ```lua إلا لو المستخدم طلب صراحة إعادة كتابة الملف كله. لو بتعرض جزء/دالة معدّلة اكتبها في ```lua ومتكتبش غيرها وهيظهر للمستخدم زر تطبيق آمن.\n';
+    const head = 'الملف: ' + (t ? t.name : '') + ' | ' + n + ' سطر | ' + code.length + ' حرف | السطر الحالي: ' + curLine + '\n';
+    const fmt = (i) => (i + 1) + '| ' + (ls[i].length > 220 ? ls[i].slice(0, 220) + ' …(+' + (ls[i].length - 220) + ' حرف)' : ls[i]);
+    let body = '';
+    if (code.length <= 6000) body = ls.map((_, i) => fmt(i)).join('\n');
+    else {
+        const from = Math.max(0, curLine - 1 - 30), to = Math.min(n, curLine - 1 + 31);
+        const idx = [];
+        for (let i = 0; i < Math.min(15, n); i++) idx.push(i);
+        for (let i = Math.max(15, from); i < to; i++) idx.push(i);
+        body = idx.map(fmt).join('\n').slice(0, 5500) + '\n(الكود كبير: ده جزء منه. استخدم lines/find عشان تشوف الباقي)';
+    }
+    return proto + head + body;
+}
+function runNovaCommands(text, cmds) {
+    const prose = text.replace(TERM_BLOCK_RE, '').trim();
+    toggleTerm(true, false);
+    const depth = term.undo.length;
+    const ctx = makeCtx('nova');
+    const list = cmds.slice(0, 40);
+    termPrint('— نوفا بتشغّل ' + list.length + ' أمر —', 'dim');
+    for (const c of list) { termPrint('nova › ' + c, 'cmd nova'); execTerm(c, ctx); }
+    // رسالة في شات نوفا
+    $('npEmpty')?.remove();
+    const row = document.createElement('div'); row.className = 'message-row nova';
+    const av = document.createElement('div'); av.className = 'msg-avatar'; av.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    const bub = document.createElement('div'); bub.className = 'msg-bubble';
+    bub.innerHTML = (prose ? renderNovaRichText(prose) : '') + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>';
+    const bar = bub.lastElementChild;
+    const chip = document.createElement('span'); chip.className = 'np-term-chip';
+    chip.innerHTML = '<i class="fa-solid fa-terminal" aria-hidden="true"></i> ' + list.length + ' أمر في التيرمنال' + (ctx.mutated ? '' : ' — ما غيّرتش حاجة');
+    bar.appendChild(chip);
+    if (ctx.mutated) {
+        const u = document.createElement('button');
+        u.className = 'np-copy-btn';
+        u.style.cssText = 'width:auto;border:1px solid var(--nova-border);border-radius:8px !important;padding:4px 9px !important;font-size:0.7rem;';
+        u.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> تراجع عن تعديلات نوفا';
+        u.addEventListener('click', () => {
+            if (term.undo.length > depth) { const snap = term.undo[depth]; term.undo.length = depth; replaceAllText(snap); showToast('تم التراجع عن تعديلات نوفا'); }
+            else showToast('مفيش تعديل للتراجع عنه');
+            u.disabled = true; u.style.opacity = '0.5';
+        });
+        bar.appendChild(u);
+    }
+    row.appendChild(av); row.appendChild(bub); npChat.appendChild(row); npChat.scrollTop = npChat.scrollHeight;
+    if (ctx.mutated) showToast('نوفا عدّلت الكود عن طريق التيرمنال');
+    // لو نوفا قرت حاجة أو حصل خطأ، نبعتلها النتيجة وتكمّل (حد أقصى 3 مرات)
+    if ((ctx.read || ctx.err) && novaRound < 3) {
+        novaRound++;
+        pendingFollow = ('نتيجة التيرمنال:\n' + ctx.log.join('\n')).slice(0, 1400) + '\nكمّل المطلوب بأوامر تانية، أو اكتب تأكيد قصير لو خلصت.';
+    }
+}
+function handleNovaReply(text) {
+    const termCmds = [];
+    let tm; TERM_BLOCK_RE.lastIndex = 0;
+    while ((tm = TERM_BLOCK_RE.exec(text)) !== null) parseTermBlock(tm[1], termCmds);
+    TERM_BLOCK_RE.lastIndex = 0;
+    if (termCmds.length) { runNovaCommands(text, termCmds); return; }
+    const codeBlockRe = /```(\w*)\n?([\s\S]*?)```/g;
+    let match, lastCode = null;
+    while ((match = codeBlockRe.exec(text)) !== null) lastCode = match[2].replace(/\n$/, '');
+    const orig = codeInput.value;
+    if (lastCode && lastCode.trim().length > 3 && lastCode.trim() !== orig.trim()) {
+        const explanation = text.replace(codeBlockRe, '').trim();
+        if (looksLikeFullFile(lastCode, orig) || !orig.trim()) {
+            novaUndoStack.push(orig);
+            replaceAllText(lastCode);
+            showToast('نوفا عدّلت الكود في المحرر');
+            npAppendAppliedMessage(explanation || 'تم تحديث الكود في المحرر مباشرة.');
+        } else {
+            npAppendSnippetMessage(explanation, lastCode);   // جزء بس: مانمسحش الكود، نعرض أزرار تطبيق
+        }
+    } else {
+        npAppendMessage(text, 'nova');
+        if (isEditRequest(novaLastAsk) && /(عدلت|عدّلت|تم التعديل|اتعدل|تم تحديث|حدثت|حدّثت|صلحت|صلّحت|أضفت|اضفت|غيرت|غيّرت)/.test(text)) npAppendFalseClaim();
+    }
+}
+let novaLastAsk = '';
+function looksLikeFullFile(snip, orig) {
+    const norm = (x) => x.split('\n').map(l => l.trim()).filter(Boolean);
+    const sl = norm(snip), ol = norm(orig), ss = new Set(sl);
+    if (!sl.length) return false;
+    const overlap = ol.length ? ol.filter(l => ss.has(l)).length / ol.length : 0;   // نسبة أسطر الكود الأصلي الموجودة في رد نوفا
+    const rewrite = /(كله|كامل|بالكامل|من الصفر|من جديد|اعد كتابة|أعد كتابة|اعادة كتابة|إعادة كتابة|rewrite|full)/i.test(novaLastAsk);
+    if (rewrite && snip.trim().length > 10) return true;
+    return snip.length >= orig.length * 0.8 && overlap >= 0.8;   // نسخة كاملة تقريبًا (أغلب أسطر الأصل موجودة)
+}
+/* بيدوّر على مكان الجزء ده في الكود: دالة بنفس الاسم، أو أول وآخر سطر */
+function findSnippetRange(snip, orig) {
+    const ls = orig.split('\n'), ss = snip.split('\n').filter(l => l.trim());
+    if (ss.length < 2) return null;
+    const lead = (x) => x.match(/^\s*/)[0].length;
+    const fm = /function\s+([\w.:]+)\s*\(/.exec(ss[0]);
+    if (fm) {
+        const name = fm[1];
+        const hdr = ls.findIndex(l => l.includes('function ' + name + '(') || l.includes('function ' + name + ' ('));
+        if (hdr >= 0) {
+            const ind = lead(ls[hdr]);
+            for (let k = hdr + 1; k < ls.length; k++) if (/^\s*end\b/.test(ls[k]) && lead(ls[k]) === ind) return { a: hdr + 1, b: k + 1, label: 'استبدل الدالة ' + name + ' (من سطر ' + (hdr + 1) + ' إلى ' + (k + 1) + ')' };
+        }
+    }
+    const f = ss[0].trim(), l = ss[ss.length - 1].trim();
+    const cands = [];
+    ls.forEach((x, i) => { if (x.trim() === f) cands.push(i); });
+    cands.sort((p, q) => Math.abs(p + 1 - curLine) - Math.abs(q + 1 - curLine));
+    for (const i of cands) {
+        for (let j = i + 1; j < Math.min(ls.length, i + 400); j++) if (ls[j].trim() === l) return { a: i + 1, b: j + 1, label: 'استبدل من سطر ' + (i + 1) + ' إلى ' + (j + 1) };
+    }
+    return null;
+}
+function applySnippet(mode, snip, range, btn) {
+    const prev = codeInput.value;
+    let ok = false;
+    if (mode === 'range' && range) {
+        const ls = prev.split('\n'); ls.splice(range.a - 1, range.b - range.a + 1, ...snip.split('\n'));
+        replaceAllText(ls.join('\n')); ok = true;
+    } else if (mode === 'sel') {
+        const s0 = codeInput.selectionStart, e0 = codeInput.selectionEnd;
+        if (s0 === e0) { showToast('حدّد جزء من الكود الأول'); return; }
+        editText(s0, e0, snip, s0 + snip.length); ok = true;
+    } else if (mode === 'cursor') {
+        const s0 = codeInput.selectionStart; editText(s0, codeInput.selectionEnd, snip, s0 + snip.length); ok = true;
+    } else if (mode === 'end') {
+        replaceAllText(prev + (prev && !prev.endsWith('\n') ? '\n' : '') + snip); ok = true;
+    }
+    if (!ok) return;
+    novaUndoStack.push(prev);
+    showToast('اتطبق على المحرر');
+    const bar = btn.parentNode;
+    bar.querySelectorAll('button[data-ap]').forEach(x => { x.disabled = true; x.style.opacity = '.45'; });
+    const u = document.createElement('button'); u.className = 'np-copy-btn'; u.type = 'button';
+    u.style.cssText = 'width:auto;border:1px solid var(--nova-border);border-radius:8px !important;padding:4px 9px !important;font-size:0.7rem;';
+    u.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> تراجع';
+    u.onclick = () => { undoNovaEdit(u); };
+    bar.appendChild(u);
+}
+function npAppendSnippetMessage(explanation, snip) {
+    $('npEmpty')?.remove();
+    const row = document.createElement('div'); row.className = 'message-row nova';
+    const av = document.createElement('div'); av.className = 'msg-avatar'; av.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    const bub = document.createElement('div'); bub.className = 'msg-bubble';
+    bub.innerHTML = renderNovaRichText((explanation ? explanation + '\n' : '') + '```lua\n' + snip + '\n```');
+    const bar = document.createElement('div');
+    bar.style.cssText = 'margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    const range = findSnippetRange(snip, codeInput.value);
+    const mk = (label, icon, mode) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'np-copy-btn'; b.setAttribute('data-ap', mode);
+        b.style.cssText = 'width:auto;border:1px solid var(--nova-border);border-radius:8px !important;padding:5px 10px !important;font-size:0.72rem;';
+        b.innerHTML = '<i class="fa-solid ' + icon + '" aria-hidden="true"></i> ' + label;
+        b.addEventListener('click', () => applySnippet(mode, snip, range, b));
+        bar.appendChild(b);
+    };
+    if (range) mk(range.label, 'fa-code-compare', 'range');
+    mk('استبدل التحديد', 'fa-i-cursor', 'sel');
+    mk('أضف عند المؤشر', 'fa-arrow-right-to-bracket', 'cursor');
+    mk('أضف في الآخر', 'fa-arrow-down', 'end');
+    bub.appendChild(bar);
+    row.appendChild(av); row.appendChild(bub); npChat.appendChild(row); npChat.scrollTop = npChat.scrollHeight;
+}
+function npAppendAppliedMessage(explanation) {
+    $('npEmpty')?.remove();
+    const row = document.createElement('div');
+    row.className = 'message-row nova';
+    const avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = renderNovaRichText(explanation) +
+        '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<span style="background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.35);color:var(--nova-success);border-radius:8px;padding:4px 9px;font-size:0.7rem;font-weight:800;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> اتطبق على المحرر</span>' +
+        '<button class="np-copy-btn" style="width:auto;border:1px solid var(--nova-border);border-radius:8px !important;padding:4px 9px !important;font-size:0.7rem;" onclick="undoNovaEdit(this)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> تراجع عن التعديل</button>' +
+        '</div>';
+    row.appendChild(avatar); row.appendChild(bubble);
+    npChat.appendChild(row);
+    npChat.scrollTop = npChat.scrollHeight;
+}
+function undoNovaEdit(btn) {
+    if (novaUndoStack.length === 0) { showToast('مفيش تعديل سابق للتراجع عنه'); return; }
+    replaceAllText(novaUndoStack.pop());
+    showToast('تم التراجع عن تعديل نوفا');
+    btn.disabled = true; btn.style.opacity = '0.5';
+}
+function npShowTyping() {
+    const row = document.createElement('div');
+    row.className = 'message-row nova'; row.id = 'npTypingRow';
+    row.innerHTML = '<div class="msg-avatar"><i class="fa-solid fa-robot" aria-hidden="true"></i></div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+    npChat.appendChild(row);
+    npChat.scrollTop = npChat.scrollHeight;
+}
+function npRemoveTyping() { $('npTypingRow')?.remove(); }
+
+
+/* ================================================================
+   الاتصال بالباك إند (مع توكن الدخول) — من غيره الباك إند بيرفض الطلب
+   ================================================================ */
+const MAIN_SB_REF = 'nthqrfsdshsreqdoksyv';   // مشروع الموقع الرئيسي (نوفا بتتحقق منه). مشروع الحماية ليه جلسة منفصلة ولازم ماتتخلطش
+function findStoredSession() {
+    try {
+        const k = 'sb-' + MAIN_SB_REF + '-auth-token';
+        const v = JSON.parse(localStorage.getItem(k));
+        const sess = v && v.currentSession ? v.currentSession : v;
+        if (sess && sess.access_token) return { key: k, sess };
+    } catch {}
+    return null;
+}
+function jwtExp(t) {
+    try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch { return 0; }
+}
+let refreshing = null;
+async function getAuthToken() {
+    const st = findStoredSession();
+    if (!st) return null;
+    const exp = st.sess.expires_at || jwtExp(st.sess.access_token);
+    if (!exp || exp - Date.now() / 1000 > 60) return st.sess.access_token;
+    if (!st.sess.refresh_token) return st.sess.access_token;
+    if (!refreshing) {
+        refreshing = (async () => {
+            try {
+                const k = await import('./supabase-keys.js');
+                const r = await fetch(k.SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', apikey: k.SUPABASE_KEY },
+                    body: JSON.stringify({ refresh_token: st.sess.refresh_token })
+                });
+                if (!r.ok) return st.sess.access_token;
+                const d = await r.json();
+                if (!d.access_token) return st.sess.access_token;
+                const fresh = Object.assign({}, st.sess, d, { expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600) });
+                try { localStorage.setItem(st.key, JSON.stringify(fresh)); } catch {}
+                return d.access_token;
+            } catch { return st.sess.access_token; }
+            finally { setTimeout(() => { refreshing = null; }, 0); }
+        })();
+    }
+    return refreshing;
+}
+async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({}, opts.headers || {});
+    const token = await getAuthToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return fetch(NOVA_URL + path, Object.assign({}, opts, { headers }));
+}
+/* رسائل خطأ مفهومة بدل "HTTP 401" */
+function novaHttpProblem(res) {
+    if (res.status === 401 || res.status === 403) return { kind: 'auth', text: 'لازم تسجّل دخول بحسابك عشان نوفا تشتغل.' };
+    if (res.status === 402) return { kind: 'points', text: 'نقاطك خلصت. اشحن من خانة كود الاستبدال في بروفايلك.' };
+    if (res.status === 429) return { kind: 'rate', text: 'طلبات كتير ورا بعض، استنى شوية وجرّب تاني.' };
+    return { kind: 'http', text: 'السيرفر رجّع خطأ (HTTP ' + res.status + ').' };
+}
+function npAppendProblem(pr) {
+    npAppendMessage(pr.text, 'nova');
+    const last = npChat.lastElementChild && npChat.lastElementChild.querySelector('.msg-bubble');
+    if (!last || (pr.kind !== 'auth' && pr.kind !== 'points')) return;
+    const a = document.createElement('a');
+    a.className = 'np-copy-btn';
+    a.style.cssText = 'display:inline-block;width:auto;margin-top:8px;border:1px solid var(--nova-border);border-radius:8px;padding:5px 12px;text-decoration:none;';
+    a.href = pr.kind === 'auth' ? 'login.html' : 'profile.html#redeem';
+    a.textContent = pr.kind === 'auth' ? 'تسجيل الدخول' : 'كود الاستبدال';
+    last.appendChild(a);
+}
+
+async function sendToNova(message, opt) {
+    opt = opt || {};
+    if (novaInFlight) { showToast('استنى نوفا تخلّص الأول'); return; }
+    if (!opt.auto && isEditRequest(message)) { return sendToAgent(message, opt); }
+    novaInFlight = true;
+    if (!opt.auto) { novaRound = 0; novaLastAsk = String(message); }
+    togglePanel(true);
+    if (opt.auto) npAppendNote('نتيجة التيرمنال اتبعتت لنوفا…');
+    else npAppendMessage(message, 'user');
+    npSendBtn.disabled = true;
+    npShowTyping();
+    setNovaBusy(true, 'نوفا بترد...');
+
+    try {
+        const res = await api('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: String(message).slice(0, 1450), user_id: editorSessionKey, page_context: buildEditorCtx() })
+        });
+        if (!res.ok) { npRemoveTyping(); npAppendProblem(novaHttpProblem(res)); return; }
+        const data = await res.json();
+        npRemoveTyping();
+        const replyText = novaReplyText(data);
+        if (replyText) handleNovaReply(replyText);
+        else npAppendMessage('نوفا ما رجّعتش رد، جرّب تاني.', 'nova');
+    } catch (e) {
+        npRemoveTyping();
+        npAppendMessage('مقدرتش أوصل لنوفا: ' + (e && e.message ? e.message : e), 'nova');
+    } finally {
+        novaInFlight = false;
+        npSendBtn.disabled = false;
+        setNovaBusy(false);
+        const f = pendingFollow; pendingFollow = null;
+        if (f) setTimeout(() => sendToNova(f, { auto: true }), 60);
+    }
+}
+function askNova(prompt) { sendToNova(prompt); }
+function sendNovaMessage() {
+    const msg = npInput.value.trim();
+    if (!msg) return;
+    npInput.value = '';
+    npAutoResize();
+    sendToNova(msg);
+}
+function npAutoResize() {
+    npInput.style.height = 'auto';
+    npInput.style.height = Math.min(npInput.scrollHeight, 90) + 'px';
+}
+npInput.addEventListener('input', npAutoResize);
+npInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNovaMessage(); }
+});
+function setNovaBusy(b, txt) {
+    $('sbNova').classList.toggle('busy', !!b);
+    $('sbNovaTxt').textContent = b ? (txt || 'نوفا...') : 'نوفا';
+    const i = $('sbNova').querySelector('i');
+    i.className = b ? 'fa-solid fa-spinner' : 'fa-solid fa-robot';
+}
+
+/* ================================================================
+   كشف الأخطاء — نوفا تحلل الكود وتطلع إشعار بالأخطاء اللي تقدر تصلحها
+   ================================================================ */
+let detecting = false;
+const MAX_LINES = 400;
+
+const DETECT_CHUNK_CHARS = 4200, DETECT_MAX_CHUNKS = 4;
+/* بنقسّم الكود لأجزاء صغيرة (أرقام الأسطر عالمية) عشان السيرفر ما يقصّش الرسالة */
+function detectChunks(lines) {
+    const out = []; let cur = [], len = 0, from = 1;
+    for (let i = 0; i < lines.length; i++) {
+        const l = (i + 1) + '| ' + (lines[i].length > 300 ? lines[i].slice(0, 300) + ' …' : lines[i]);
+        if (len + l.length > DETECT_CHUNK_CHARS && cur.length) { out.push({ text: cur.join('\n'), from, to: i }); cur = []; len = 0; from = i + 1; }
+        cur.push(l); len += l.length + 1;
+    }
+    if (cur.length) out.push({ text: cur.join('\n'), from, to: lines.length });
+    return out;
+}
+function buildDetectPrompt(ch, total) {
+    return 'أنت محلل أكواد Luau/Roblox دقيق. حلل الأسطر من ' + ch.from + ' إلى ' + ch.to + ' (من إجمالي ' + total + ' سطر) واكتشف أخطاء الصياغة (syntax)، والأخطاء المنطقية الواضحة، والاستخدام الغلط لـ Roblox API. متخترعش أخطاء مش موجودة، وتجاهل إن الجزء مقطوع من أول/آخر الملف.\n' +
+        'ارجع JSON فقط جوه بلوك ```json من غير أي كلام خارجه، بالشكل ده بالظبط:\n' +
+        '```json\n{"issues":[{"line":12,"severity":"error","message":"شرح قصير بالعربي للمشكلة","fix":{"startLine":12,"endLine":12,"replacement":"السطر أو الأسطر بعد التصحيح"}}]}\n```\n' +
+        'القواعد:\n' +
+        '- line و startLine و endLine أرقام أسطر زي ما هي مرقمة تحت (الأرقام عالمية للملف كله).\n' +
+        '- severity إما "error" أو "warning".\n' +
+        '- fix اختياري: حطه بس لو متأكد. replacement هو النص الجديد اللي هيحل محل الأسطر من startLine لـ endLine (من غير أرقام الأسطر وبنفس المسافات البادئة). لو الحل حذف الأسطر خلّيه "". لو الحل إضافة سطر (زي end ناقصة) حط السطر الأصلي + السطر الجديد في replacement.\n' +
+        '- لو المشكلة محتاجة قرار من المستخدم متحطش fix.\n' +
+        '- لو الجزء سليم ارجع {"issues":[]}.\n' +
+        '- أقصى 10 مشاكل.\n\nالكود:\n' + ch.text;
+}
+function normalizeReplacement(rep) {
+    const parts = rep.split('\n');
+    if (parts.length && parts.every(l => /^\s*\d+\|\s?/.test(l))) return parts.map(l => l.replace(/^\s*\d+\|\s?/, '')).join('\n');
+    return rep;
+}
+function parseIssues(reply, lines) {
+    let txt = String(reply || '');
+    const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) txt = fence[1];
+    txt = txt.replace(/[\u201C\u201D]/g, '"').replace(/\u200f|\u200e/g, '');
+    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+    let obj = null;
+    if (a >= 0 && b > a) {
+        const raw = txt.slice(a, b + 1);
+        try { obj = JSON.parse(raw); } catch { try { obj = JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch { obj = null; } }
+    }
+    if (!obj) {
+        const a2 = txt.indexOf('['), b2 = txt.lastIndexOf(']');
+        if (a2 >= 0 && b2 > a2) { try { obj = JSON.parse(txt.slice(a2, b2 + 1)); } catch { obj = null; } }
+    }
+    if (!obj) return null;
+    const arr = Array.isArray(obj) ? obj : obj.issues;
+    if (!Array.isArray(arr)) return null;
+    const N = lines.length, out = [], seen = new Set();
+    for (const it of arr.slice(0, 20)) {
+        if (!it || typeof it !== 'object') continue;
+        const line = parseInt(it.line, 10);
+        if (!(line >= 1 && line <= N)) continue;
+        const sev = String(it.severity || 'error').toLowerCase().startsWith('w') ? 'warning' : 'error';
+        const message = String(it.message || it.msg || '').trim().slice(0, 300);
+        if (!message) continue;
+        const key = line + '|' + message;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        let fix = null;
+        if (it.fix && typeof it.fix === 'object' && typeof it.fix.replacement === 'string') {
+            let s = parseInt(it.fix.startLine, 10), e = parseInt(it.fix.endLine, 10);
+            if (!(s >= 1)) s = line;
+            if (!(e >= s)) e = s;
+            const rep = normalizeReplacement(it.fix.replacement);
+            if (s <= N && e <= N && e - s <= 40 && rep.length <= 4000) {
+                const orig = lines.slice(s - 1, e).join('\n');
+                if (rep !== orig) fix = { startLine: s, endLine: e, replacement: rep, orig };
+            }
+        }
+        out.push({ id: uid('i'), line, severity: sev, message, lineText: lines[line - 1], fix });
+    }
+    return out;
+}
+
+function setDetectBusy(b) {
+    const btn = $('detectBtn');
+    btn.classList.toggle('busy', b);
+    btn.disabled = b;
+    btn.querySelector('.lbl').textContent = b ? 'بفحص...' : 'كشف أخطاء';
+    setNovaBusy(b, 'نوفا بتحلل...');
+}
+
+async function detectCall(pageCtx, signal) {
+    const res = await api('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+            message: 'حلل الكود الموجود في السياق وارجع JSON فقط (بلوك ```json) بالشكل المطلوب.',
+            user_id: lintSessionKey,
+            page_context: pageCtx
+        })
+    });
+    return res;
+}
+function explainLuaError(raw, lines, line) {
+    const last = lines.length;
+    let m, msg = 'خطأ صياغة: ' + raw, fix = null, at = line;
+    const lt = lines[line - 1] || '';
+    const mk = (l, rep) => ({ startLine: l, endLine: l, replacement: rep, orig: lines[l - 1] });
+    if ((m = /'(then|do)' expected near '?([^']*)'?/.exec(raw))) {
+        msg = 'ناقص "' + m[1] + '" في السطر ده.';
+        if (/:\s*$/.test(lt)) { msg += ' (النقطتين : أسلوب بايثون — في Lua بنكتب ' + m[1] + ')'; fix = mk(line, lt.replace(/:\s*$/, ' ' + m[1])); }
+        else if (m[1] === 'then') fix = /^\s*(if|elseif)\b/.test(lt) && !/\bthen\b/.test(lt) ? mk(line, lt.replace(/\s*$/, ' then')) : null;
+        else fix = /^\s*(for|while)\b/.test(lt) && !/\bdo\b/.test(lt) ? mk(line, lt.replace(/\s*$/, ' do')) : null;
+    } else if ((m = /'end' expected \(to close '(\w+)' at line (\d+)\) near <eof>/.exec(raw))) {
+        at = +m[2];
+        msg = 'ناقص end: الـ ' + m[1] + ' اللي بدأ في السطر ' + m[2] + ' ما اتقفلش لحد آخر الكود.';
+        fix = mk(last, (lines[last - 1] || '') + '\nend');
+    } else if (/'end' expected near <eof>/.test(raw)) {
+        msg = 'ناقص end في آخر الكود.'; fix = mk(last, (lines[last - 1] || '') + '\nend');
+    } else if ((m = /'end' expected \(to close '(\w+)' at line (\d+)\) near/.exec(raw))) {
+        msg = 'ناقص end قبل السطر ده: الـ ' + m[1] + ' اللي بدأ في السطر ' + m[2] + ' ما اتقفلش.';
+    } else if ((m = /unexpected symbol near '(.*)'/.exec(raw))) {
+        const sym = m[1];
+        if (sym === '!' && lt.includes('!=')) { msg = 'في Lua عدم التساوي بيتكتب ~= مش !='; fix = mk(line, lt.replace(/!=/g, '~=')); }
+        else if (sym === '&' && lt.includes('&&')) { msg = 'في Lua بنكتب and بدل &&'; fix = mk(line, lt.replace(/&&/g, 'and')); }
+        else if (sym === '|' && lt.includes('||')) { msg = 'في Lua بنكتب or بدل ||'; fix = mk(line, lt.replace(/\|\|/g, 'or')); }
+        else msg = 'رمز مش مفهوم هنا: ' + sym + ' (راجع السطر ده والسطر اللي قبله).';
+    } else if (/'=' expected near/.test(raw)) msg = 'الجملة دي مش مفهومة: غالبًا نسيت = في تعريف متغير، أو استدعاء دالة ناقصه أقواسه.';
+    else if (/unfinished string/.test(raw)) msg = 'نص (string) مفتوح من غير علامة تنصيص تقفله.';
+    else if ((m = /'([)}\]])' expected(?: \(to close '(.)' at line (\d+)\))? near/.exec(raw))) { msg = 'ناقص "' + m[1] + '"' + (m[3] ? ' — اللي اتفتح في السطر ' + m[3] : '') + '.'; if (m[3]) at = +m[3]; }
+    else if (/<name> expected/.test(raw)) msg = 'متوقع اسم (متغير/دالة) هنا.';
+    else if (/'until' expected/.test(raw)) msg = 'ناقص until في نهاية repeat.';
+    else if (/malformed number/.test(raw)) msg = 'رقم مكتوب غلط.';
+    else if (/unfinished long/.test(raw)) msg = 'تعليق أو نص طويل [[ ]] ما اتقفلش.';
+    else if (/break outside a loop/.test(raw)) msg = 'break برّه أي حلقة.';
+    return { line: Math.min(Math.max(at, 1), last), message: msg, fix };
+}
+function luaIssue(lc, lines) {
+    const ex = explainLuaError(lc.raw || '', lines, lc.line || lines.length);
+    return { id: uid('i'), line: ex.line, severity: 'error', message: ex.message, lineText: lines[ex.line - 1], fix: ex.fix };
+}
+async function runDetect() {
+    if (detecting) return;
+    const code = codeInput.value;
+    if (!code.trim()) { showToast('المحرر فارغ — اكتب كود الأول'); return; }
+    closeAllPanels();
+    detecting = true;
+    setDetectBusy(true);
+    hideNotice();
+    const tab = activeTab();
+    const lines = code.split('\n');
+    const finish = (all, limit) => {
+        if (!tab) return;
+        all.sort((x, y) => x.line - y.line);
+        tab.issues = all.slice(0, 40); tab.issuesLimit = limit || 0;
+        updateGutterMarks(); renderMarks(); updateStatus();
+        if (tab.id === activeId) showNotice(tab.issues.length ? 'issues' : 'clean');
+    };
+    try {
+        setNovaBusy(true, 'بفحص الصياغة...');
+        const lc = await luaCheck(code);
+        if (lc && lc.ok === false) { finish([luaIssue(lc, lines)]); showToast('لقيت خطأ صياغة — ده أول خطأ، صلّحه وافحص تاني'); return; }
+        const used = detectChunks(lines).slice(0, DETECT_MAX_CHUNKS);
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 120000);
+        const all = [], seen = new Set();
+        let okCount = 0, problem = null;
+        try {
+            for (let ci = 0; ci < used.length && !problem; ci++) {
+                setNovaBusy(true, 'نوفا بتحلل المنطق' + (used.length > 1 ? ' (' + (ci + 1) + '/' + used.length + ')' : '') + '...');
+                const ctxText = buildDetectPrompt(used[ci], lines.length);
+                let issues = null;
+                for (let attempt = 0; attempt < 2 && issues === null; attempt++) {
+                    const res = await detectCall(attempt ? ctxText + '\n\nتنبيه: الرد لازم يكون JSON فقط جوه ```json من غير أي كلام تاني.' : ctxText, ctrl.signal);
+                    if (!res.ok) { problem = novaHttpProblem(res); break; }
+                    issues = parseIssues(novaReplyText(await res.json()), lines);
+                }
+                if (issues === null) continue;
+                okCount++;
+                for (const it of issues) { const k = it.line + '|' + it.message; if (!seen.has(k)) { seen.add(k); all.push(it); } }
+            }
+        } catch (e) { /* تحليل نوفا اختياري: أي فشل هنا مش خطأ للمستخدم */ }
+        clearTimeout(to);
+        if (okCount) { finish(all, used[used.length - 1].to < lines.length ? used[used.length - 1].to : 0); return; }
+        if (lc && lc.ok === true) {
+            finish([]);
+            showToast(problem && (problem.kind === 'auth' || problem.kind === 'points') ? 'الصياغة سليمة ✅ — ' + problem.text : 'الصياغة سليمة ✅ (تحليل نوفا للمنطق مش متاح دلوقتي)');
+        } else {
+            showToast(lc && lc.skipped ? 'الكود فيه صياغة Luau متقدمة (' + lc.why + ') فالفحص المحلي اتخطّاها، ونوفا ما ردتش — جرّب تاني' : 'مقدرتش أفحص دلوقتي، جرّب تاني');
+        }
+    } catch (e) {
+        showToast('حصلت مشكلة في الفحص: ' + (e && e.message ? e.message : e));
+    } finally {
+        detecting = false;
+        setDetectBusy(false);
+    }
+}
+
+/* إعادة مطابقة الأخطاء بعد تعديلات المستخدم (لو السطر اتصلّح بإيده تختفي العلامة) */
+function reconcileIssues() {
+    const t = activeTab();
+    if (!t || !t.issues || !t.issues.length) return;
+    const lines = codeInput.value.split('\n');
+    let changed = false;
+    t.issues = t.issues.filter(is => {
+        if (lines[is.line - 1] === is.lineText) return true;
+        let best = -1;
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i] === is.lineText && (best < 0 || Math.abs(i + 1 - is.line) < Math.abs(best + 1 - is.line))) best = i;
+        }
+        if (best < 0) { changed = true; return false; }
+        const delta = best + 1 - is.line;
+        if (delta) {
+            is.line += delta;
+            if (is.fix) { is.fix.startLine += delta; is.fix.endLine += delta; }
+            changed = true;
+        }
+        return true;
+    });
+    if (changed) { updateGutterMarks(); renderMarks(); updateStatus(); if (noticeEl.classList.contains('show')) showNotice('issues', true); }
+}
+
+/* ---------------- الإشعار ---------------- */
+let noticeTimer = 0;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function hideNotice() { clearTimeout(noticeTimer); noticeEl.classList.remove('show'); }
+function showNotice(kind, keepOpen) {
+    clearTimeout(noticeTimer);
+    const t = activeTab();
+    const issues = (t && t.issues) || [];
+    noticeEl.innerHTML = '';
+
+    const head = el('div', 'nn-head');
+    const av = el('div', 'nova-avatar'); av.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    const title = el('div', 'nn-title');
+    const closeBtn = el('button', 'icon-btn small-x'); closeBtn.setAttribute('aria-label', 'إغلاق');
+    closeBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+    closeBtn.addEventListener('click', hideNotice);
+
+    if (kind === 'clean' || !issues.length) {
+        title.appendChild(el('b', null, 'نوفا: الكود سليم ✅'));
+        title.appendChild(el('span', null, 'مالقيتش أخطاء واضحة في الكود'));
+        head.appendChild(av); head.appendChild(title); head.appendChild(closeBtn);
+        noticeEl.appendChild(head);
+        if (t && t.issuesLimit) noticeEl.appendChild(el('div', 'nn-note', 'اتحلل أول ' + t.issuesLimit + ' سطر بس.'));
+        noticeEl.classList.add('show');
+        noticeTimer = setTimeout(hideNotice, 4000);
+        return;
+    }
+
+    const fixable = issues.filter(i => i.fix);
+    const n = issues.length;
+    title.appendChild(el('b', null, 'نوفا لقت ' + n + (n === 1 ? ' مشكلة' : n === 2 ? ' مشكلتين' : n <= 10 ? ' مشاكل' : ' مشكلة')));
+    title.appendChild(el('span', null, fixable.length ? fixable.length + ' منهم نوفا تقدر تصلحهم' : 'محتاجين تدخل منك — اسأل نوفا عن أي واحدة'));
+    head.appendChild(av); head.appendChild(title);
+    if (fixable.length) {
+        const fa = el('button', 'nn-fixall');
+        fa.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>صلّح الكل</span>';
+        fa.addEventListener('click', fixAllIssues);
+        head.appendChild(fa);
+    }
+    head.appendChild(closeBtn);
+    noticeEl.appendChild(head);
+
+    const list = el('div', 'nn-list');
+    issues.slice().sort((a, b) => a.line - b.line).forEach(is => {
+        const item = el('div', 'nn-item');
+        const top = el('div', 'nn-top');
+        const sev = el('i', 'nn-sev ' + is.severity + ' fa-solid ' + (is.severity === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-xmark'));
+        const msg = el('div', 'nn-msg', is.message);
+        const ln = el('button', 'nn-line', 'سطر ' + is.line);
+        ln.addEventListener('click', () => { hideNotice(); gotoLine(is.line); });
+        top.appendChild(sev); top.appendChild(msg); top.appendChild(ln);
+        item.appendChild(top);
+        if (is.fix) {
+            item.appendChild(el('div', 'nn-fix-preview', is.fix.replacement === '' ? '(حذف السطر)' : is.fix.replacement));
+        }
+        const acts = el('div', 'nn-acts');
+        if (is.fix) {
+            const fb = el('button', 'nn-btn primary');
+            fb.innerHTML = '<i class="fa-solid fa-wrench" aria-hidden="true"></i><span>صلّح</span>';
+            fb.addEventListener('click', () => fixIssue(is.id));
+            acts.appendChild(fb);
+        }
+        const ask = el('button', 'nn-btn');
+        ask.innerHTML = '<i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>اسأل نوفا</span>';
+        ask.addEventListener('click', () => {
+            hideNotice();
+            sendToNova('في السطر ' + is.line + ' فيه المشكلة دي: "' + is.message + '". اشرحلي المشكلة وإزاي أصلحها.');
+        });
+        acts.appendChild(ask);
+        item.appendChild(acts);
+        list.appendChild(item);
+    });
+    noticeEl.appendChild(list);
+    if (t && t.issuesLimit) noticeEl.appendChild(el('div', 'nn-note', 'اتحلل أول ' + t.issuesLimit + ' سطر بس من الكود.'));
+    noticeEl.classList.add('show');
+}
+function onProblemsClick() {
+    const t = activeTab();
+    if (t && t.issues && t.issues.length) showNotice('issues');
+    else showToast('مفيش مشاكل — دوس "كشف الأخطاء" لتحليل الكود');
+}
+
+/* ---------------- تطبيق الإصلاحات ---------------- */
+function locateFixRange(is) {
+    const lines = codeInput.value.split('\n');
+    const s = is.fix.startLine, e = is.fix.endLine;
+    if (lines.slice(s - 1, e).join('\n') === is.fix.orig) return [s, e];
+    const origLines = is.fix.orig.split('\n'), n = origLines.length;
+    let best = -1;
+    for (let i = 0; i + n <= lines.length; i++) {
+        let ok = true;
+        for (let k = 0; k < n; k++) if (lines[i + k] !== origLines[k]) { ok = false; break; }
+        if (ok && (best < 0 || Math.abs(i + 1 - s) < Math.abs(best + 1 - s))) best = i;
+    }
+    return best < 0 ? null : [best + 1, best + n];
+}
+function applyFixCore(is) {
+    const rng = locateFixRange(is);
+    if (!rng) return false;
+    const [s, e] = rng;
+    const v = codeInput.value;
+    const from = lineStartOffset(v, s);
+    let to = lineStartOffset(v, e + 1);
+    const hasNL = to > 0 && v[to - 1] === '\n';
+    const oldCount = e - s + 1;
+    let repl = is.fix.replacement;
+    if (repl === '') {
+        // حذف الأسطر بالكامل (مع سطر الفاصل)
+        editText(from, to, '', from);
+    } else {
+        if (hasNL && e < lineTotal) to = to - 1;      // نسيب الفاصل الأخير زي ما هو
+        editText(from, Math.min(to, v.length), repl, from);
+    }
+    const newCount = repl === '' ? 0 : repl.split('\n').length;
+    const delta = newCount - oldCount;
+    const t = activeTab();
+    t.issues = t.issues.filter(x => x.id !== is.id);
+    t.issues.forEach(o => {
+        if (o.line > e) { o.line += delta; if (o.fix) { o.fix.startLine += delta; o.fix.endLine += delta; } }
+        else if (o.fix && o.fix.startLine <= e && o.fix.endLine >= s) { o.fix = null; }
+    });
+    // نحدّث لقطة السطر لكل مشكلة بعد التعديل
+    const lines = codeInput.value.split('\n');
+    t.issues.forEach(o => { o.lineText = lines[o.line - 1]; if (o.fix) o.fix.orig = lines.slice(o.fix.startLine - 1, o.fix.endLine).join('\n'); });
+    return true;
+}
+function fixIssue(id) {
+    const t = activeTab();
+    const is = t && t.issues.find(x => x.id === id);
+    if (!is || !is.fix) return;
+    if (!applyFixCore(is)) { showToast('الكود اتغير، اعمل كشف أخطاء تاني'); return; }
+    afterFix(1, 1);
+}
+function fixAllIssues() {
+    const t = activeTab();
+    if (!t) return;
+    const todo = t.issues.filter(i => i.fix).sort((a, b) => b.fix.startLine - a.fix.startLine);
+    let done = 0;
+    for (const is of todo) {
+        const cur = t.issues.find(x => x.id === is.id);
+        if (cur && cur.fix && applyFixCore(cur)) done++;
+    }
+    afterFix(done, todo.length);
+}
+function afterFix(done, total) {
+    renderAll();
+    const t = activeTab();
+    if (!t.issues.length) {
+        hideNotice();
+        showToast(done > 1 ? 'نوفا صلّحت ' + done + ' مشاكل ✅' : 'نوفا صلّحت المشكلة ✅');
+    } else {
+        showNotice('issues', true);
+        showToast(done < total ? 'اتصلّح ' + done + ' من ' + total : 'اتصلّح ' + done + ' ✅');
+    }
+}
+
+/* ================================================================
+   التيرمنال — أوامر بتعدّل نص الكود جوه المتصفح بس.
+   مفيش تنفيذ كود ولا اتصال بسيرفر ولا وصول لملفات؛ الأوامر محدودة ومكتوبة هنا.
+   نوفا بتستخدمه بنفس الأوامر (بلوك ```term في ردها).
+   ================================================================ */
+const term = { open: false, hist: [], pos: 0, undo: [], hinted: false };
+const TERM_MAX = 400000;
+const TERM_HELP = [
+    'lines [a-b]            اعرض أسطر (من غير رقم: حوالين السطر الحالي)',
+    'cols N from-to         اعرض جزء من سطر عريض (حروف من..إلى)',
+    'find <نص>              دوّر على نص (مش حساس لحالة الحروف)',
+    'replace <قديم> => <جديد>     استبدال كل التطابقات',
+    'rx /regex/ => <بديل>   استبدال بـ regex ($1 متاحة، flags اختيارية)',
+    'sub <N|a-b> <نص>       استبدل سطر/أسطر بنص جديد',
+    'insert <N|end> <نص>    أضف قبل سطر رقم N',
+    'append <نص>            أضف في آخر الكود',
+    'delete <N|a-b>         امسح سطر/أسطر',
+    'goto <N>               انتقل لسطر',
+    'wc                     عدد الأسطر والحروف',
+    'tabs / tab <N>         اعرض التابات / غيّر التاب',
+    'format                 رتّب الكود',
+    'wrap [on|off]          التفاف السطور',
+    'undo                   ارجع آخر تعديل من التيرمنال',
+    'copy / download        انسخ / نزّل الكود',
+    'nova <سؤال>            اسأل نوفا',
+    'clear                  امسح الشاشة',
+    '(\\n = سطر جديد، \\t = تاب جوه النص)'
+].join('\n');
+
+function termPrint(text, cls) {
+    const out = $('termOut');
+    const d = document.createElement('div');
+    d.className = 'tl' + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    out.appendChild(d);
+    while (out.childElementCount > 300) out.removeChild(out.firstChild);
+    out.scrollTop = out.scrollHeight;
+}
+function makeCtx(src) {
+    return {
+        src, log: [], mutated: false, read: false, err: false,
+        print(t, c) { termPrint(t, c); this.log.push((c === 'err' ? 'خطأ: ' : '') + t); if (c === 'err') this.err = true; }
+    };
+}
+function toggleTerm(force, focus) {
+    const open = force !== undefined ? !!force : !term.open;
+    term.open = open;
+    document.body.classList.toggle('term-open', open);
+    $('termBtn').classList.toggle('on', open);
+    $('sbTerm').classList.toggle('on', open);
+    if (open && !term.hinted) { term.hinted = true; termPrint('تيرمنال التعديل السريع — بيشتغل على نص الكود جوه جهازك بس.\nاكتب help عشان تشوف الأوامر. نوفا تقدر تستخدمه كمان.', 'dim'); }
+    if (open && focus !== false) setTimeout(() => { try { $('termIn').focus({ preventScroll: true }); } catch {} }, 30);
+    if (wrapOn) renderAll();
+    syncScroll();
+}
+const termDecode = (x) => x.replace(/\\([nt\\])/g, (m, c) => c === 'n' ? '\n' : c === 't' ? '\t' : '\\');
+const clip = (x, n) => x.length > n ? x.slice(0, n) + '…(+' + (x.length - n) + ')' : x;
+
+function termSet(newCode, ctx) {
+    if (newCode.length > TERM_MAX) { ctx.print('الكود هيبقى كبير قوي (أكتر من ' + TERM_MAX + ' حرف)، التعديل اترفض', 'err'); return false; }
+    term.undo.push(codeInput.value);
+    if (term.undo.length > 40) term.undo.shift();
+    replaceAllText(newCode);
+    ctx.mutated = true;
+    return true;
+}
+const BAD_RX = /\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)[+*{]|\([^)]*\|[^)]*\)[+*{]/;
+
+/* أوامر نوفا بتستخدم أرقام الأسطر الأصلية (قبل البلوك). بنحوّلها لأرقام الكود الحالي بعد التعديلات اللي حصلت في نفس البلوك */
+function novaShift(cmd, rest, ctx, n) {
+    if (ctx.drift) return { err: 'أرقام الأسطر اتزاحت بعد replace/rx غيّر عدد الأسطر. اعرض الأسطر بـ lines وكمّل بأرقام جديدة' };
+    ctx.edits = ctx.edits || [];
+    if (ctx.origN == null) ctx.origN = n;
+    const strict = cmd === 'insert';
+    const toCur = (L) => {
+        let c = L;
+        for (const e of ctx.edits) {
+            if (strict ? (L > e.oa && L <= e.ob) : (L >= e.oa && L <= e.ob)) return null;
+            if (e.ob < L) c += e.delta;
+        }
+        return c;
+    };
+    const conflict = { err: 'السطور دي اتعدلت قبل كده في نفس البلوك. اعمل أمر واحد للمدى كله' };
+    ctx.pend = null;
+    if (cmd === 'insert') {
+        const im = /^(\d+|end)(\s[\s\S]*)$/i.exec(rest);
+        if (!im || im[1].toLowerCase() === 'end') return { rest };
+        const N = +im[1];
+        if (N < 1 || N > ctx.origN + 1) return { err: 'رقم السطر غلط (1 إلى ' + (ctx.origN + 1) + ' أو end)' };
+        const c = toCur(N); if (c == null) return conflict;
+        ctx.pend = { oa: N, ob: N - 1 };
+        return { rest: c + im[2] };
+    }
+    const rm = cmd === 'sub' || cmd === 'set' ? /^(\d+)(?:\s*-\s*(\d+))?(\s[\s\S]*)?$/.exec(rest) : /^(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(rest);
+    if (!rm) return { rest };
+    const a = +rm[1], b = rm[2] ? +rm[2] : a;
+    if (a < 1 || b < a || b > ctx.origN) return { err: 'رقم السطر برا النطاق (الكود فيه ' + ctx.origN + ' سطر)' };
+    const ca = toCur(a), cb = toCur(b);
+    if (ca == null || cb == null) return conflict;
+    ctx.pend = { oa: a, ob: b };
+    return { rest: ca + (cb !== ca ? '-' + cb : '') + (rm[3] || '') };
+}
+function commitEdit(ctx, removed, added) {
+    if (ctx.src !== 'nova' || !ctx.pend) return;
+    (ctx.edits = ctx.edits || []).push({ oa: ctx.pend.oa, ob: ctx.pend.ob, delta: added - removed });
+    ctx.pend = null;
+}
+
+function execTerm(raw, ctx) {
+    const line = String(raw).replace(/^\s*(?:[>$›]\s+)/, '').replace(/\s+$/, '');
+    if (!line.trim()) return;
+    const m = line.trim().match(/^(\S+)(?:\s([\s\S]*))?$/);
+    const cmd = m[1].toLowerCase();
+    let rest = m[2] || '';
+    const v = codeInput.value, ls = v.split('\n'), n = ls.length;
+    if (ctx.src === 'nova' && ['sub', 'set', 'insert', 'delete', 'del', 'rm'].includes(cmd)) {
+        const r = novaShift(cmd, rest, ctx, n);
+        if (r.err) { ctx.print(r.err, 'err'); return; }
+        rest = r.rest;
+    }
+    const rng = (x) => {
+        const r = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(String(x).trim());
+        if (!r) return null;
+        const a = +r[1], b = r[2] ? +r[2] : a;
+        return (a >= 1 && b >= a && b <= n) ? [a, b] : false;
+    };
+    const badRng = (r) => ctx.print(r === false ? 'رقم السطر برا النطاق (الكود فيه ' + n + ' سطر)' : 'اكتب رقم سطر أو نطاق زي 5-9', 'err');
+    const show = (a, b) => ctx.print(ls.slice(a - 1, b).map((l, i) => (a + i) + ': ' + clip(l, 240)).join('\n'));
+
+    switch (cmd) {
+        case 'help': case '?': termPrint(TERM_HELP); break;
+        case 'clear': case 'cls': $('termOut').textContent = ''; break;
+        case 'wc': ctx.read = true; ctx.print(n + ' سطر، ' + v.length + ' حرف، أطول سطر ' + ls.reduce((a, l) => Math.max(a, l.length), 0) + ' حرف'); break;
+        case 'tabs': ctx.read = true; ctx.print(tabs.map((t, i) => (i + 1) + (t.id === activeId ? '*' : ' ') + ' ' + t.name).join('\n')); break;
+        case 'tab': {
+            const i = parseInt(rest, 10);
+            if (!(i >= 1 && i <= tabs.length)) { ctx.print('اكتب رقم تاب من 1 لـ ' + tabs.length, 'err'); break; }
+            switchTab(tabs[i - 1].id); ctx.print('التاب: ' + tabs[i - 1].name, 'ok'); break;
+        }
+        case 'lines': case 'show': case 'cat': {
+            ctx.read = true;
+            if (!rest.trim()) { show(Math.max(1, curLine - 12), Math.min(n, curLine + 12)); break; }
+            const r = rng(rest);
+            if (!r) { badRng(r); break; }
+            show(r[0], Math.min(r[1], r[0] + 79));
+            break;
+        }
+        case 'cols': {
+            ctx.read = true;
+            const cm = /^(\d+)\s+(\d+)\s*-\s*(\d+)$/.exec(rest.trim());
+            if (!cm) { ctx.print('الاستخدام: cols <سطر> <من>-<إلى>   مثال: cols 12 1-200', 'err'); break; }
+            const ln = +cm[1], a = +cm[2], b = +cm[3];
+            if (ln < 1 || ln > n || a < 1 || b < a) { ctx.print('أرقام غلط (الكود فيه ' + n + ' سطر)', 'err'); break; }
+            const t = ls[ln - 1];
+            ctx.print(ln + ' [' + a + '-' + Math.min(b, t.length, a + 399) + ' من ' + t.length + ']: ' + t.slice(a - 1, Math.min(b, a + 399)));
+            break;
+        }
+        case 'find': case 'grep': {
+            ctx.read = true;
+            if (!rest) { ctx.print('الاستخدام: find <نص>', 'err'); break; }
+            const q = rest.toLowerCase(), hits = [];
+            ls.forEach((l, i) => {
+                const at = l.toLowerCase().indexOf(q);
+                if (at < 0) return;
+                const snip = l.length > 160 ? '…' + l.slice(Math.max(0, at - 50), at + q.length + 70) + '…' : l.trim();
+                hits.push((i + 1) + (l.length > 160 ? ' (حرف ' + (at + 1) + ')' : '') + ': ' + snip);
+            });
+            ctx.print(hits.length ? hits.slice(0, 40).join('\n') + (hits.length > 40 ? '\n… و ' + (hits.length - 40) + ' كمان' : '') : 'مفيش نتايج');
+            break;
+        }
+        case 'replace': case 'sed': {
+            const i = rest.indexOf('=>');
+            if (i < 0) { ctx.print('الاستخدام: replace <قديم> => <جديد>', 'err'); break; }
+            const oldT = termDecode(rest.slice(0, i).replace(/ $/, '')), newT = termDecode(rest.slice(i + 2).replace(/^ /, ''));
+            if (!oldT) { ctx.print('اكتب النص القديم قبل =>', 'err'); break; }
+            const count = v.split(oldT).length - 1;
+            if (!count) { ctx.print('مفيش تطابق بالظبط. (المسافات وحالة الحروف لازم تتطابق). شوف السطر بـ lines أو find وجرب تاني', 'err'); break; }
+            { const nv = v.split(oldT).join(newT); if (termSet(nv, ctx)) { if (nv.split('\n').length !== n) ctx.drift = true; ctx.print('اتبدّل ' + count + ' مكان', 'ok'); } }
+            break;
+        }
+        case 'rx': {
+            const rm = /^\/([\s\S]+?)\/([gimsu]*)\s*=>\s?([\s\S]*)$/.exec(rest);
+            if (!rm) { ctx.print('الاستخدام: rx /pattern/ => <بديل>', 'err'); break; }
+            if (rm[1].length > 300 || BAD_RX.test(rm[1])) { ctx.print('الـ regex ده معقّد أو خطر (ممكن يهنّج)، بسّطه', 'err'); break; }
+            let re;
+            try { re = new RegExp(rm[1], rm[2].includes('g') ? rm[2] : rm[2] + 'g'); } catch (e) { ctx.print('regex غلط: ' + e.message, 'err'); break; }
+            const count = (v.match(re) || []).length;
+            if (!count) { ctx.print('مفيش تطابق', 'err'); break; }
+            { const nv = v.replace(re, termDecode(rm[3])); if (termSet(nv, ctx)) { if (nv.split('\n').length !== n) ctx.drift = true; ctx.print('اتبدّل ' + count + ' مكان', 'ok'); } }
+            break;
+        }
+        case 'sub': case 'set': {
+            const sm = /^(\d+(?:\s*-\s*\d+)?)\s([\s\S]*)$/.exec(rest) || /^(\d+(?:\s*-\s*\d+)?)$/.exec(rest);
+            if (!sm) { ctx.print('الاستخدام: sub <N|a-b> <نص>', 'err'); break; }
+            const r = rng(sm[1]);
+            if (!r) { badRng(r); break; }
+            const add = termDecode(sm[2] || '').split('\n');
+            const out = ls.slice(); out.splice(r[0] - 1, r[1] - r[0] + 1, ...add);
+            if (termSet(out.join('\n'), ctx)) { commitEdit(ctx, r[1] - r[0] + 1, add.length); ctx.print('اتبدّل ' + (r[1] - r[0] + 1) + ' سطر بـ ' + add.length, 'ok'); }
+            break;
+        }
+        case 'insert': {
+            const im = /^(\d+|end)\s([\s\S]+)$/i.exec(rest);
+            if (!im) { ctx.print('الاستخدام: insert <N|end> <نص>', 'err'); break; }
+            const at = im[1].toLowerCase() === 'end' ? n + 1 : +im[1];
+            if (at < 1 || at > n + 1) { ctx.print('رقم السطر غلط (1 إلى ' + (n + 1) + ' أو end)', 'err'); break; }
+            const add = termDecode(im[2]).split('\n');
+            const out = ls.slice(); out.splice(at - 1, 0, ...add);
+            if (termSet(out.join('\n'), ctx)) { commitEdit(ctx, 0, add.length); ctx.print('اتضاف ' + add.length + ' سطر عند ' + at, 'ok'); }
+            break;
+        }
+        case 'append': {
+            if (!rest) { ctx.print('الاستخدام: append <نص>', 'err'); break; }
+            const add = termDecode(rest);
+            if (termSet(v + (v && !v.endsWith('\n') ? '\n' : '') + add, ctx)) ctx.print('اتضاف في الآخر', 'ok');
+            break;
+        }
+        case 'delete': case 'del': case 'rm': {
+            const r = rng(rest);
+            if (!r) { badRng(r); break; }
+            const out = ls.slice(); out.splice(r[0] - 1, r[1] - r[0] + 1);
+            if (termSet(out.join('\n'), ctx)) { commitEdit(ctx, r[1] - r[0] + 1, 0); ctx.print('اتمسح ' + (r[1] - r[0] + 1) + ' سطر', 'ok'); }
+            break;
+        }
+        case 'goto': case 'go': {
+            const i = parseInt(rest, 10);
+            if (!(i >= 1 && i <= n)) { ctx.print('رقم السطر برا النطاق (1 - ' + n + ')', 'err'); break; }
+            gotoLine(i); ctx.print('السطر ' + i, 'ok'); break;
+        }
+        case 'format': {
+            const res = formatLuau(v);
+            if (res === v) { ctx.print('الكود مترتب بالفعل'); break; }
+            if (termSet(res, ctx)) ctx.print('اترتب الكود', 'ok');
+            break;
+        }
+        case 'wrap': {
+            const w = rest.trim().toLowerCase();
+            toggleWrap(w === 'on' ? true : w === 'off' ? false : undefined);
+            ctx.print('التفاف السطور: ' + (wrapOn ? 'شغّال' : 'مقفول'), 'ok'); break;
+        }
+        case 'undo': {
+            const prev = term.undo.pop();
+            if (prev === undefined) { ctx.print('مفيش حاجة أرجعها', 'err'); break; }
+            replaceAllText(prev); ctx.mutated = true; ctx.print('اترجّع', 'ok'); break;
+        }
+        case 'copy': copyAllCode(); break;
+        case 'download': downloadCode(); break;
+        case 'nova': case 'ask': {
+            if (!rest.trim()) { ctx.print('الاستخدام: nova <سؤالك>', 'err'); break; }
+            if (ctx.src === 'nova') { ctx.print('الأمر ده للمستخدم بس', 'err'); break; }
+            sendToNova(rest.trim()); break;
+        }
+        default: ctx.print('أمر مش معروف: ' + cmd + ' — اكتب help', 'err');
+    }
+}
+
+$('termForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = $('termIn').value;
+    $('termIn').value = '';
+    if (!val.trim()) return;
+    term.hist.push(val); if (term.hist.length > 60) term.hist.shift(); term.pos = term.hist.length;
+    termPrint('> ' + val, 'cmd');
+    execTerm(val, makeCtx('user'));
+    try { $('termIn').focus({ preventScroll: true }); } catch {}
+});
+$('termIn').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { toggleTerm(false); return; }
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (!term.hist.length) return;
+    term.pos = Math.max(0, Math.min(term.hist.length, term.pos + (e.key === 'ArrowUp' ? -1 : 1)));
+    $('termIn').value = term.hist[term.pos] || '';
+});
+(function () {
+    const grab = $('termGrab'), panel = $('termPanel');
+    let drag = null;
+    try { const h = parseInt(localStorage.getItem('ccraftTermH') || '0', 10); if (h >= 90) panel.style.setProperty('--termh', h + 'px'); } catch {}
+    grab.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight }; try { grab.setPointerCapture(e.pointerId); } catch {} });
+    grab.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const h = Math.max(90, Math.min(window.innerHeight * 0.62, drag.h + (drag.y - e.clientY)));
+        panel.style.setProperty('--termh', h + 'px');
+    });
+    const end = () => { if (!drag) return; drag = null; try { localStorage.setItem('ccraftTermH', String(Math.round(panel.offsetHeight))); } catch {} if (wrapOn) renderAll(); };
+    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+})();
+
+function toggleFullscreen() {
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    const f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (f) { try { const r = f.call(el); if (r && r.catch) r.catch(() => showToast('المتصفح منع ملء الشاشة')); } catch {} }
+    else showToast('ملء الشاشة مش مدعوم هنا — ثبّت المحرر على الشاشة الرئيسية من قايمة المتصفح');
+}
+
+/* ================================================================
+   ضبط ارتفاع الشاشة مع الكيبورد (موبايل)
+   ================================================================ */
+(function () {
+    const vv = window.visualViewport;
+    let base = window.innerHeight, lastW = 0;
+    function fit() {
+        const h = vv ? vv.height : window.innerHeight;
+        const top = vv ? vv.offsetTop : 0;
+        document.documentElement.style.setProperty('--vvh', h + 'px');
+        document.documentElement.style.setProperty('--vvt', top + 'px');
+        base = Math.max(base, window.innerHeight);
+        document.body.classList.toggle('kb', base - h > 140);
+        if (wrapOn && codeInput.clientWidth !== lastW) { lastW = codeInput.clientWidth; renderAll(); }
+        syncScroll();
+    }
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    window.addEventListener('resize', fit);
+    window.addEventListener('scroll', () => window.scrollTo(0, 0));
+    fit();
+})();
+
+
+/* ================================================================
+   محاكي Lua (Worker + fengari) + فحص الصياغة المحلي
+   ================================================================ */
+let luaW = null, luaSeq = 0;
+const luaPend = new Map();
+function luaKill() {
+    try { luaW && luaW.terminate(); } catch {}
+    luaW = null;
+    luaPend.forEach(p => { clearTimeout(p.timer); p.resolve({ type: 'dead' }); });
+    luaPend.clear();
+}
+function luaWorker() {
+    if (luaW) return luaW;
+    luaW = new Worker('editor-lua-worker.js');
+    luaW.onmessage = (e) => {
+        const d = e.data || {}, p = luaPend.get(d.id);
+        if (!p) return;
+        if (d.type === 'out') { if (p.onOut) p.onOut(d); return; }
+        luaPend.delete(d.id); clearTimeout(p.timer); p.resolve(d);
+    };
+    luaW.onerror = () => luaKill();
+    return luaW;
+}
+function luaCall(cmd, code, opt) {
+    opt = opt || {};
+    return new Promise((resolve) => {
+        let w; try { w = luaWorker(); } catch { resolve({ type: 'dead' }); return; }
+        const id = ++luaSeq;
+        const timer = setTimeout(() => { luaPend.delete(id); luaKill(); resolve({ type: 'timeout' }); }, opt.timeout || 5000);
+        luaPend.set(id, { resolve, timer, onOut: opt.onOut });
+        w.postMessage({ id, cmd, code });
+    });
+}
+async function luaCheck(code) {
+    const r = await luaCall('check', code, { timeout: 6000 });
+    return r && r.type === 'check' ? r : null;
+}
+let running = false;
+function openRun() { $('runPanel').classList.add('open'); if (term.open) toggleTerm(false); if (wrapOn) renderAll(); syncScroll(); }
+function closeRun() { $('runPanel').classList.remove('open'); if (wrapOn) renderAll(); syncScroll(); }
+function runPrint(kind, text) {
+    const out = $('runOut');
+    const d = document.createElement('div');
+    d.className = 'tl ' + kind;
+    d.textContent = (kind === 'warn' ? '⚠ ' : kind === 'error' ? '✖ ' : '') + text;
+    const m = kind === 'error' && /سطر (\d+)/.exec(text);
+    if (m) d.addEventListener('click', () => { gotoLine(+m[1]); });
+    out.appendChild(d);
+    out.scrollTop = out.scrollHeight;
+}
+async function runCode() {
+    if (running) return;
+    const code = codeInput.value;
+    if (!code.trim()) { showToast('اكتب كود الأول'); return; }
+    running = true; $('runBtn').disabled = true;
+    openRun();
+    $('runOut').textContent = '';
+    runPrint('dim', '▶ تشغيل…');
+    const t0 = performance.now();
+    let hadErr = false;
+    try {
+        const r = await luaCall('run', code, { timeout: 5000, onOut: (d) => { if (d.kind === 'error') hadErr = true; runPrint(d.kind, d.text); } });
+        const ms = Math.round(performance.now() - t0);
+        if (r.type === 'timeout') runPrint('error', 'اتوقف بعد 5 ثواني: الكود فضل شغال ومرجعش (حلقة لا نهائية من غير task.wait؟).');
+        else if (r.type === 'dead') runPrint('error', 'المحاكي ما اشتغلش على المتصفح ده.');
+        else runPrint(hadErr ? 'dim' : 'ok', (hadErr ? '■ خلص بخطأ' : '✓ خلص') + ' (' + ms + ' ms)' + (hadErr ? ' — دوس «كشف أخطاء» لو عايز تشوف الحل' : ''));
+    } finally { running = false; $('runBtn').disabled = false; }
+}
+
+/* ================================================================
+   Nova Agent + شاشة البداية
+   ================================================================ */
+function isEditRequest(msg) {
+    const raw = String(msg || '');
+    const t = raw.replace(/[ً-ْـ]/g, '').trim();
+    if (/^\s*(اشرح|فسر|ليه|لية|ايه|إيه|هل|ازاي|إزاي|يعني|what|why|how|explain)/i.test(t)) return false;
+    if (/غيّر|غيّرلي|بدّل|عدّل/.test(raw)) return true;
+    return /(?:^|[\s،,.!؟?:])(?:و|ف)?(?:عدل|عدلي|صلح|صلحلي|اصلح|أصلح|شيل|احذف|امسح|ضيف|ضيفلي|اضف|أضف|زود|اكتب|اكتبلي|اعمل|اعملي|اصنع|سوي|كمل|اكمل|أكمل|حسن|اضبط|رتب|استبدل|حط|ولد|انشئ|أنشئ|fix|edit|add|remove|delete|change|write|make|create|refactor|improve|optimi[sz]e|rewrite)/i.test(t);
+}
+function updateEmptyState() {
+    const e = $('emptyStart');
+    if (e) e.hidden = codeInput.value.length > 0;
+}
+let agentHistory = [], agentBusy = false;
+function npAgentSteps(steps) {
+    const b = document.querySelector('#npTypingRow .msg-bubble');
+    if (!b) return;
+    let box = b.querySelector('.agent-steps');
+    if (!box) { box = document.createElement('div'); box.className = 'agent-steps'; b.appendChild(box); }
+    box.textContent = '';
+    (steps || []).slice(-5).forEach(x => { const d = document.createElement('div'); d.textContent = typeof x === 'string' ? x : (x && (x.text || x.title || x.step)) || ''; box.appendChild(d); });
+    npChat.scrollTop = npChat.scrollHeight;
+}
+function npAppendFalseClaim() {
+    $('npEmpty')?.remove();
+    const row = document.createElement('div'); row.className = 'message-row nova';
+    const bub = document.createElement('div'); bub.className = 'msg-bubble';
+    bub.innerHTML = '<div style="font-size:.78rem;color:#fbbf24;line-height:1.7;">⚠️ نوفا قالت إنها عدّلت، بس ما بعتتش تعديل فعلي — <b>مفيش حاجة اتغيرت في الكود.</b></div>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'np-copy-btn';
+    b.style.cssText = 'width:auto;margin-top:8px;border:1px solid var(--nova-border);border-radius:8px !important;padding:6px 12px !important;font-size:.74rem;';
+    b.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> نفّذه بـ Nova Agent';
+    const ask = novaLastAsk;
+    b.onclick = () => { b.disabled = true; b.style.opacity = '.5'; sendToAgent(ask); };
+    bub.appendChild(b);
+    const av = document.createElement('div'); av.className = 'msg-avatar'; av.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i>';
+    row.appendChild(av); row.appendChild(bub); npChat.appendChild(row); npChat.scrollTop = npChat.scrollHeight;
+}
+async function sendToAgent(message, opt) {
+    message = String(message);
+    if (novaInFlight || agentBusy) { showToast('استنى نوفا تخلّص الأول'); return; }
+    novaInFlight = agentBusy = true; novaLastAsk = message;
+    togglePanel(true);
+    npAppendMessage(message, 'user');
+    npShowTyping();
+    npSendBtn.disabled = true;
+    setNovaBusy(true, 'Nova Agent بيشتغل...');
+    const es = $('emptyStart'); if (es) { es.classList.add('busy'); $('esGo').disabled = true; }
+    const orig = codeInput.value;
+    const framed = (orig.trim()
+        ? 'عدّل الكود الحالي (current_code) حسب الطلب وارجع السكربت كامل بعد التعديل، من غير ما تغيّر حاجة ما اتطلبتش.\nالطلب: '
+        : 'اكتب سكربت Luau لـ Roblox جاهز للتشغيل.\nالطلب: ') + message;
+    const ctrl = new AbortController();
+    const kill = setTimeout(() => ctrl.abort(), 240000);
+    try {
+        const res = await api('/nova-agent/start', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+            body: JSON.stringify({ message: framed.slice(0, 1450), user_id: editorSessionKey, history: agentHistory.slice(-8), current_code: orig.trim() ? orig.slice(0, 20000) : undefined })
+        });
+        const start = await res.json().catch(() => ({}));
+        if (!res.ok || !start.job_id) {
+            npRemoveTyping();
+            if (start && start.error === 'points_unavailable') npAppendMessage('نظام النقاط مش متاح دلوقتي، جرّب بعد شوية.', 'nova');
+            else if (res.status === 429) npAppendMessage((start && start.message) || 'Nova مشغولة دلوقتي، جرّب بعد شوية.', 'nova');
+            else npAppendProblem(novaHttpProblem(res));
+            return;
+        }
+        const t0 = Date.now(); let polls = 0, r = null;
+        while (!r) {
+            await new Promise(x => setTimeout(x, Math.min(1500 + (polls++) * 250, 4000)));
+            if (Date.now() - t0 > 235000) throw new Error('الطلب أخد وقت طويل');
+            const sres = await api('/nova-agent/status/' + encodeURIComponent(start.job_id), { signal: ctrl.signal });
+            if (!sres.ok) throw new Error('HTTP ' + sres.status);
+            const st = await sres.json();
+            npAgentSteps(st.steps);
+            if (st.status === 'done' && st.result) r = st.result;
+            else if (st.status === 'error') { npRemoveTyping(); npAppendMessage(st.error === 'rate_limited' ? 'الخادم مزدحم دلوقتي، استنى شوية وجرّب تاني.' : 'حصل خطأ وأنا بكتب السكربت، جرّب تاني.', 'nova'); return; }
+        }
+        npRemoveTyping();
+        let code = typeof r.code === 'string' ? r.code : '';
+        if (!code.trim()) { const m = /```(?:lua|luau)?\s*\n([\s\S]*?)```/.exec(r.reply || ''); if (m) code = m[1]; }
+        const prose = String(r.reply || '').replace(/```[\s\S]*?```/g, '').trim();
+        agentHistory.push({ role: 'user', content: message }, { role: 'assistant', content: prose || 'تم' });
+        if (code.trim().length > 3) {
+            code = code.replace(/\s+$/, '') + '\n';
+            if (code.trim() === orig.trim()) npAppendMessage((prose ? prose + '\n\n' : '') + '⚠️ الكود اللي رجع مطابق للي عندك — مفيش تعديل اتعمل.', 'nova');
+            else {
+                novaUndoStack.push(orig);
+                replaceAllText(code, 0);
+                if (codeInput.value !== code) { npAppendMessage('⚠️ ما قدرتش أكتب الكود في المحرر. جرّب تاني.', 'nova'); return; }
+                showToast('نوفا كتبت الكود في المحرر ✅');
+                npAppendAppliedMessage(prose || (orig.trim() ? 'اتعدّل الكود في المحرر.' : 'اتكتب السكربت في المحرر.'));
+                closeAllPanels();
+            }
+        } else if (prose) {
+            npAppendMessage(prose, 'nova');
+            if (isEditRequest(message)) npAppendNote('Nova Agent رجّع رد نصي بس — الكود ما اتغيرش.');
+        } else npAppendMessage('Nova Agent ما رجّعتش حاجة، جرّب تاني.', 'nova');
+    } catch (e) {
+        npRemoveTyping();
+        npAppendMessage(e && e.name === 'AbortError' ? 'الطلب أخد وقت طويل، جرّب تاني.' : 'مقدرتش أوصل لـ Nova Agent: ' + (e && e.message ? e.message : e), 'nova');
+    } finally {
+        clearTimeout(kill);
+        novaInFlight = agentBusy = false;
+        npSendBtn.disabled = false;
+        setNovaBusy(false);
+        if (es) { es.classList.remove('busy'); $('esGo').disabled = false; }
+    }
+}
+(function () {
+    const go = () => { const v = $('esInput').value.trim(); if (!v) { showToast('اكتب اللي عايزه الأول'); return; } $('esInput').value = ''; sendToAgent(v, { create: true }); };
+    $('esGo').addEventListener('click', go);
+    $('esInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
+    document.querySelectorAll('.es-chip').forEach(c => c.addEventListener('click', () => { $('esInput').value = c.dataset.p; go(); }));
+})();
+
+/* ================================================================
+   بدء التشغيل
+   ================================================================ */
+if (!loadSession()) {
+    tabs = [{ id: uid('t'), name: 'سكربت 1', code: DEFAULT_CODE, clean: DEFAULT_CODE, fileId: null, encrypted: false, issues: [] }];
+    activeId = tabs[0].id;
+}
+codeInput.value = activeTab().code;
+applyFont();
+$('sbWrap').classList.toggle('on', wrapOn);
+renderTabs();
+renderFilesList();
+updateCaret();
+updateEmptyState();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureChar(); renderAll(); });
+
+/* ================================================================
+   خلّي سكربتك قصير: تسجيل دخول بقاعدة بيانات نظام الحماية + حماية سكربت المحرر من هنا
+   ================================================================ */
+const PROTECT_SB_URL = 'https://vmfjtvxjmepjcllblvqp.supabase.co';
+const PROTECT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZtZmp0dnhqbWVwamNsbGJsdnFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4NjI2MDEsImV4cCI6MjExMDQzODYwMX0.pyOBPFkW0qdCbl5pjcbWulQX-_mbBGZlsmSrSNBdADw';   // anon key عام ومقصود يبقى ظاهر (زي protect.html)
+const SHORT_MIN = 20;
+let _protectSb = null;
+async function protectClient() {
+    if (!_protectSb) {
+        const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+        _protectSb = m.createClient(PROTECT_SB_URL, PROTECT_SB_KEY);
+    }
+    return _protectSb;
+}
+const SHORT_ERRS = {
+    unauthorized: 'سجّل الدخول الأول', banned: 'حسابك محظور',
+    limit_reached: 'وصلت للحد الأقصى من السكربتات المحمية. امسح سكربت قديم من صفحة الحماية',
+    unsafe: 'الكود فيه جزء مرفوض (رابط تجسس أو كود خبيث معروف)',
+    empty: 'اكتب الكود الأول', too_large: 'الكود أكبر من الحد المسموح (300000 حرف)',
+    bad_content: 'الكود فيه رموز غير مسموحة', rate_limited: 'تمهل شوية وجرب تاني',
+    service_unavailable: 'الخدمة مشغولة، جرب بعد شوية',
+    obfuscation_failed: 'تعذّر تشفير الكود دلوقتي، جرب تاني كمان شوية',
+    clyde_unavailable: 'خدمة التشفير مش متاحة دلوقتي، جرب تاني كمان شوية'
+};
+const smBody = $('smBody');
+function smEl(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+function smBtn(cls, icon, label, onClick) {
+    const b = smEl('button', 'sm-btn ' + cls); b.type = 'button';
+    const i = smEl('i', icon); i.setAttribute('aria-hidden', 'true'); b.append(i, ' ' + label);
+    b.addEventListener('click', onClick); return b;
+}
+function closeShort() { $('shortModal').hidden = true; document.body.style.overflow = ''; }
+function shortLen() { return codeInput.value.trim().length; }
+async function openShort() {
+    if (shortLen() < SHORT_MIN) { showToast('السكربت لازم يكون ' + SHORT_MIN + ' حرف على الأقل (دلوقتي ' + shortLen() + ')'); return; }
+    $('shortModal').hidden = false; document.body.style.overflow = 'hidden';
+    smBody.replaceChildren(smEl('p', '', 'ثواني...'));
+    let session = null;
+    try { const sb = await protectClient(); session = (await sb.auth.getSession()).data.session; }
+    catch { smBody.replaceChildren(smEl('div', 'sm-err', 'مقدرتش أتصل بخدمة الحماية، جرب تاني.')); return; }
+    session ? smForm() : smLogin();
+}
+function smLogin() {
+    const kids = [
+        smEl('p', '', 'سكربتك هيتحوّل لسطر قصير زي ده، والكود الحقيقي بيتخزّن مشفّر عندنا ومش بيظهر لأي حد:'),
+        smEl('div', 'sm-code', 'loadstring(game:HttpGet("https://api.ccraftspace.dpdns.org/p/b1bf73d14f94478ebf3af5ed1fdd704a"))()'),
+        smEl('p', '', 'سجّل دخول بحساب نظام الحماية (من غير باسورد) وكمّل من هنا على طول:')
+    ];
+    for (const [prov, icon, label] of [['google', 'fa-brands fa-google', 'سجّل الدخول بجوجل'], ['discord', 'fa-brands fa-discord', 'سجّل الدخول بديسكورد']]) {
+        kids.push(smBtn(prov === 'google' ? 'gold' : '', icon, label, async (ev) => {
+            ev.currentTarget.disabled = true;
+            try {
+                sessionStorage.setItem('ccraftBackToEditor', String(Date.now()));
+                const sb = await protectClient();
+                // بنرجع من صفحة الحماية (نفس الـ redirect المسموح بيه) وهي بتعيدك للمحرر
+                await sb.auth.signInWithOAuth({ provider: prov, options: { redirectTo: location.origin + '/protect.html' } });
+            } catch { showToast('تعذّر بدء تسجيل الدخول'); ev.currentTarget.disabled = false; }
+        }));
+    }
+    smBody.replaceChildren(...kids);
+}
+function smForm(errText) {
+    const len = shortLen();
+    const tab = (typeof activeTab === 'function' && activeTab()) || {};
+    const lbl = smEl('label', '', 'اسم السكربت (اختياري)'); lbl.htmlFor = 'smTitleIn';
+    const inp = smEl('input'); inp.type = 'text'; inp.id = 'smTitleIn'; inp.maxLength = 80; inp.autocomplete = 'off';
+    inp.value = String(tab.name || tab.title || '').slice(0, 80);
+    const meta = smEl('div', 'sm-meta' + (len < SHORT_MIN ? ' bad' : ''), len.toLocaleString('en-US') + ' حرف (الحد الأدنى ' + SHORT_MIN + ')');
+    const go = smBtn('gold', 'fa-solid fa-shield-halved', 'احمي واعمل لينك قصير', () => smSubmit(go, inp.value));
+    const kids = [];
+    if (errText) kids.push(smEl('div', 'sm-err', errText));
+    kids.push(smEl('p', '', 'هنحمي السكربت اللي في المحرر دلوقتي ونديك سطر loadstring قصير.'), lbl, inp, meta, go);
+    const out = smBtn('ghost', 'fa-solid fa-right-from-bracket', 'تسجيل الخروج من نظام الحماية', async () => {
+        try { await (await protectClient()).auth.signOut(); } catch {}
+        smLogin();
+    });
+    kids.push(out);
+    smBody.replaceChildren(...kids);
+}
+async function smSubmit(btn, title) {
+    const content = codeInput.value;
+    if (content.trim().length < SHORT_MIN) { smForm('السكربت لازم يكون ' + SHORT_MIN + ' حرف على الأقل'); return; }
+    btn.disabled = true; btn.lastChild.textContent = ' بنحمي سكربتك...';
+    try {
+        const sb = await protectClient();
+        const token = (await sb.auth.getSession()).data.session?.access_token;
+        if (!token) { smLogin(); return; }
+        let res, json = null;
+        try {
+            res = await fetch(NOVA_URL + '/protect/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ title: String(title || '').trim().slice(0, 80), content, gate: false, format: 'lua' })   // حماية سرقة سكربت أصلي مطفية تلقائي
+            });
+            json = await res.json();
+        } catch { throw new Error('service_unavailable'); }
+        if (res.status === 429) throw new Error('rate_limited');
+        if (!json || !json.ok) throw new Error((json && json.error) || 'service_unavailable');
+        smDone(json);
+    } catch (e) {
+        if (e.message === 'unauthorized') { try { await (await protectClient()).auth.signOut(); } catch {} smLogin(); return; }
+        smForm(SHORT_ERRS[e.message] || 'حصل خطأ، جرب تاني');
+    }
+}
+function smDone(res) {
+    const line = 'loadstring(game:HttpGet("' + NOVA_URL + '/p/' + res.id + '"))()';
+    const kids = [smEl('p', '', 'السكربت اتحمى ✅ انسخ السطر ده وانشره أو شغّله في الإكسكيوتر:'), smEl('div', 'sm-code', line)];
+    kids.push(smBtn('gold', 'fa-regular fa-copy', 'نسخ السطر', async (ev) => {
+        try { await navigator.clipboard.writeText(line); showToast('اتنسخ ✅'); }
+        catch { const r = document.createRange(); r.selectNodeContents(ev.currentTarget.parentNode.querySelector('.sm-code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); showToast('حدّد السطر وانسخه يدوي'); }
+    }));
+    if (res.obfuscation_warning) kids.push(smEl('p', 'sm-meta bad', 'تنبيه: السكربت اتحمى لكن من غير تشفير كامل (الكود فيه جزء خلّى التشفير يتخطّى).'));
+    const a = smEl('a', 'sm-btn ghost'); a.href = 'protect.html#protect'; a.append(smEl('i', 'fa-solid fa-gear'), ' إدارة سكربتاتك المحمية');
+    kids.push(a, smBtn('ghost', 'fa-solid fa-xmark', 'إغلاق', closeShort));
+    smBody.replaceChildren(...kids);
+}
+$('shortModal').addEventListener('click', (ev) => { if (ev.target === $('shortModal')) closeShort(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('shortModal').hidden) closeShort(); });
+if (/[?&]short=1\b/.test(location.search)) {   // رجعنا من تسجيل الدخول: افتح النافذة تاني
+    try { history.replaceState(null, '', location.pathname); } catch {}
+    setTimeout(openShort, 900);
+}
+</script>
+</body>
+</html>

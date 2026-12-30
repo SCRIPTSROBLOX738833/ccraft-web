@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ترتيب المستخدمين</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0d1117;
+color:white;
+padding:20px;
+}
+
+.user{
+background:#161b22;
+padding:15px;
+margin-bottom:12px;
+border-radius:10px;
+}
+
+.rank{
+font-size:20px;
+font-weight:bold;
+}
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<h1><i class="fa-solid fa-trophy" aria-hidden="true"></i> ترتيب المستخدمين</h1>
+
+<div id="ranking"></div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+import { VERIFIED_BADGE_HTML } from './verified-badge.js';
+
+const rankingDiv = document.getElementById("ranking");
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// الـ API عنده حد أقصى للصفوف في الطلب (db_max_rows=677 حاليًا) وممكن يتغير،
+// فبنجيب على دفعات لحد ما الرد يفضى بدل ما نفترض حجم الصفحة.
+async function fetchUploaderIds() {
+  const out = [];
+  for (let from = 0; ; ) {
+    const { data, error } = await supabase.from('scripts').select('uploader_id')
+      .order('id', { ascending: true }).range(from, from + 999);
+    if (error) return out.length ? out : null;
+    if (!data || !data.length) break;
+    out.push(...data);
+    from += data.length;
+  }
+  return out;
+}
+
+// كاش 5 دقايق في sessionStorage عشان إعادة فتح الصفحة ماتعملش طلبات جديدة على Supabase (الكوتا).
+async function getScriptCounts() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem('rk_counts') || 'null');
+    if (c && Date.now() - c.t < 5 * 60 * 1000) return c.v;
+  } catch {}
+  const rows = await fetchUploaderIds();
+  if (!rows) return {};
+  const counts = {};
+  rows.forEach(s => { counts[s.uploader_id] = (counts[s.uploader_id] || 0) + 1; });
+  try { sessionStorage.setItem('rk_counts', JSON.stringify({ t: Date.now(), v: counts })); } catch {}
+  return counts;
+}
+
+async function loadRanking() {
+  const [{ data: users, error }, counts] = await Promise.all([
+    supabase.from('public_profiles').select('id,username,display_name,points,is_verified').order('points', { ascending: false, nullsFirst: false }).limit(100),
+    getScriptCounts()
+  ]);
+  if (error || !users || !users.length) { rankingDiv.textContent = "لا يوجد مستخدمون"; return; }
+
+  users.forEach((user, index) => {
+    const div = document.createElement("div");
+    div.className = "user";
+    div.innerHTML = `
+      <div class="rank">#${index + 1}</div>
+      <h3>${esc(user.display_name || user.username || 'مستخدم')}${user.is_verified ? VERIFIED_BADGE_HTML : ''}</h3>
+      <p>النقاط: ${Number(user.points) || 0}</p>
+      <p>عدد السكربتات: ${counts[user.id] || 0}</p>
+    `;
+    rankingDiv.appendChild(div);
+  });
+}
+
+loadRanking();
+</script>
+
+</body>
+</html>

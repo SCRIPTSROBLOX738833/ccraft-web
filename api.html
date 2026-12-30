@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCRAFT SPACE | API للمطورين</title>
+    <meta property="og:site_name" content="CCRAFT SPACE">
+    <meta name="application-name" content="CCRAFT SPACE">
+    <meta property="og:title" content="CCRAFT SPACE | API للمطورين">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="canonical" href="https://ccraftspace.dpdns.org/api">
+    <meta property="og:url" content="https://ccraftspace.dpdns.org/api">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+body { min-height: 100svh; display: flex; flex-direction: column; }
+
+.api-page { flex: 1; max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; width: 100%; }
+
+.api-hero { text-align: center; padding: 20px 0 36px; border-bottom: 1px solid var(--border-color); margin-bottom: 36px; }
+.api-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.25); border-radius: 50px; padding: 5px 14px; font-size: 0.72rem; font-weight: 800; color: #c084fc; margin-bottom: 14px; }
+.api-hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 900; background: linear-gradient(135deg, #c084fc, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; line-height: 1.2; }
+.api-hero p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.7; max-width: 560px; margin: 0 auto 20px; }
+.base-url-box { display: inline-flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 18px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #c084fc; direction: ltr; }
+.base-url-box span { color: var(--text-muted); font-size: 0.7rem; }
+
+.sec-title { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin: 36px 0 16px; display: flex; align-items: center; gap: 10px; }
+.sec-title::after { content:''; flex:1; height:1px; background:var(--border-color); }
+
+.endpoint-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 22px 24px; margin-bottom: 16px; transition: var(--transition); }
+.endpoint-card:hover { border-color: var(--border-hover); }
+.ep-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.ep-method { font-size: 0.72rem; font-weight: 900; padding: 4px 12px; border-radius: 8px; font-family: 'Fira Code', monospace; flex-shrink: 0; }
+.ep-method.get  { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+.ep-method.post { background: rgba(192,132,252,0.15); color: #c084fc; border: 1px solid rgba(192,132,252,0.3); }
+.ep-path { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #c084fc; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
+.ep-auth { font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 6px; background: rgba(139,92,246,0.12); color: #a78bfa; }
+.ep-desc { color: var(--text-muted); font-size: 0.82rem; line-height: 1.6; margin-bottom: 14px; }
+
+.code-block { background: #06060f; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px; font-family: 'Fira Code', monospace; font-size: 0.78rem; line-height: 1.7; overflow-x: auto; direction: ltr; position: relative; }
+.code-block pre { margin: 0; white-space: pre-wrap; word-break: break-all; }
+.code-block .c-key { color: #a78bfa; } .code-block .c-str { color: #86efac; } .code-block .c-num { color: #fb923c; } .code-block .c-bool { color: #c084fc; } .code-block .c-comment { color: #4a4a6a; font-style: italic; }
+.copy-code-btn { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 4px 10px; font-size: 0.68rem; font-weight: 800; color: var(--text-muted); cursor: pointer; font-family: 'Tajawal', sans-serif; margin: 0; transition: var(--transition); }
+.copy-code-btn:hover { background: rgba(139,92,246,0.2); color: var(--primary); transform: none; filter: none; }
+.copy-code-btn.copied { color: var(--success); border-color: rgba(74,222,128,0.3); }
+
+.params-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 12px; }
+.params-table th { text-align: right; padding: 8px 14px; font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+.params-table td { padding: 10px 14px; color: var(--text-main); border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+.params-table tr:last-child td { border-bottom: none; }
+.param-name { font-family: 'Fira Code', monospace; color: #a78bfa; font-size: 0.78rem; }
+.param-type { background: rgba(124,58,237,0.1); color: #c084fc; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; }
+.param-opt { background: rgba(255,255,255,0.06); color: var(--text-muted); padding: 2px 8px; border-radius: 6px; font-size: 0.68rem; }
+.param-req { background: rgba(74,222,128,0.1); color: #4ade80; padding: 2px 8px; border-radius: 6px; font-size: 0.68rem; }
+
+.notice-box { background: rgba(124,58,237,0.07); border: 1px solid rgba(124,58,237,0.2); border-radius: 14px; padding: 14px 18px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+.notice-box .nb-icon { font-size: 1.1rem; flex-shrink: 0; }
+.notice-box .nb-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+.notice-box .nb-text strong { color: #c084fc; }
+
+/* Key creator */
+.key-creator { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 22px 24px; margin-bottom: 20px; }
+.key-creator .kc-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.key-creator input { flex: 1; background: rgba(0,0,0,0.28); border: 1px solid var(--border-color); border-radius: 12px; padding: 11px 14px; color: var(--text-main); font-family: 'Tajawal', sans-serif; font-size: 0.86rem; outline: none; direction: rtl; }
+.key-creator input:focus { border-color: var(--primary); }
+.key-creator button { flex-shrink: 0; background: var(--accent-gradient); color: white; border: none; border-radius: 12px; padding: 11px 22px; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 0.85rem; cursor: pointer; margin: 0; transition: var(--transition); }
+.key-creator button:disabled { opacity: 0.55; cursor: default; }
+.key-result { display: none; margin-top: 12px; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); border-radius: 12px; padding: 14px 16px; }
+.key-result.show { display: block; }
+.key-result .kr-key { font-family: 'Fira Code', monospace; font-size: 0.82rem; color: #4ade80; word-break: break-all; background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+.key-result .kr-warn { font-size: 0.74rem; color: var(--text-muted); }
+.key-error { display: none; margin-top: 12px; color: var(--danger); font-size: 0.82rem; }
+.key-error.show { display: block; }
+
+@media (max-width: 600px) {
+    .ep-header { gap: 8px; }
+    .code-block { font-size: 0.72rem; padding: 12px 14px; }
+    .params-table { font-size: 0.74rem; }
+    .params-table td, .params-table th { padding: 8px 10px; }
+    .key-creator .kc-row { flex-direction: column; }
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script type="module" src="visit-tracker.js"></script>
+</head>
+<body>
+
+<header>
+    <button onclick="location.href='index.html'" class="nav-button">رجوع للصفحة الرئيسية</button>
+</header>
+
+<div class="api-page">
+
+    <div class="api-hero">
+        <div class="api-badge"><i class="fa-solid fa-plug" aria-hidden="true"></i> Public API — مجاني للجميع</div>
+        <h1><i class="fa-solid fa-rocket" aria-hidden="true"></i> CCRAFT SPACE API</h1>
+        <p>اربط موقعك أو تطبيقك أو الروبوت الخاص بك بمحتوى CCRAFT SPACE — السكربتات ومحتوى المجتمع، عبر مفتاح API خاص بك.</p>
+        <div class="base-url-box">
+            <span>Base URL</span>
+            https://api.ccraftspace.dpdns.org
+        </div>
+    </div>
+
+    <div class="notice-box">
+        <span class="nb-icon">ℹ️</span>
+        <div class="nb-text">
+            يجب إرسال المفتاح في ترويسة <strong>X-API-Key</strong> مع كل طلب. المفاتيح مجانية،
+            ولكل مفتاح حد أقصى قدره <strong>60 طلبًا في الدقيقة</strong>.
+        </div>
+    </div>
+
+    <!-- ============ إنشاء مفتاح ============ -->
+    <div class="sec-title"><i class="fa-solid fa-key" aria-hidden="true"></i> إنشاء مفتاح API الخاص بك</div>
+
+    <div class="key-creator">
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px">
+            يلزم تسجيل الدخول إلى الموقع أولًا. يُعرض المفتاح الكامل مرة واحدة فقط — احتفظ به في مكان آمن.
+        </p>
+        <div class="kc-row">
+            <input type="text" id="keyLabel" placeholder="اسم وصفي للمفتاح (مثلًا: روبوت تيليجرام)">
+            <button id="createKeyBtn"><i class="fa-solid fa-key" aria-hidden="true"></i> إنشاء مفتاح</button>
+        </div>
+        <div class="key-result" id="keyResult">
+            <div style="font-weight:800;font-size:0.85rem;color:#4ade80"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> تم إنشاء المفتاح بنجاح</div>
+            <div class="kr-key" id="krKeyValue"></div>
+            <div class="kr-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> سيظهر هذا المفتاح مرة واحدة فقط — انسخه واحفظه الآن، إذ لن نتمكن من عرضه لك مرة أخرى.</div>
+        </div>
+        <div class="key-error" id="keyError"></div>
+    </div>
+
+    <!-- ============ إدارة المفاتيح الحالية ============ -->
+    <div class="sec-title"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> مفاتيحي</div>
+    <div class="key-creator">
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">
+            لا يُحتفظ بالمفتاح الكامل لدينا بعد إنشائه، بل بصيغة مشفّرة فقط. لذا في حال فقدانه،
+            لن يكون بالإمكان استرجاعه — والحل هو إلغاء المفتاح القديم وإنشاء مفتاح جديد بدلًا منه.
+        </p>
+        <button id="refreshKeysBtn" style="background:transparent;color:var(--primary);border:1.5px solid var(--primary);border-radius:12px;padding:10px 20px;font-family:'Tajawal',sans-serif;font-weight:800;font-size:0.82rem;cursor:pointer;margin:0 0 14px"><i class="fa-solid fa-rotate" aria-hidden="true"></i> تحديث القائمة</button>
+        <div id="keysListBox"></div>
+    </div>
+
+    <!-- ============ ENDPOINTS ============ -->
+    <div class="sec-title"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> الواجهات البرمجية العامة</div>
+
+    <div class="endpoint-card" style="border-color:rgba(139,92,246,0.35)">
+        <div style="font-weight:900;font-size:0.95rem;color:var(--text-main);margin-bottom:6px"><i class="fa-solid fa-compass" aria-hidden="true"></i> كيفية الحصول على سكربت بكوده الكامل</div>
+        <div class="ep-desc" style="margin-bottom:16px">هناك طريقتان، اختر الأنسب لحالتك:</div>
+
+        <table class="params-table">
+            <thead><tr><th>الطريقة</th><th>الوصف</th></tr></thead>
+            <tbody>
+                <tr><td><strong style="color:var(--text-main)">السريعة</strong></td><td style="color:var(--text-muted)">أضِف <span class="param-name">?include_code=true</span> إلى واجهة القائمة — يعيد الكود مع كل سكربت ضمن الطلب نفسه</td></tr>
+                <tr><td><strong style="color:var(--text-main)">الدقيقة</strong></td><td style="color:var(--text-muted)">اجلب القائمة أولًا (دون كود)، ثم اطلب أي سكربت بعينه كاملًا باستخدام معرّفه</td></tr>
+            </tbody>
+        </table>
+
+        <div class="code-block" style="margin-top:14px">
+            <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+            <pre><span class="c-comment">// الطريقة السريعة — الكود ضمن القائمة مباشرة</span>
+<span class="c-key">const</span> res = <span class="c-key">await</span> fetch(<span class="c-str">'https://api.ccraftspace.dpdns.org/api/v1/scripts?include_code=true&limit=10'</span>, {
+  headers: { <span class="c-str">'X-API-Key'</span>: <span class="c-str">'ccsk_...'</span> }
+});
+<span class="c-key">const</span> { scripts } = <span class="c-key">await</span> res.json();
+console.log(scripts[<span class="c-num">0</span>].code); <span class="c-comment">// الكود موجود مباشرة</span></pre>
+        </div>
+
+        <div class="code-block" style="margin-top:10px">
+            <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+            <pre><span class="c-comment">// الطريقة الدقيقة — خطوتان</span>
+<span class="c-key">const</span> list = <span class="c-key">await</span> fetch(<span class="c-str">'https://api.ccraftspace.dpdns.org/api/v1/scripts'</span>, {
+  headers: { <span class="c-str">'X-API-Key'</span>: <span class="c-str">'ccsk_...'</span> }
+}).then(r => r.json());
+
+<span class="c-key">const</span> id = list.scripts[<span class="c-num">0</span>].id;
+<span class="c-key">const</span> full = <span class="c-key">await</span> fetch(<span class="c-str">`https://api.ccraftspace.dpdns.org/api/v1/scripts/${id}`</span>, {
+  headers: { <span class="c-str">'X-API-Key'</span>: <span class="c-str">'ccsk_...'</span> }
+}).then(r => r.json());
+
+console.log(full.script.code);</pre>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="ep-header">
+            <span class="ep-method get">GET</span>
+            <span class="ep-path">/api/v1/scripts/{id}</span>
+            <span class="ep-auth"><i class="fa-solid fa-key" aria-hidden="true"></i> يتطلب X-API-Key</span>
+        </div>
+        <div class="ep-desc">جلب سكربت واحد <strong style="color:var(--text-main)">كاملًا بكوده</strong> — يُستخدم بعد الحصول على المعرّف من واجهة القائمة أدناه.</div>
+
+        <div class="code-block">
+            <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+            <pre><span class="c-comment">// JavaScript</span>
+<span class="c-key">const</span> res = <span class="c-key">await</span> fetch(<span class="c-str">'https://api.ccraftspace.dpdns.org/api/v1/scripts/SCRIPT_ID'</span>, {
+  headers: { <span class="c-str">'X-API-Key'</span>: <span class="c-str">'ccsk_...'</span> }
+});
+<span class="c-key">const</span> { script } = <span class="c-key">await</span> res.json();
+console.log(script.code); <span class="c-comment">// الكود الكامل هنا</span></pre>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="ep-header">
+            <span class="ep-method get">GET</span>
+            <span class="ep-path">/api/v1/scripts</span>
+            <span class="ep-auth"><i class="fa-solid fa-key" aria-hidden="true"></i> يتطلب X-API-Key</span>
+        </div>
+        <div class="ep-desc">جلب قائمة السكربتات (الأحدث أولًا)، مع إمكانية الفلترة بالقسم وتحديد عدد النتائج.</div>
+
+        <table class="params-table">
+            <thead><tr><th>البارامتر</th><th>النوع</th><th>الوصف</th></tr></thead>
+            <tbody>
+                <tr><td><span class="param-name">limit</span></td><td><span class="param-opt">اختياري</span></td><td style="color:var(--text-muted)">عدد النتائج (الافتراضي 20)</td></tr>
+                <tr><td><span class="param-name">category</span></td><td><span class="param-opt">اختياري</span></td><td style="color:var(--text-muted)">game / admin / ai</td></tr>
+                <tr><td><span class="param-name">include_code</span></td><td><span class="param-opt">اختياري</span></td><td style="color:var(--text-muted)">true لإعادة الكود مع كل سكربت ضمن الطلب نفسه</td></tr>
+            </tbody>
+        </table>
+
+        <div class="code-block" style="margin-top:14px">
+            <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+            <pre><span class="c-comment">// JavaScript</span>
+<span class="c-key">const</span> res = <span class="c-key">await</span> fetch(<span class="c-str">'https://api.ccraftspace.dpdns.org/api/v1/scripts?limit=10'</span>, {
+  headers: { <span class="c-str">'X-API-Key'</span>: <span class="c-str">'ccsk_...'</span> }
+});
+<span class="c-key">const</span> { scripts } = <span class="c-key">await</span> res.json();
+console.log(scripts);</pre>
+        </div>
+
+        <div class="code-block" style="margin-top:10px">
+            <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> نسخ</button>
+            <pre><span class="c-comment"># Python</span>
+<span class="c-key">import</span> requests
+
+res = requests.get(
+    <span class="c-str">"https://api.ccraftspace.dpdns.org/api/v1/scripts"</span>,
+    headers={<span class="c-str">"X-API-Key"</span>: <span class="c-str">"ccsk_..."</span>},
+    params={<span class="c-str">"limit"</span>: <span class="c-num">10</span>}
+)
+scripts = res.json()[<span class="c-str">"scripts"</span>]</pre>
+        </div>
+
+        <p class="ep-desc" style="margin-top:12px;margin-bottom:0"><i class="fa-solid fa-box" aria-hidden="true"></i> <strong style="color:var(--text-main)">الاستجابة:</strong></p>
+        <div class="code-block" style="margin-top:8px">
+            <pre>{
+  <span class="c-key">"scripts"</span>: [
+    {
+      <span class="c-key">"id"</span>:           <span class="c-str">"a1b2c3d4-..."</span>,
+      <span class="c-key">"title"</span>:        <span class="c-str">"Speed Hack"</span>,
+      <span class="c-key">"description"</span>:  <span class="c-str">"..."</span>,
+      <span class="c-key">"category"</span>:     <span class="c-str">"game"</span>,
+      <span class="c-key">"author_name"</span>:  <span class="c-str">"username123"</span>,
+      <span class="c-key">"likes_count"</span>:  <span class="c-num">42</span>,
+      <span class="c-key">"rating"</span>:       <span class="c-num">4.5</span>,
+      <span class="c-key">"votes"</span>:        <span class="c-num">12</span>,
+      <span class="c-key">"created_at"</span>:   <span class="c-str">"2026-09-01T12:00:00Z"</span>
+    }
+  ]
+}</pre>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="ep-header">
+            <span class="ep-method post">POST</span>
+            <span class="ep-path">/api-keys/create</span>
+            <span class="ep-auth"><i class="fa-solid fa-lock" aria-hidden="true"></i> يتطلب تسجيل الدخول</span>
+        </div>
+        <div class="ep-desc">إنشاء مفتاح API جديد. يتطلب access_token الخاص بحسابك — يُفضّل استخدام النموذج أعلاه بدلًا من تنفيذ هذا يدويًا.</div>
+    </div>
+
+    <!-- ============ شروط الاستخدام ============ -->
+    <div class="sec-title"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> شروط الاستخدام</div>
+
+    <div class="notice-box" style="background:rgba(74,222,128,0.06);border-color:rgba(74,222,128,0.2)">
+        <span class="nb-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+        <div class="nb-text"><strong style="color:#4ade80">مسموح:</strong> قراءة السكربتات وعرضها — الربط بصفحة السكربت الأصلية — بناء روبوتات وأدوات لخدمة المجتمع.</div>
+    </div>
+    <div class="notice-box" style="background:rgba(248,113,113,0.06);border-color:rgba(248,113,113,0.2);margin-top:0">
+        <span class="nb-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span>
+        <div class="nb-text"><strong style="color:#f87171">غير مسموح:</strong> مشاركة المفتاح مع أي طرف آخر — نسخ السكربتات دون الإشارة إلى CCRAFT SPACE — استخدامها لأغراض تجارية دون إذن.</div>
+    </div>
+
+    <div style="text-align:center;padding:24px 0;color:var(--text-muted);font-size:0.82rem">
+        للتواصل أو طلب صلاحيات إضافية:
+        <a href="https://t.me/cCraftspace" target="_blank" style="color:var(--primary);font-weight:800;text-decoration:none">قناة تيليجرام ←</a>
+    </div>
+
+</div>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+
+const API_BASE = "https://api.ccraftspace.dpdns.org";
+
+document.getElementById('createKeyBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('createKeyBtn');
+    const resultBox = document.getElementById('keyResult');
+    const errorBox = document.getElementById('keyError');
+    const label = document.getElementById('keyLabel').value.trim();
+
+    resultBox.classList.remove('show');
+    errorBox.classList.remove('show');
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        errorBox.textContent = 'يلزم تسجيل الدخول أولًا لإنشاء مفتاح API.';
+        errorBox.classList.add('show');
+        return;
+    }
+
+    btn.disabled = true; btn.textContent = '⏳ جارٍ الإنشاء...';
+
+    try {
+        const res = await fetch(`${API_BASE}/api-keys/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ access_token: session.access_token, label })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'فشل الإنشاء');
+
+        document.getElementById('krKeyValue').textContent = data.api_key;
+        resultBox.classList.add('show');
+        document.getElementById('keyLabel').value = '';
+        loadMyKeys();
+    } catch (err) {
+        errorBox.textContent = 'حدث خطأ: ' + err.message;
+        errorBox.classList.add('show');
+    }
+
+    btn.disabled = false; btn.textContent = 'إنشاء مفتاح';
+});
+
+window.copyCode = function(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText || pre.textContent;
+    navigator.clipboard.writeText(text.trim()).then(() => {
+        btn.innerText = 'تم';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.innerText = 'نسخ'; btn.classList.remove('copied'); }, 2000);
+    });
+};
+
+/* ============================================================
+   📂 عرض وإلغاء المفاتيح الحالية
+   ============================================================ */
+function escapeHTML(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+async function loadMyKeys() {
+    const box = document.getElementById('keysListBox');
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        box.innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">يلزم تسجيل الدخول أولًا لعرض مفاتيحك.</p>';
+        return;
+    }
+
+    box.innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">⏳ جارٍ التحميل...</p>';
+
+    try {
+        const res = await fetch(`${API_BASE}/api-keys/list`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ access_token: session.access_token })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'فشل التحميل');
+
+        if (!data.keys.length) {
+            box.innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">لا توجد مفاتيح بعد.</p>';
+            return;
+        }
+
+        box.innerHTML = data.keys.map(k => `
+            <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.2);border:1px solid var(--border-color);border-radius:10px;padding:10px 14px;margin-bottom:8px;flex-wrap:wrap">
+                <div style="flex:1;min-width:160px">
+                    <div style="font-family:'Fira Code',monospace;font-size:0.78rem;color:${k.is_active ? '#c084fc' : 'var(--text-muted)'}">${escapeHTML(k.key_prefix)}</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted)">${escapeHTML(k.label || 'بدون اسم')} — ${k.is_active ? 'فعّال ✅' : 'ملغى ❌'}</div>
+                </div>
+                ${k.is_active ? `<button data-id="${k.id}" class="revoke-key-btn" style="background:rgba(248,113,113,0.1);color:var(--danger);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:7px 14px;font-family:'Tajawal',sans-serif;font-weight:800;font-size:0.76rem;cursor:pointer;margin:0">إلغاء</button>` : ''}
+            </div>
+        `).join('');
+
+        box.querySelectorAll('.revoke-key-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                btn.disabled = true; btn.textContent = '⏳...';
+                try {
+                    const r = await fetch(`${API_BASE}/api-keys/revoke`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ access_token: session.access_token, key_id: btn.dataset.id })
+                    });
+                    const d = await r.json();
+                    if (!d.success) throw new Error(d.error || 'فشل الإلغاء');
+                    loadMyKeys();
+                } catch (e) {
+                    alert('حدث خطأ: ' + e.message);
+                    btn.disabled = false; btn.textContent = 'إلغاء';
+                }
+            });
+        });
+    } catch (err) {
+        box.innerHTML = `<p style="color:var(--danger);font-size:0.82rem"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ${escapeHTML(err.message)}</p>`;
+    }
+}
+
+document.getElementById('refreshKeysBtn').addEventListener('click', loadMyKeys);
+loadMyKeys();
+</script>
+
+</body>
+</html>
